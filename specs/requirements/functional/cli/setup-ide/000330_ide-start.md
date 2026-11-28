@@ -24,4 +24,5 @@ and for the files with the suffixes of `server.json`.
 
 Reason: The extension works with and without a devShell.
 
-Test: `tests/test_setup_ide.py`.
+Test: Review of `src/spezi/data/editors/code/src/extension.ts` and
+`src/spezi/data/editors/zed/src/lib.rs`.
