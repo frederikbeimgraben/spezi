@@ -12,7 +12,6 @@ import asyncio
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from lsprotocol import types
@@ -31,6 +30,7 @@ from spezi.project import (
     editing,
 )
 from spezi.refs import LOOSE_ITEM, items, markdown_files
+from spezi.version import package_version
 
 _DELAY = 0.3
 _LOCATED = re.compile(r"^(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: (?P<text>.+)$")
@@ -55,19 +55,7 @@ class State:
     pending: dict[str, asyncio.Task[None]] = field(default_factory=dict[str, "asyncio.Task[None]"])
 
 
-def _version() -> str:
-    """Give the version of the package (spec 000207).
-
-    Returns:
-        The version of `spezi-kit`, or `0.0.0` when the package has no metadata.
-    """
-    try:
-        return version("spezi-kit")
-    except PackageNotFoundError:
-        return "0.0.0"
-
-
-server = LanguageServer("spezi", _version())
+server = LanguageServer("spezi", package_version())
 state = State()
 
 

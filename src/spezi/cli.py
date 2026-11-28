@@ -1,6 +1,7 @@
 """The command `spezi`: check and manage the specs of a project.
 
 Usage:
+    spezi --version
     spezi check
     spezi install
     spezi init [<dir>] [--forge github|gitlab|codeberg] [--yes]
@@ -48,6 +49,7 @@ from spezi.install import install
 from spezi.kit import KitError, add, init, offer_lines, remove, update
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
+from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, table
 
 if TYPE_CHECKING:
@@ -154,6 +156,7 @@ class _Parser(argparse.ArgumentParser):
 def _parser() -> argparse.ArgumentParser:
     """Return the parser of the command line."""
     root = _Parser(prog="spezi", description="Check and manage the specs of a project.")
+    root.add_argument("--version", action="version", version=f"spezi {package_version()}")
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="check the specs; change no file")
     commands.add_parser(
