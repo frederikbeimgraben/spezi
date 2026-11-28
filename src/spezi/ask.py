@@ -102,7 +102,7 @@ def _answer[T](value: T | None) -> T:
 
 
 @dataclass(frozen=True, slots=True)
-class Questions:
+class _Questions:
     """Ask the user on the terminal with questionary."""
 
     @property
@@ -282,4 +282,4 @@ def asker(*, yes: bool, json: bool) -> Ask:
         The questions when stdin and stdout are a terminal and neither flag is given.
     """
     terminal = sys.stdin.isatty() and sys.stdout.isatty()
-    return Questions() if terminal and not yes and not json else Proposals()
+    return _Questions() if terminal and not yes and not json else Proposals()

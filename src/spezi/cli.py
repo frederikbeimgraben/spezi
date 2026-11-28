@@ -85,7 +85,7 @@ def _colored(stream: SupportsWrite[str]) -> bool:
             return False
 
 
-class UsageError(SpeziError):
+class _UsageError(SpeziError):
     """The command line has a wrong argument."""
 
 
@@ -108,7 +108,7 @@ class _Parser(argparse.ArgumentParser):
         """
         match "--json" in sys.argv[1:]:
             case True:
-                raise UsageError(message)
+                raise _UsageError(message)
             case False:
                 super().error(message)
 
@@ -135,7 +135,7 @@ class _Parser(argparse.ArgumentParser):
         )
 
 
-def parser() -> argparse.ArgumentParser:
+def _parser() -> argparse.ArgumentParser:
     """Return the parser of the command line."""
     root = _Parser(prog="spezi", description="Check and manage the specs of a project.")
     commands = root.add_subparsers(dest="command", required=True)
@@ -201,7 +201,7 @@ def parser() -> argparse.ArgumentParser:
     return root
 
 
-class Mode(Enum):
+class _Mode(Enum):
     """The form of the output (spec 000076, 000080)."""
 
     PRETTY = auto()
@@ -209,7 +209,7 @@ class Mode(Enum):
     JSON = auto()
 
 
-def _mode(args: argparse.Namespace) -> Mode:
+def _mode(args: argparse.Namespace) -> _Mode:
     """Return the form of the output.
 
     Args:
@@ -220,15 +220,15 @@ def _mode(args: argparse.Namespace) -> Mode:
     """
     match bool(getattr(args, "json", False)), bool(getattr(args, "raw", False)):
         case True, _:
-            return Mode.JSON
+            return _Mode.JSON
         case False, False if sys.stdout.isatty():
-            return Mode.PRETTY
+            return _Mode.PRETTY
         case _:
-            return Mode.RAW
+            return _Mode.RAW
 
 
 def _emit(
-    mode: Mode,
+    mode: _Mode,
     raw: Callable[[], str],
     view: Callable[[], RenderableType],
     value: Callable[[], data.Json],
@@ -245,12 +245,12 @@ def _emit(
         The exit code 0.
     """
     match mode:
-        case Mode.PRETTY:
+        case _Mode.PRETTY:
             console().print(view())
-        case Mode.RAW:
+        case _Mode.RAW:
             text = raw()
             sys.stdout.write(text if text.endswith("\n") or not text else f"{text}\n")
-        case Mode.JSON:
+        case _Mode.JSON:
             sys.stdout.write(data.dumps(value()))
     return 0
 
@@ -269,7 +269,7 @@ def _raw_changes(changed: tuple[tuple[Mark, str], ...]) -> str:
 
 def _check(
     write: bool,
-    mode: Mode,
+    mode: _Mode,
     log: Mapping[Path, Mark],
     message: tuple[str, tuple[str, ...]] | None = None,
     root: Path | None = None,
@@ -319,7 +319,7 @@ def _check(
 
 
 def _message(
-    mode: Mode, text: str, log: Mapping[Path, Mark], root: Path, hints: tuple[str, ...] = ()
+    mode: _Mode, text: str, log: Mapping[Path, Mark], root: Path, hints: tuple[str, ...] = ()
 ) -> int:
     """Print the message of a command that changes files, its hints, and the changed files.
 
@@ -355,7 +355,7 @@ def _lines(text: str, hints: tuple[str, ...]) -> str:
     return "\n".join((text, *hints))
 
 
-def _ask(args: argparse.Namespace, mode: Mode) -> Ask:
+def _ask(args: argparse.Namespace, mode: _Mode) -> Ask:
     """Return the questions on a terminal, else the proposals (spec 000085).
 
     Args:
@@ -365,10 +365,10 @@ def _ask(args: argparse.Namespace, mode: Mode) -> Ask:
     Returns:
         The questions, or the proposals with `--yes`, with `--json` or without a terminal.
     """
-    return asker(yes=bool(getattr(args, "yes", False)), json=mode is Mode.JSON)
+    return asker(yes=bool(getattr(args, "yes", False)), json=mode is _Mode.JSON)
 
 
-def _configure(project: Project, args: argparse.Namespace, mode: Mode) -> str:
+def _configure(project: Project, args: argparse.Namespace, mode: _Mode) -> str:
     """Change `spezi.toml` with the menu or with one key and its value (spec 000086).
 
     Args:
@@ -394,7 +394,7 @@ def _configure(project: Project, args: argparse.Namespace, mode: Mode) -> str:
             return "saved spezi.toml" if configure(project, ask) else "spezi.toml did not change"
 
 
-def dispatch(args: argparse.Namespace) -> int:
+def _run(args: argparse.Namespace) -> int:
     """Run one command and record the files it changes.
 
     Args:
@@ -407,7 +407,7 @@ def dispatch(args: argparse.Namespace) -> int:
         return _dispatch(args, _mode(args), log)
 
 
-def _dispatch(args: argparse.Namespace, mode: Mode, log: Mapping[Path, Mark]) -> int:
+def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -> int:
     """Run one command.
 
     Args:
@@ -533,15 +533,15 @@ def main() -> None:
     `{"error": "<error>"}` to stdout (spec 000080). The exit code is then 1.
     """
     try:
-        args = parser().parse_args()
-    except UsageError as error:
+        args = _parser().parse_args()
+    except _UsageError as error:
         sys.stdout.write(data.dumps({"error": str(error)}))
         sys.exit(1)
     try:
-        sys.exit(dispatch(args))
+        sys.exit(_run(args))
     except SpeziError as error:
         match _mode(args):
-            case Mode.JSON:
+            case _Mode.JSON:
                 sys.stdout.write(data.dumps({"error": str(error)}))
                 sys.exit(1)
             case _:

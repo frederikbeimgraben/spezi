@@ -218,7 +218,7 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
         *(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied))),
         *(envrc(fresh.root) if locked is not None and config.on("envrc") else ()),
         *(claude_import(fresh.root) if config.on("claude") else ()),
-        *(remove_off(fresh, locked.commit) if locked is not None else ()),
+        *(_remove_off(fresh, locked.commit) if locked is not None else ()),
     )
 
 
@@ -304,7 +304,7 @@ def _remove_gitlab_include(root: Path) -> None:
             write_text(path, f"{kept}\n")
 
 
-def remove_off(project: Project, commit: str) -> tuple[str, ...]:
+def _remove_off(project: Project, commit: str) -> tuple[str, ...]:
     """Remove each part of the kit whose switch in `[features]` is off (spec 000084).
 
     `flake.nix`, `.envrc` and `CLAUDE.md` go away only when they hold only the text of the kit.

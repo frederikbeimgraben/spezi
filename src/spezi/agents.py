@@ -24,7 +24,7 @@ BLOCK = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 PREFIXES = frozenset({"A", "W"})
-PREAMBLE = (
+_PREAMBLE = (
     "## Rules for agents",
     "",
     "The rules for agents (A) and the workflow rules (W) that apply to this project. Before a",
@@ -62,7 +62,7 @@ def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:
     return "\n".join(
         (
             BEGIN,
-            *PREAMBLE,
+            *_PREAMBLE,
             "",
             *(
                 ("| ID | Title | Status |", "| --- | --- | --- |", *(row(s) for s in rules))

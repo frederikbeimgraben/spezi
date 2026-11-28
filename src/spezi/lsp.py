@@ -31,12 +31,12 @@ from spezi.project import (
 )
 from spezi.refs import LOOSE_ITEM, items, markdown_files
 
-DELAY = 0.3
-LOCATED = re.compile(r"^(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: (?P<text>.+)$")
-RULE_ID = rf"(?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/)?{NUMBER}"
-IN_FRONT_MATTER = re.compile(rf"(?<![\w/.:-])({RULE_ID})(?![0-9])")
+_DELAY = 0.3
+_LOCATED = re.compile(r"^(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: (?P<text>.+)$")
+_RULE_ID = rf"(?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/)?{NUMBER}"
+_IN_FRONT_MATTER = re.compile(rf"(?<![\w/.:-])({_RULE_ID})(?![0-9])")
 
-WARNING = "warning: "
+_WARNING = "warning: "
 
 type Found = Mapping[Path, tuple[types.Diagnostic, ...]]
 
@@ -73,9 +73,9 @@ def _diagnostic(line: int, text: str) -> types.Diagnostic:
             start=types.Position(line=line - 1, character=0),
             end=types.Position(line=line, character=0),
         ),
-        message=text.removeprefix(WARNING),
+        message=text.removeprefix(_WARNING),
         severity=types.DiagnosticSeverity.Warning
-        if text.startswith(WARNING)
+        if text.startswith(_WARNING)
         else types.DiagnosticSeverity.Error,
         source="spezi",
     )
@@ -92,7 +92,7 @@ def _place(root: Path, error: str) -> tuple[Path, types.Diagnostic]:
         The file of the error, or `spezi.toml` for a folder, a missing file or an error without
         a file, and the diagnostic.
     """
-    found = LOCATED.match(error)
+    found = _LOCATED.match(error)
     return (
         ((root / found["file"]).resolve(), _diagnostic(int(found["line"] or 1), found["text"]))
         if found and (root / found["file"]).is_file()
@@ -173,7 +173,7 @@ def _publish(ls: LanguageServer, found: Found, paths: Iterable[Path]) -> None:
         )
 
 
-def check_project(ls: LanguageServer) -> None:
+def _check_project(ls: LanguageServer) -> None:
     """Check the whole project from the disk and replace every diagnostic.
 
     Args:
@@ -185,7 +185,7 @@ def check_project(ls: LanguageServer) -> None:
     state.published = frozenset(found)
 
 
-def check_file(ls: LanguageServer, uri: str) -> None:
+def _check_file(ls: LanguageServer, uri: str) -> None:
     """Check one open file with the text in the editor and replace its diagnostics.
 
     Args:
@@ -206,8 +206,8 @@ async def _later(ls: LanguageServer, uri: str) -> None:
         ls: The server.
         uri: The URI of the file.
     """
-    await asyncio.sleep(DELAY)
-    check_file(ls, uri)
+    await asyncio.sleep(_DELAY)
+    _check_file(ls, uri)
 
 
 def _cancel(uri: str) -> None:
@@ -301,7 +301,7 @@ def reference(kind: str, text: str, line: int, column: int) -> tuple[str, types.
     here = lines[line] if line < len(lines) else ""
     front = kind == "spec" and 0 < line < _front_matter_end(lines)
     found = (
-        ((m[1], m.start(1), m.end(1)) for m in IN_FRONT_MATTER.finditer(here))
+        ((m[1], m.start(1), m.end(1)) for m in _IN_FRONT_MATTER.finditer(here))
         if front
         else ((i.text, i.start, i.end) for i in items(here) if LOOSE_ITEM.fullmatch(i.text))
     )
@@ -357,7 +357,7 @@ def target(
             return None
 
 
-def hover_text(spec: Spec) -> str:
+def _hover_text(spec: Spec) -> str:
     """Return the text of the hover of a rule.
 
     Args:
@@ -377,7 +377,7 @@ def _initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
         ls: The server.
         params: The parameters.
     """
-    check_project(ls)
+    _check_project(ls)
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_CHANGE)
@@ -402,7 +402,7 @@ def _saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
         params: The parameters.
     """
     _cancel(params.text_document.uri)
-    check_project(ls)
+    _check_project(ls)
 
 
 @server.feature(types.TEXT_DOCUMENT_HOVER)
@@ -420,7 +420,7 @@ def _hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
         case (spec, span):
             return types.Hover(
                 contents=types.MarkupContent(
-                    kind=types.MarkupKind.Markdown, value=hover_text(spec)
+                    kind=types.MarkupKind.Markdown, value=_hover_text(spec)
                 ),
                 range=span,
             )

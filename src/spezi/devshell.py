@@ -18,12 +18,12 @@ FLAKE = "flake.nix"
 LOCK = "flake.lock"
 ENVRC = ".envrc"
 INPUT = re.compile(r'"github:frederikbeimgraben/(?:spezi|specs)(?:/[^"?]*)?"')
-INPUT_NAME = re.compile(r'([\w-]+)\.url\s*=\s*"github:frederikbeimgraben/(?:spezi|specs)[/"]')
-INPUT_LINES = (
+_INPUT_NAME = re.compile(r'([\w-]+)\.url\s*=\s*"github:frederikbeimgraben/(?:spezi|specs)[/"]')
+_INPUT_LINES = (
     "  # The spezi command of the kit. The ref must be the commit in spezi.lock.\n"
     '  inputs.spezi.url = "github:frederikbeimgraben/spezi/{ref}";'
 )
-PACKAGE = "spezi.packages.${system}.default"
+_PACKAGE = "spezi.packages.${system}.default"
 
 
 def _git_repo(root: Path) -> bool:
@@ -97,12 +97,12 @@ def init_flake(root: Path, ref: str, features: Mapping[str, bool]) -> tuple[str,
                 *(
                     ()
                     if INPUT.search(text)
-                    else (f"hint: add to {FLAKE}:\n{INPUT_LINES.replace('{ref}', ref)}",)
+                    else (f"hint: add to {FLAKE}:\n{_INPUT_LINES.replace('{ref}', ref)}",)
                 ),
                 *(
                     ()
                     if re.search(r"\b(?:spezi|specs)\.packages", text)
-                    else (f"hint: add {PACKAGE} to the packages of your devShell",)
+                    else (f"hint: add {_PACKAGE} to the packages of your devShell",)
                 ),
                 *hints,
             )
@@ -135,7 +135,7 @@ def update_flake(root: Path, ref: str) -> tuple[str, ...]:
     """
     path = root / FLAKE
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    match INPUT_NAME.search(text):
+    match _INPUT_NAME.search(text):
         case None:
             return ()
         case found:

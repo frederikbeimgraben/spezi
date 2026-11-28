@@ -30,7 +30,7 @@ class Wanted:
     via: tuple[str, ...]
 
 
-def upstream_lock(project: Project, direct: str) -> Mapping[str, Locked]:
+def _upstream_lock(project: Project, direct: str) -> Mapping[str, Locked]:
     """Return the entries of the `spezi.lock` in the copy of a direct upstream.
 
     Args:
@@ -64,7 +64,7 @@ def offers(
     )
 
 
-def claims(project: Project) -> tuple[tuple[str, str, Locked | None], ...]:
+def _claims(project: Project) -> tuple[tuple[str, str, Locked | None], ...]:
     """Return each repository of a list `transitive` that gets a copy, with its direct upstream.
 
     Args:
@@ -76,7 +76,7 @@ def claims(project: Project) -> tuple[tuple[str, str, Locked | None], ...]:
     """
     config = project.config
     return tuple(
-        (name, direct, upstream_lock(project, direct).get(name))
+        (name, direct, _upstream_lock(project, direct).get(name))
         for direct, names in sorted(config.transitive.items())
         if direct in config.upstream
         for name in sorted(set(names))
@@ -93,7 +93,7 @@ def conflicts(project: Project) -> Mapping[str, tuple[str, ...]]:
     Returns:
         The direct upstreams of each such repository, sorted.
     """
-    found = claims(project)
+    found = _claims(project)
     return {
         name: tuple(sorted(d for n, d, e in found if n == name and e is not None))
         for name in sorted({n for n, _, _ in found})
@@ -110,7 +110,7 @@ def missing(project: Project) -> tuple[tuple[str, str], ...]:
     Returns:
         The repository and its direct upstream.
     """
-    return tuple((name, direct) for name, direct, entry in claims(project) if entry is None)
+    return tuple((name, direct) for name, direct, entry in _claims(project) if entry is None)
 
 
 def union(includes: tuple[tuple[str, ...], ...]) -> tuple[str, ...]:
@@ -140,7 +140,7 @@ def wanted(project: Project) -> Mapping[str, Wanted]:
         The wanted copy of each repository that has no conflict and an entry in the copied
         `spezi.lock` of each of its direct upstreams.
     """
-    found = claims(project)
+    found = _claims(project)
     bad = {*conflicts(project), *(n for n, _ in missing(project))}
     entries = {
         name: tuple((d, e) for n, d, e in found if n == name and e is not None)

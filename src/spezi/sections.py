@@ -19,13 +19,13 @@ from jsonschema.protocols import Validator
 from spezi.context import Context, Errors, where
 from spezi.project import Spec, source
 
-PROTOCOL_SECTIONS = ("## Transport", "## Schema", "## Example", "## Compatibility")
+_PROTOCOL_SECTIONS = ("## Transport", "## Schema", "## Example", "## Compatibility")
 SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
-JSON_BLOCK = re.compile(r"^```json\n(.*?)^```", re.MULTILINE | re.DOTALL)
+_JSON_BLOCK = re.compile(r"^```json\n(.*?)^```", re.MULTILINE | re.DOTALL)
 FENCE = re.compile(r"^```", re.MULTILINE)
 
-STRUCTURE_SECTIONS = ("## Diagram", "## Elements")
-DECISION_SECTIONS = ("## Context", "## Decision", "## Alternatives", "## Consequences")
+_STRUCTURE_SECTIONS = ("## Diagram", "## Elements")
+_DECISION_SECTIONS = ("## Context", "## Decision", "## Alternatives", "## Consequences")
 DIAGRAMS: Mapping[str, tuple[str, ...]] = {
     "class": ("classDiagram",),
     "state": ("stateDiagram-v2",),
@@ -33,35 +33,37 @@ DIAGRAMS: Mapping[str, tuple[str, ...]] = {
     "entity": ("erDiagram",),
     "component": ("flowchart",),
 }
-MERMAID_STYLE = re.compile(
+_MERMAID_STYLE = re.compile(
     r"^[ \t]*(?:(?:style|linkStyle)[ \t]+\S+[ \t]+\S|(?:classDef|click|cssClass)[ \t])|:::",
     re.MULTILINE,
 )
-MERMAID_BLOCK = re.compile(r"^```mermaid\n(.*?)^```", re.MULTILINE | re.DOTALL)
-ELEMENTS_HEAD = "| Element | Path | Meaning |"
-NAME = r"[A-Za-z_][A-Za-z0-9_-]*"
-CLASS_LINK = r"(?:<\|--|\*--|o--|-->|<--|--\*|--o|--\|>|\.\.\|>|<\|\.\.|\.\.>|<\.\.|--|\.\.)"
-FIND_ELEMENTS: Mapping[str, tuple[re.Pattern[str], ...]] = {
+_MERMAID_BLOCK = re.compile(r"^```mermaid\n(.*?)^```", re.MULTILINE | re.DOTALL)
+_ELEMENTS_HEAD = "| Element | Path | Meaning |"
+_NAME = r"[A-Za-z_][A-Za-z0-9_-]*"
+_CLASS_LINK = r"(?:<\|--|\*--|o--|-->|<--|--\*|--o|--\|>|\.\.\|>|<\|\.\.|\.\.>|<\.\.|--|\.\.)"
+_FIND_ELEMENTS: Mapping[str, tuple[re.Pattern[str], ...]] = {
     "class": (
-        re.compile(rf"^\s*class\s+({NAME})", re.MULTILINE),
+        re.compile(rf"^\s*class\s+({_NAME})", re.MULTILINE),
         re.compile(
-            rf'^\s*({NAME})\s*(?:"[^"]*"\s*)?{CLASS_LINK}\s*(?:"[^"]*"\s*)?({NAME})', re.MULTILINE
+            rf'^\s*({_NAME})\s*(?:"[^"]*"\s*)?{_CLASS_LINK}\s*(?:"[^"]*"\s*)?({_NAME})',
+            re.MULTILINE,
         ),
     ),
     "state": (
-        re.compile(rf"^\s*state\s+(?:\"[^\"]*\"\s+as\s+)?({NAME})", re.MULTILINE),
-        re.compile(rf"^\s*(\[\*\]|{NAME})\s*-->\s*(\[\*\]|{NAME})", re.MULTILINE),
+        re.compile(rf"^\s*state\s+(?:\"[^\"]*\"\s+as\s+)?({_NAME})", re.MULTILINE),
+        re.compile(rf"^\s*(\[\*\]|{_NAME})\s*-->\s*(\[\*\]|{_NAME})", re.MULTILINE),
     ),
     "sequence": (
-        re.compile(rf"^\s*(?:participant|actor)\s+({NAME})", re.MULTILINE),
+        re.compile(rf"^\s*(?:participant|actor)\s+({_NAME})", re.MULTILINE),
         re.compile(
-            rf"^\s*({NAME})\s*(?:-->>|->>|-->|->|--x|-x|--\)|-\))[+-]?\s*({NAME})\s*:", re.MULTILINE
+            rf"^\s*({_NAME})\s*(?:-->>|->>|-->|->|--x|-x|--\)|-\))[+-]?\s*({_NAME})\s*:",
+            re.MULTILINE,
         ),
     ),
     "entity": (
-        re.compile(rf"^\s*({NAME})\s*\{{", re.MULTILINE),
+        re.compile(rf"^\s*({_NAME})\s*\{{", re.MULTILINE),
         re.compile(
-            rf"^\s*({NAME})\s*[|}}o][|o]?(?:--|\.\.)[|o][|{{o]?\s*({NAME})\s*:", re.MULTILINE
+            rf"^\s*({_NAME})\s*[|}}o][|o]?(?:--|\.\.)[|o][|{{o]?\s*({_NAME})\s*:", re.MULTILINE
         ),
     ),
 }
@@ -182,9 +184,9 @@ def _check_protocol(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    if _headings(spec) != (f"# {spec.title}", *PROTOCOL_SECTIONS):
+    if _headings(spec) != (f"# {spec.title}", *_PROTOCOL_SECTIONS):
         return (
-            f"{rel}: the body must have the # title, then {', '.join(PROTOCOL_SECTIONS)} (000027)",
+            f"{rel}: the body must have the # title, then {', '.join(_PROTOCOL_SECTIONS)} (000027)",
         )
     sections = _sections(spec.body)
     example = sections.get("## Example", "")
@@ -236,7 +238,7 @@ def _check_examples(rel: str, schema: dict[str, object], example: str) -> Errors
     except jsonschema.SchemaError as error:
         return (f"{rel}: the schema is no valid JSON Schema 2020-12: {error.message} (000028)",)
     validator = validator_class(schema, format_checker=validator_class.FORMAT_CHECKER)
-    blocks = JSON_BLOCK.findall(example)
+    blocks = _JSON_BLOCK.findall(example)
     return (
         tuple(
             e for n, b in enumerate(blocks, start=1) for e in _example_errors(rel, validator, n, b)
@@ -246,7 +248,7 @@ def _check_examples(rel: str, schema: dict[str, object], example: str) -> Errors
     )
 
 
-def diagram_elements(diagram: str, kind: str) -> frozenset[str]:
+def _diagram_elements(diagram: str, kind: str) -> frozenset[str]:
     """Return the element names that a Mermaid diagram of one kind declares or connects.
 
     Args:
@@ -259,7 +261,7 @@ def diagram_elements(diagram: str, kind: str) -> frozenset[str]:
     text = re.sub(r"%%.*$", "", diagram, flags=re.MULTILINE)
     found = (
         name
-        for pattern in FIND_ELEMENTS.get(kind, ())
+        for pattern in _FIND_ELEMENTS.get(kind, ())
         for match in cast("list[str | tuple[str, ...]]", pattern.findall(text))
         for name in (match if isinstance(match, tuple) else (match,))
     )
@@ -276,7 +278,7 @@ def _element_rows(section: str) -> tuple[tuple[str, str], ...] | None:
         The rows, or None without a valid table.
     """
     lines = tuple(ln.strip() for ln in section.splitlines() if ln.strip().startswith("|"))
-    if len(lines) < 3 or re.sub(r"\s+", " ", lines[0]) != ELEMENTS_HEAD:
+    if len(lines) < 3 or re.sub(r"\s+", " ", lines[0]) != _ELEMENTS_HEAD:
         return None
     cells = tuple(tuple(c.strip().strip("`") for c in ln.strip("|").split("|")) for ln in lines[2:])
     return None if any(len(c) != 3 for c in cells) else tuple((c[0], c[1]) for c in cells)
@@ -317,7 +319,7 @@ def _check_rows(
         ),
         *(
             f"{rel}: element {name!r} of the diagram has no row in ## Elements (000035)"
-            for name in sorted(diagram_elements(diagram, kind) - listed)
+            for name in sorted(_diagram_elements(diagram, kind) - listed)
         ),
     )
 
@@ -333,12 +335,13 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    if _headings(spec) != (f"# {spec.title}", *STRUCTURE_SECTIONS):
+    if _headings(spec) != (f"# {spec.title}", *_STRUCTURE_SECTIONS):
         return (
-            f"{rel}: the body must have the # title, then {', '.join(STRUCTURE_SECTIONS)} (000033)",
+            f"{rel}: the body must have the # title, then "
+            f"{', '.join(_STRUCTURE_SECTIONS)} (000033)",
         )
     sections = _sections(spec.body)
-    blocks = MERMAID_BLOCK.findall(sections["## Diagram"])
+    blocks = _MERMAID_BLOCK.findall(sections["## Diagram"])
     if len(blocks) != 1 or len(FENCE.findall(sections["## Diagram"])) != 2:
         return (f"{rel}: ## Diagram must hold exactly one mermaid code block (000034)",)
     diagram = cast("str", blocks[0])
@@ -356,12 +359,12 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
         ),
         *(
             (f"{rel}: the diagram must not hold styles, colors or click actions (000034)",)
-            if MERMAID_STYLE.search(diagram)
+            if _MERMAID_STYLE.search(diagram)
             else ()
         ),
     )
     return (
-        (*head, f"{rel}: ## Elements must hold the table {ELEMENTS_HEAD} (000035)")
+        (*head, f"{rel}: ## Elements must hold the table {_ELEMENTS_HEAD} (000035)")
         if rows is None
         else (*head, *_check_rows(ctx, rel, rows, diagram, kind))
     )
@@ -379,10 +382,10 @@ def _check_decision(ctx: Context, spec: Spec) -> Errors:
     """
     return (
         ()
-        if _headings(spec) == (f"# {spec.title}", *DECISION_SECTIONS)
+        if _headings(spec) == (f"# {spec.title}", *_DECISION_SECTIONS)
         else (
             f"{where(ctx.project, spec)}: the body must have the # title, then "
-            f"{', '.join(DECISION_SECTIONS)} (000042)",
+            f"{', '.join(_DECISION_SECTIONS)} (000042)",
         )
     )
 

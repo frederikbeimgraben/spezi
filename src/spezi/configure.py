@@ -43,9 +43,9 @@ from spezi.settings import (
     set_repo,
 )
 
-SAVE = "save"
-DISCARD = "discard"
-ADD = "add a repository"
+_SAVE = "save"
+_DISCARD = "discard"
+_ADD = "add a repository"
 
 
 def set_value(project: Project, key: str, text: str) -> str:
@@ -255,7 +255,7 @@ def configure(project: Project, ask: Ask) -> bool:
         keys = {f"{k} = {plain(current(config, k))}": k for k in SIMPLE}
         repos = {_repo_line(r, t): r for r, t in _repos(document).items()}
         picked = ask.select(
-            "spezi.toml: what to change?", (*keys, *repos, ADD, SAVE, DISCARD), SAVE
+            "spezi.toml: what to change?", (*keys, *repos, _ADD, _SAVE, _DISCARD), _SAVE
         )
         match picked:
             case "save":

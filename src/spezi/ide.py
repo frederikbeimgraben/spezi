@@ -23,7 +23,7 @@ from spezi.kit import KitError
 from spezi.project import Project
 
 FOLDERS: Mapping[str, str] = {"zed": ".zed/spezi", "code": ".vscode/spezi"}
-ZED_LANGUAGES: Mapping[str, str] = {
+_ZED_LANGUAGES: Mapping[str, str] = {
     ".py": "Python",
     ".ts": "TypeScript",
     ".js": "JavaScript",
@@ -35,8 +35,8 @@ ZED_LANGUAGES: Mapping[str, str] = {
     ".sh": "Shell Script",
 }
 ZED_SOURCE = Path(__file__).parent / "data" / "editors" / "zed"
-VSIX = "spezi.vsix"
-PROGRAMS = frozenset({"spezi", "specs"})
+_VSIX = "spezi.vsix"
+_PROGRAMS = frozenset({"spezi", "specs"})
 
 
 def vsix() -> Path | None:
@@ -49,7 +49,7 @@ def vsix() -> Path | None:
         has none.
     """
     path = Path(os.environ.get("SPEZI_VSIX", ""))
-    bundled = Path(str(resources.files("spezi").joinpath("data", VSIX)))
+    bundled = Path(str(resources.files("spezi").joinpath("data", _VSIX)))
     return next((p for p in (path, bundled) if p.name and p.is_file()), None)
 
 
@@ -60,10 +60,12 @@ def program() -> str:
         The path of the program, else of `spezi` on `PATH`, else `spezi`.
     """
     started = Path(sys.argv[0])
-    return str(started.absolute()) if started.name in PROGRAMS else shutil.which("spezi") or "spezi"
+    return (
+        str(started.absolute()) if started.name in _PROGRAMS else shutil.which("spezi") or "spezi"
+    )
 
 
-def server_json(project: Project) -> str:
+def _server_json(project: Project) -> str:
     """Return the text of `server.json`.
 
     Args:
@@ -76,7 +78,7 @@ def server_json(project: Project) -> str:
     return json.dumps(data, indent=2) + "\n"
 
 
-def zed_languages(suffixes: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+def _zed_languages(suffixes: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """Return the language names of Zed for the suffixes, with Markdown first.
 
     Args:
@@ -87,12 +89,14 @@ def zed_languages(suffixes: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[str
     """
     return (
         tuple(
-            dict.fromkeys(("Markdown", *(ZED_LANGUAGES[s] for s in suffixes if s in ZED_LANGUAGES)))
+            dict.fromkeys(
+                ("Markdown", *(_ZED_LANGUAGES[s] for s in suffixes if s in _ZED_LANGUAGES))
+            )
         ),
         tuple(
             f"{s}: Zed has no language name for this suffix; the extension skips it"
             for s in suffixes
-            if s not in ZED_LANGUAGES
+            if s not in _ZED_LANGUAGES
         ),
     )
 
@@ -127,7 +131,7 @@ def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
     built = vsix()
     match editor, built:
         case "zed", _:
-            names, hints = zed_languages(tuple(sorted(project.config.code_suffixes)))
+            names, hints = _zed_languages(tuple(sorted(project.config.code_suffixes)))
             _copy_plain(ZED_SOURCE, folder)
             template = (ZED_SOURCE / "extension.toml").read_text(encoding="utf-8")
             listed = ", ".join(json.dumps(n) for n in names)
@@ -135,7 +139,7 @@ def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
                 template.replace("{languages}", listed), encoding="utf-8"
             )
         case "code", Path():
-            shutil.copyfile(built, folder / VSIX)
+            shutil.copyfile(built, folder / _VSIX)
             hints = ()
         case "code", None:
             raise KitError(
@@ -143,7 +147,7 @@ def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
             )
         case _:
             raise KitError(f"unknown editor {editor!r}; use zed or code")
-    (folder / "server.json").write_text(server_json(project), encoding="utf-8")
+    (folder / "server.json").write_text(_server_json(project), encoding="utf-8")
     return hints
 
 
@@ -228,11 +232,11 @@ def setup(project: Project, editor: str, ask: Ask) -> tuple[str, tuple[str, ...]
         The message and the hints.
     """
     hints = write(project, editor)
-    path = project.root / FOLDERS["code"] / VSIX
+    path = project.root / FOLDERS["code"] / _VSIX
     run = (
         editor == "code"
         and ask.interactive
-        and ask.confirm(f"Run code --install-extension {FOLDERS['code']}/{VSIX}?", True)
+        and ask.confirm(f"Run code --install-extension {FOLDERS['code']}/{_VSIX}?", True)
     )
     done = (
         run
@@ -240,11 +244,11 @@ def setup(project: Project, editor: str, ask: Ask) -> tuple[str, tuple[str, ...]
     )
     return f"wrote {FOLDERS[editor]}/", (
         *hints,
-        "installed the extension in VS Code" if done else install_hint(editor),
+        "installed the extension in VS Code" if done else _install_hint(editor),
     )
 
 
-def install_hint(editor: str) -> str:
+def _install_hint(editor: str) -> str:
     """Return how to install the extension in the editor.
 
     Args:
@@ -260,4 +264,4 @@ def install_hint(editor: str) -> str:
                 " Zed needs rustup to build the extension"
             )
         case _:
-            return f"install the extension: code --install-extension {FOLDERS['code']}/{VSIX}"
+            return f"install the extension: code --install-extension {FOLDERS['code']}/{_VSIX}"

@@ -8,7 +8,7 @@ from spezi.new import kind_name
 from spezi.project import KINDS_BY_PREFIX, Project, Spec
 
 
-class QueryError(SpeziError):
+class _QueryError(SpeziError):
     """A query names no rule."""
 
 
@@ -27,7 +27,7 @@ def find(project: Project, ref: str) -> Spec:
     """
     spec = project.find(ref)
     if spec is None:
-        raise QueryError(f"{ref} names no rule")
+        raise _QueryError(f"{ref} names no rule")
     return spec
 
 
