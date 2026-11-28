@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_migrations.py:test_migration_6_removes_the_comments_of_the_template
+  - tests/migrations/test_migrations.py:test_migration_6_removes_the_comments_of_the_template
 implementation:
   - src/spezi/migrations/
 scope:
@@ -21,4 +21,4 @@ template. A different comment must stay.
 
 Reason: The comments of the old template get old. The comments of a person stay.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

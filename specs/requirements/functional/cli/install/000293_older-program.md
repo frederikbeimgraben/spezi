@@ -21,4 +21,4 @@ older commit of the kit than the kit commit in `spezi.lock`.
 
 Reason: An older program does not know the migrations and the rules of the newer kit.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

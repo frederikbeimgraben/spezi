@@ -21,4 +21,4 @@ ran.
 
 Reason: The person sees why files changed.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.
