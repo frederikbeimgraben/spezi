@@ -28,7 +28,7 @@ import io
 import os
 import sys
 from collections.abc import Callable, Mapping
-from enum import Enum, auto
+from enum import Enum, StrEnum, auto
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, NoReturn, override
 
@@ -79,6 +79,26 @@ def _colored(stream: SupportsWrite[str]) -> bool:
         True when the stream is a terminal and `NO_COLOR` is not set.
     """
     return isinstance(stream, io.TextIOBase) and stream.isatty() and "NO_COLOR" not in os.environ
+
+
+class _Command(StrEnum):
+    """A command of `spezi`."""
+
+    CHECK = "check"
+    INSTALL = "install"
+    INIT = "init"
+    UPDATE = "update"
+    ADD = "add"
+    CONFIGURE = "configure"
+    REMOVE = "remove"
+    SETUP_IDE = "setup-ide"
+    NEW = "new"
+    RESOLVE = "resolve"
+    SHOW = "show"
+    LIST = "list"
+    SEARCH = "search"
+    MCP = "mcp"
+    LSP = "lsp"
 
 
 class _UsageError(SpeziError):
@@ -155,7 +175,7 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("remove", help="remove the copy of a repository").add_argument("repo")
     commands.add_parser(
         "setup-ide", help="write the extension of the language server for an editor"
-    ).add_argument("editor", choices=("zed", "code"))
+    ).add_argument("editor", choices=tuple(ide.Editor))
     for name in ("init", "update", "add"):
         commands.choices[name].add_argument(
             "-r",
@@ -414,22 +434,22 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
     Returns:
         The exit code.
     """
-    command: str = args.command
+    command = _Command(args.command)
     match command:
-        case "check":
+        case _Command.CHECK:
             return _check(False, mode, log)
-        case "install":
+        case _Command.INSTALL:
             project = Project.open()
             hints = install(project)
             return _check(True, mode, log, ("installed", hints), project.root)
-        case "init":
+        case _Command.INIT:
             ask = _ask(args, mode)
             project, commit = init(Path(args.dir), args.forge, ask, args.recursive)
             offer_lines(project.root, project.config.features, ask)
             hints = (*init_flake(project.root, commit, project.config.features), *install(project))
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
-        case "update":
+        case _Command.UPDATE:
             project = Project.open()
             done, ran = update(project, args.repo, args.ref, _ask(args, mode), args.recursive)
             kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
@@ -444,7 +464,7 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 for repo, commit, new in done
             )
             return _check(True, mode, log, (text, hints), project.root)
-        case "add":
+        case _Command.ADD:
             project = Project.open()
             commit, ran = add(
                 project,
@@ -456,27 +476,27 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             )
             hints = (*(f"{MIGRATED}{d}" for d in ran), *install(Project.open(project.root)))
             return _check(True, mode, log, (f"added at {commit}", hints), project.root)
-        case "configure":
+        case _Command.CONFIGURE:
             project = Project.open()
             text = _configure(project, args, mode)
             hints = install(Project.open(project.root))
             return _check(True, mode, log, (text, hints), project.root)
-        case "remove":
+        case _Command.REMOVE:
             project = Project.open()
             text = f"removed {remove(project, args.repo)}"
             hints = install(Project.open(project.root))
             return _check(True, mode, log, (text, hints), project.root)
-        case "setup-ide":
+        case _Command.SETUP_IDE:
             project = Project.open()
-            text, hints = ide.setup(project, args.editor, _ask(args, mode))
+            text, hints = ide.setup(project, ide.Editor(args.editor), _ask(args, mode))
             return _message(mode, text, log, project.root, hints)
-        case "new":
+        case _Command.NEW:
             project = Project.open()
             path = new(
                 project, args.kind, args.path, args.name, args.title, args.owner, tuple(args.scope)
             )
             return _message(mode, path.relative_to(project.root).as_posix(), log, project.root)
-        case "resolve":
+        case _Command.RESOLVE:
             project = Project.open()
             spec = queries.find(project, args.id)
             return _emit(
@@ -485,14 +505,14 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 lambda: Text(spec.long, style="bold cyan"),
                 lambda: data.rule(project, spec),
             )
-        case "show":
+        case _Command.SHOW:
             project = Project.open()
             spec = queries.find(project, args.id)
             text = spec.path.read_text(encoding="utf-8")
             return _emit(
                 mode, lambda: text, lambda: spec_text(text), lambda: data.spec_text(project, spec)
             )
-        case "list":
+        case _Command.LIST:
             project = Project.open()
             specs = queries.rules(project, args.kind)
             return _emit(
@@ -501,7 +521,7 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 lambda: table(specs),
                 lambda: [data.rule(project, s) for s in specs],
             )
-        case "search":
+        case _Command.SEARCH:
             project = Project.open()
             found = queries.matches(project, args.text)
             return _emit(
@@ -510,16 +530,14 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 lambda: table(found),
                 lambda: [data.rule(project, s) for s in found],
             )
-        case "mcp":
+        case _Command.MCP:
             from spezi import mcp_server
 
             return mcp_server.serve()
-        case "lsp":
+        case _Command.LSP:
             from spezi import lsp
 
             return lsp.serve()
-        case _:
-            raise KitError(f"unknown command {command!r}")
 
 
 def main() -> None:

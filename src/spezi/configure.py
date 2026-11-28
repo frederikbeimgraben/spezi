@@ -8,6 +8,7 @@ memory until `save`. `save` writes `spezi.toml` with its comments, and the comma
 from __future__ import annotations
 
 import tempfile
+from enum import StrEnum
 from pathlib import Path
 from typing import cast
 
@@ -43,9 +44,22 @@ from spezi.settings import (
     set_repo,
 )
 
-_SAVE = "save"
-_DISCARD = "discard"
-_ADD = "add a repository"
+
+class _Menu(StrEnum):
+    """The fixed lines of the menu of `spezi configure`."""
+
+    ADD = "add a repository"
+    SAVE = "save"
+    DISCARD = "discard"
+
+
+class _RepoAction(StrEnum):
+    """What `spezi configure` changes for one repository."""
+
+    REF = "ref"
+    INCLUDE = "include"
+    REMOVE = "remove"
+    BACK = "back"
 
 
 def set_value(project: Project, key: str, text: str) -> str:
@@ -207,15 +221,15 @@ def _edit_repo(document: tomlkit.TOMLDocument, repo: str, ask: Ask) -> None:
     table = _repos(document)[repo]
     ref = str(table.get("ref", ""))
     include = tuple(f.strip("/") for f in cast("list[str]", table.get("include", [])))
-    actions = ("ref", "include", *(("remove",) if repo != KIT_REPO else ()), "back")
-    match ask.select(f"{repo}: what to change?", actions, "back"):
-        case "ref":
+    actions = tuple(a for a in _RepoAction if a != _RepoAction.REMOVE or repo != KIT_REPO)
+    match _RepoAction(ask.select(f"{repo}: what to change?", actions, _RepoAction.BACK)):
+        case _RepoAction.REF:
             set_repo(document, repo, choose_ref(ask, repo, ref), include)
-        case "include":
+        case _RepoAction.INCLUDE:
             set_repo(document, repo, ref, _ask_include(repo, ref, include, ask))
-        case "remove":
+        case _RepoAction.REMOVE:
             drop_repo(document, repo)
-        case _:
+        case _RepoAction.BACK:
             pass
 
 
@@ -254,11 +268,9 @@ def configure(project: Project, ask: Ask) -> bool:
         config = _config_of(text)
         keys = {f"{k} = {plain(current(config, k))}": k for k in SIMPLE}
         repos = {_repo_line(r, t): r for r, t in _repos(document).items()}
-        picked = ask.select(
-            "spezi.toml: what to change?", (*keys, *repos, _ADD, _SAVE, _DISCARD), _SAVE
-        )
+        picked = ask.select("spezi.toml: what to change?", (*keys, *repos, *_Menu), _Menu.SAVE)
         match picked:
-            case "save":
+            case _Menu.SAVE:
                 try:
                     new = edit_text(text, lambda _: None)
                 except SettingError as error:
@@ -267,10 +279,10 @@ def configure(project: Project, ask: Ask) -> bool:
                 if new != original:
                     write_text(project.config_path, new)
                 return new != original
-            case "discard":
+            case _Menu.DISCARD:
                 if text == original or ask.confirm("Discard the changes?", True):
                     raise CancelledError("discarded; no file changed")
-            case "add a repository":
+            case _Menu.ADD:
                 _add_repo(document, ask)
             case line if line in repos:
                 _edit_repo(document, repos[line], ask)

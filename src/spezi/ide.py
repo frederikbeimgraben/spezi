@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Mapping
+from enum import StrEnum
 from importlib import resources
 from pathlib import Path
 
@@ -22,7 +23,15 @@ from spezi.changes import replace_tree_all, write_text
 from spezi.kit import KitError
 from spezi.project import Project
 
-FOLDERS: Mapping[str, str] = {"zed": ".zed/spezi", "code": ".vscode/spezi"}
+
+class Editor(StrEnum):
+    """An editor with an extension of the language server."""
+
+    ZED = "zed"
+    CODE = "code"
+
+
+FOLDERS: Mapping[Editor, str] = {Editor.ZED: ".zed/spezi", Editor.CODE: ".vscode/spezi"}
 _ZED_LANGUAGES: Mapping[str, str] = {
     ".py": "Python",
     ".ts": "TypeScript",
@@ -114,7 +123,7 @@ def _copy_plain(source: Path, target: Path) -> None:
         copy.write_bytes(path.read_bytes())
 
 
-def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
+def _fill(folder: Path, project: Project, editor: Editor) -> tuple[str, ...]:
     """Write the files of the extension of one editor to an empty folder.
 
     Args:
@@ -130,7 +139,7 @@ def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
     """
     built = vsix()
     match editor, built:
-        case "zed", _:
+        case Editor.ZED, _:
             names, hints = _zed_languages(tuple(sorted(project.config.code_suffixes)))
             _copy_plain(ZED_SOURCE, folder)
             template = (ZED_SOURCE / "extension.toml").read_text(encoding="utf-8")
@@ -138,15 +147,13 @@ def _fill(folder: Path, project: Project, editor: str) -> tuple[str, ...]:
             (folder / "extension.toml").write_text(
                 template.replace("{languages}", listed), encoding="utf-8"
             )
-        case "code", Path():
+        case Editor.CODE, Path():
             shutil.copyfile(built, folder / _VSIX)
             hints = ()
-        case "code", None:
+        case Editor.CODE, None:
             raise KitError(
                 "this program has no VS Code extension; run spezi from the flake of the kit"
             )
-        case _:
-            raise KitError(f"unknown editor {editor!r}; use zed or code")
     (folder / "server.json").write_text(_server_json(project), encoding="utf-8")
     return hints
 
@@ -181,7 +188,7 @@ def ignore(project: Project, rel: str) -> None:
         write_text(path, f"{text}{'' if text.endswith('\n') or not text else '\n'}/{rel}/\n")
 
 
-def write(project: Project, editor: str) -> tuple[str, ...]:
+def write(project: Project, editor: Editor) -> tuple[str, ...]:
     """Write the whole folder of the extension of one editor again, and keep it out of git.
 
     Args:
@@ -191,7 +198,7 @@ def write(project: Project, editor: str) -> tuple[str, ...]:
     Returns:
         The hints.
     """
-    rel = FOLDERS.get(editor, "")
+    rel = FOLDERS[editor]
     with tempfile.TemporaryDirectory() as tmp:
         hints = _fill(Path(tmp), project, editor)
         replace_tree_all(Path(tmp), project.root / rel)
@@ -214,13 +221,13 @@ def refresh(project: Project) -> tuple[str, ...]:
         for editor in present
         for hint in (
             write(project, editor)
-            if editor != "code" or vsix()
+            if editor != Editor.CODE or vsix()
             else (f"{FOLDERS[editor]}/ stays: this program has no VS Code extension",)
         )
     )
 
 
-def setup(project: Project, editor: str, ask: Ask) -> tuple[str, tuple[str, ...]]:
+def setup(project: Project, editor: Editor, ask: Ask) -> tuple[str, tuple[str, ...]]:
     """Write the folder of the extension, then install it in VS Code after a yes (spec 000089).
 
     Args:
@@ -232,11 +239,11 @@ def setup(project: Project, editor: str, ask: Ask) -> tuple[str, tuple[str, ...]
         The message and the hints.
     """
     hints = write(project, editor)
-    path = project.root / FOLDERS["code"] / _VSIX
+    path = project.root / FOLDERS[Editor.CODE] / _VSIX
     run = (
-        editor == "code"
+        editor == Editor.CODE
         and ask.interactive
-        and ask.confirm(f"Run code --install-extension {FOLDERS['code']}/{_VSIX}?", True)
+        and ask.confirm(f"Run code --install-extension {FOLDERS[Editor.CODE]}/{_VSIX}?", True)
     )
     done = (
         run
@@ -248,7 +255,7 @@ def setup(project: Project, editor: str, ask: Ask) -> tuple[str, tuple[str, ...]
     )
 
 
-def _install_hint(editor: str) -> str:
+def _install_hint(editor: Editor) -> str:
     """Return how to install the extension in the editor.
 
     Args:
@@ -260,6 +267,6 @@ def _install_hint(editor: str) -> str:
     return (
         "in Zed, run the action `zed: install dev extension` and choose .zed/spezi/;"
         " Zed needs rustup to build the extension"
-        if editor == "zed"
-        else f"install the extension: code --install-extension {FOLDERS['code']}/{_VSIX}"
+        if editor == Editor.ZED
+        else f"install the extension: code --install-extension {FOLDERS[Editor.CODE]}/{_VSIX}"
     )

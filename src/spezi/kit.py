@@ -16,6 +16,7 @@ import tomllib
 from collections.abc import Callable, Generator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cache
 from importlib import resources
 from pathlib import Path
@@ -1457,6 +1458,14 @@ def _keep_answers(
     }
 
 
+class _Answer(StrEnum):
+    """The answer for a changed template or skill."""
+
+    OVERWRITE = "overwrite"
+    KEEP = "keep"
+    CANCEL = "cancel"
+
+
 def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
     """Show the diff of one changed file and ask if the local text stays (spec 000085).
 
@@ -1482,12 +1491,12 @@ def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
             )
         )
     )
-    match ask.select(f"{rel} changed. What to do?", ("overwrite", "keep", "cancel"), "keep"):
-        case "keep":
+    match _Answer(ask.select(f"{rel} changed. What to do?", tuple(_Answer), _Answer.KEEP)):
+        case _Answer.KEEP:
             return True
-        case "cancel":
+        case _Answer.CANCEL:
             raise CancelledError("cancelled; the files of the repositories before stay updated")
-        case _:
+        case _Answer.OVERWRITE:
             return False
 
 

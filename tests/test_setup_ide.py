@@ -115,7 +115,7 @@ def test_a_read_only_source_gives_files_that_can_change(
     monkeypatch.setattr(ide, "ZED_SOURCE", source)
     monkeypatch.chdir(project)
     try:
-        ide.write(Project.open(project), "zed")
+        ide.write(Project.open(project), ide.Editor.ZED)
     finally:
         for path in (source, *source.rglob("*")):
             path.chmod(0o755)
