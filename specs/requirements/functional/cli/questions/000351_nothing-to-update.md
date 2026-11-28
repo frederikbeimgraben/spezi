@@ -2,7 +2,7 @@
 id: "000351"
 title: spezi update without a change does not ask Run?
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation: null

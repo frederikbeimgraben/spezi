@@ -2,7 +2,7 @@
 id: "000350"
 title: spezi update and spezi add ask Run? one time
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation: null

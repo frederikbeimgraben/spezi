@@ -2,7 +2,7 @@
 id: "000319"
 title: spezi init asks Run? before the copy
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
