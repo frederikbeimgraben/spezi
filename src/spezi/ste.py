@@ -13,24 +13,24 @@ from dataclasses import dataclass
 from functools import cache, reduce
 from importlib import resources
 
-MAX_WORDS = 25
+_MAX_WORDS = 25
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 HEADING = re.compile(r"^\s{0,3}#")
-TABLE_RULE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
-LIST_ITEM = re.compile(r"^\s*(?:[-*+]|[0-9]{1,9}[.)])\s+")
+_TABLE_RULE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+_LIST_ITEM = re.compile(r"^\s*(?:[-*+]|[0-9]{1,9}[.)])\s+")
 INLINE_CODE = re.compile(r"`+[^`]*`+")
-LINK_TARGET = re.compile(r"\]\([^)]*\)")
-HTML = re.compile(r"<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]*:[^<>\s]*>")
-TOKEN = re.compile(r"\S+")
-WORD_CHAR = re.compile(r"[^\W_]")
-SENTENCE_END = re.compile(r"[.!?][\"'”’)\]*_]*$")
-OPENERS = "\"'“‘([*_"
-DOTTED = re.compile(r"(?:[a-z]\.){2,}", re.IGNORECASE)
-SIGNAL = re.compile(r"\b(?:must(?:\s+not)?|do\s+not|never|shall)\b", re.IGNORECASE)
+_LINK_TARGET = re.compile(r"\]\([^)]*\)")
+_HTML = re.compile(r"<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]*:[^<>\s]*>")
+_TOKEN = re.compile(r"\S+")
+_WORD_CHAR = re.compile(r"[^\W_]")
+_SENTENCE_END = re.compile(r"[.!?][\"'”’)\]*_]*$")
+_OPENERS = "\"'“‘([*_"
+_DOTTED = re.compile(r"(?:[a-z]\.){2,}", re.IGNORECASE)
+_SIGNAL = re.compile(r"\b(?:must(?:\s+not)?|do\s+not|never|shall)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
-class Finding:
+class _Finding:
     """One warning of the check.
 
     Attributes:
@@ -43,7 +43,7 @@ class Finding:
 
 
 @dataclass(frozen=True, slots=True)
-class Piece:
+class _Piece:
     """One line of a text, with its line in the body.
 
     Attributes:
@@ -56,7 +56,7 @@ class Piece:
 
 
 @dataclass(frozen=True, slots=True)
-class Sentence:
+class _Sentence:
     """One sentence and the line where it starts.
 
     Attributes:
@@ -78,8 +78,8 @@ class State:
         fence: The open code fence, or an empty string.
     """
 
-    texts: tuple[tuple[Piece, ...], ...] = ()
-    current: tuple[Piece, ...] = ()
+    texts: tuple[tuple[_Piece, ...], ...] = ()
+    current: tuple[_Piece, ...] = ()
     fence: str = ""
 
 
@@ -131,7 +131,7 @@ def _mask(text: str) -> str:
     """
     return reduce(
         lambda acc, pattern: pattern.sub(lambda m: " " * len(m.group(0)), acc),
-        (INLINE_CODE, LINK_TARGET, HTML),
+        (INLINE_CODE, _LINK_TARGET, _HTML),
         text,
     )
 
@@ -148,7 +148,7 @@ def _close(state: State) -> State:
     return State((*state.texts, state.current) if state.current else state.texts, (), state.fence)
 
 
-def _cells(line: int, text: str) -> tuple[tuple[Piece, ...], ...]:
+def _cells(line: int, text: str) -> tuple[tuple[_Piece, ...], ...]:
     """Return each cell of a table row as a separate text.
 
     Args:
@@ -159,7 +159,7 @@ def _cells(line: int, text: str) -> tuple[tuple[Piece, ...], ...]:
         One text for each cell that is not empty.
     """
     return tuple(
-        (Piece(line, cell),) for cell in _mask(text).strip().strip("|").split("|") if cell.strip()
+        (_Piece(line, cell),) for cell in _mask(text).strip().strip("|").split("|") if cell.strip()
     )
 
 
@@ -178,16 +178,16 @@ def _step(state: State, numbered: tuple[int, str]) -> State:
     match state.fence, fence, text:
         case "", None, _ if not text.strip() or HEADING.match(text):
             return _close(state)
-        case "", None, _ if TABLE_RULE.match(text) and "-" in text:
+        case "", None, _ if _TABLE_RULE.match(text) and "-" in text:
             return _close(state)
         case "", None, _ if text.lstrip().startswith("|"):
             closed = _close(state)
             return State((*closed.texts, *_cells(line, text)), (), "")
-        case "", None, _ if LIST_ITEM.match(text):
+        case "", None, _ if _LIST_ITEM.match(text):
             closed = _close(state)
-            return State(closed.texts, (Piece(line, _mask(LIST_ITEM.sub("", text, 1))),), "")
+            return State(closed.texts, (_Piece(line, _mask(_LIST_ITEM.sub("", text, 1))),), "")
         case "", None, _:
-            return State(state.texts, (*state.current, Piece(line, _mask(text))), "")
+            return State(state.texts, (*state.current, _Piece(line, _mask(text))), "")
         case "", _, _:
             return State(_close(state).texts, (), fence.group(1)[0] * 3 if fence else "")
         case open_fence, _, _ if text.strip().startswith(open_fence):
@@ -196,7 +196,7 @@ def _step(state: State, numbered: tuple[int, str]) -> State:
             return state
 
 
-def texts(body: str) -> tuple[tuple[Piece, ...], ...]:
+def texts(body: str) -> tuple[tuple[_Piece, ...], ...]:
     """Return the prose texts of a body: paragraphs, list items and table cells (spec 000093).
 
     Args:
@@ -218,16 +218,16 @@ def _ends(token: str, following: str) -> bool:
     Returns:
         True when the token ends in `.`, `!` or `?` and is no abbreviation of the list.
     """
-    end = SENTENCE_END.search(token)
-    core = token[: end.start() + 1].lstrip(OPENERS) if end else ""
+    end = _SENTENCE_END.search(token)
+    core = token[: end.start() + 1].lstrip(_OPENERS) if end else ""
     return bool(
         end
         and core.lower() not in _words("abbreviations.txt")
-        and not (DOTTED.fullmatch(core) and not following.lstrip(OPENERS)[:1].isupper())
+        and not (_DOTTED.fullmatch(core) and not following.lstrip(_OPENERS)[:1].isupper())
     )
 
 
-def sentences(text: tuple[Piece, ...]) -> tuple[Sentence, ...]:
+def _sentences(text: tuple[_Piece, ...]) -> tuple[_Sentence, ...]:
     """Return the sentences of one text, each with the line where it starts.
 
     Args:
@@ -236,7 +236,7 @@ def sentences(text: tuple[Piece, ...]) -> tuple[Sentence, ...]:
     Returns:
         The sentences.
     """
-    tokens = tuple((piece.line, m.group(0)) for piece in text for m in TOKEN.finditer(piece.text))
+    tokens = tuple((piece.line, m.group(0)) for piece in text for m in _TOKEN.finditer(piece.text))
     starts = (
         0,
         *(
@@ -246,7 +246,7 @@ def sentences(text: tuple[Piece, ...]) -> tuple[Sentence, ...]:
         ),
     )
     return tuple(
-        Sentence(tokens[start][0], " ".join(token for _, token in tokens[start:end]))
+        _Sentence(tokens[start][0], " ".join(token for _, token in tokens[start:end]))
         for start, end in zip(starts, (*starts[1:], len(tokens)), strict=True)
         if start < len(tokens)
     )
@@ -261,10 +261,10 @@ def _count(text: str) -> int:
     Returns:
         The count.
     """
-    return sum(1 for token in text.split() if WORD_CHAR.search(token))
+    return sum(1 for token in text.split() if _WORD_CHAR.search(token))
 
 
-def _sentence_findings(sentence: Sentence) -> Iterable[Finding]:
+def _sentence_findings(sentence: _Sentence) -> Iterable[_Finding]:
     """Return the findings of one sentence.
 
     Args:
@@ -274,26 +274,26 @@ def _sentence_findings(sentence: Sentence) -> Iterable[Finding]:
         The warnings for its length, for passive voice and for instructions.
     """
     count = _count(sentence.text)
-    signals = len(SIGNAL.findall(sentence.text))
+    signals = len(_SIGNAL.findall(sentence.text))
     return (
         *(
-            (Finding(sentence.line, f"a sentence has {count} words, more than 25 (000093)"),)
-            if count > MAX_WORDS
+            (_Finding(sentence.line, f"a sentence has {count} words, more than 25 (000093)"),)
+            if count > _MAX_WORDS
             else ()
         ),
         *(
-            Finding(sentence.line, f"possible passive voice: '{m.group(0)}' (000093)")
+            _Finding(sentence.line, f"possible passive voice: '{m.group(0)}' (000093)")
             for m in _passive().finditer(sentence.text)
         ),
         *(
-            (Finding(sentence.line, f"a sentence has {signals} instructions (000093)"),)
+            (_Finding(sentence.line, f"a sentence has {signals} instructions (000093)"),)
             if signals > 1
             else ()
         ),
     )
 
 
-def _first(all_sentences: tuple[Sentence, ...], verb: str) -> tuple[int, int, str] | None:
+def _first(all_sentences: tuple[_Sentence, ...], verb: str) -> tuple[int, int, str] | None:
     """Return the first place of a verb of a group of synonyms.
 
     Args:
@@ -315,7 +315,7 @@ def _first(all_sentences: tuple[Sentence, ...], verb: str) -> tuple[int, int, st
     )
 
 
-def _synonym_findings(all_sentences: tuple[Sentence, ...]) -> Iterable[Finding]:
+def _synonym_findings(all_sentences: tuple[_Sentence, ...]) -> Iterable[_Finding]:
     """Return a warning for each verb of a group after the first verb of the group in the spec.
 
     Args:
@@ -325,7 +325,7 @@ def _synonym_findings(all_sentences: tuple[Sentence, ...]) -> Iterable[Finding]:
         The warnings.
     """
     return (
-        Finding(
+        _Finding(
             line,
             f"one word for one thing: '{written}' and '{places[0][2]}' have one meaning (000093)",
         )
@@ -335,7 +335,7 @@ def _synonym_findings(all_sentences: tuple[Sentence, ...]) -> Iterable[Finding]:
     )
 
 
-def findings(body: str) -> tuple[Finding, ...]:
+def findings(body: str) -> tuple[_Finding, ...]:
     """Return the warnings of the rules of ASD-STE100 for one body (spec 000093).
 
     Args:
@@ -344,7 +344,7 @@ def findings(body: str) -> tuple[Finding, ...]:
     Returns:
         The findings in the order of the lines.
     """
-    all_sentences = tuple(s for text in texts(body) for s in sentences(text))
+    all_sentences = tuple(s for text in texts(body) for s in _sentences(text))
     found = (
         *(f for s in all_sentences for f in _sentence_findings(s)),
         *_synonym_findings(all_sentences),

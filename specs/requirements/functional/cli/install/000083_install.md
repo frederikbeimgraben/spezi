@@ -12,6 +12,7 @@ tests:
   - tests/test_install.py:test_install_keeps_a_changed_template
   - tests/test_install.py:test_install_loads_a_missing_copy
   - tests/test_install.py:test_install_adds_the_line_to_gitattributes
+  - tests/test_install.py:test_install_gives_the_kit_itself_its_mcp_entry_and_envrc
   - tests/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
 implementation:
   - src/spezi/install.py
@@ -42,7 +43,9 @@ only in step 3 and step 4. It must do these steps in this order:
 6. Write each file of the table (spec 000066) that does not exist and whose switch is on
    (spec 000084). These files are the templates, the skills, the CI file, the entry `spezi` in
    `.mcp.json`, `.envrc` and `CLAUDE.md`. A file that exists stays, also when it is not the same
-   as in the kit. Remove each part whose switch is off (spec 000084).
+   as in the kit. Remove each part whose switch is off (spec 000084). In the kit itself, when
+   `repo` is the kit, this step writes only the entry `spezi` in `.mcp.json` with the command
+   `nix run . -- mcp`, and `.envrc`.
 7. Write the index `specs/README.md` (spec 000007) and the block in `AGENTS.md` (spec 000079).
 8. Run `spezi check` (spec 000065). Print the message of the command, the hints, the changed
    files (spec 000077) and then the report of the check. End with the exit code 1 when the check

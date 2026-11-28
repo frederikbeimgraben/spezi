@@ -10,7 +10,7 @@ import pytest
 from conftest import RULES_REPO, Kit, git, write_rule
 from script import PROPOSAL, Script, inside
 
-from spezi import cli
+from spezi import ask, cli
 from spezi.ask import CancelledError
 from spezi.kit import add, init, update
 from spezi.project import Project
@@ -295,3 +295,61 @@ def test_update_takes_a_skill_of_the_old_kit_as_unchanged(kit: Kit, project: Pat
         .read_text(encoding="utf-8")
         .endswith("More text.\n")
     )
+
+
+@dataclasses.dataclass(frozen=True)
+class _Prompt:
+    """A questionary question that answers with its proposal.
+
+    Attributes:
+        answer: The proposal.
+    """
+
+    answer: object
+
+    def ask(self) -> object:
+        """Return the proposal."""
+        return self.answer
+
+
+def test_each_question_shows_its_proposal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On a terminal, each kind of question gives its proposal to questionary (spec 000311)."""
+    shown: list[object] = []
+
+    def prompt(message: str, **options: object) -> _Prompt:
+        """Record the proposal of a question.
+
+        Args:
+            message: The question.
+            **options: The options of questionary.
+
+        Returns:
+            A question that answers with the proposal.
+        """
+        proposal = options.get("default", options.get("choices"))
+        shown.append(proposal)
+        return _Prompt(proposal)
+
+    monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+    for name in ("text", "select", "confirm", "checkbox"):
+        monkeypatch.setattr(ask.questionary, name, prompt)
+    questions = ask.asker(yes=False, json=False)
+    assert questions.text("Base?", "origin/main") == "origin/main"
+    assert questions.select("Forge?", ("github", "gitlab"), "gitlab") == "gitlab"
+    assert questions.confirm("Run?", default=True) is True
+    questions.checkbox("Folders?", (("src", True), ("docs", False)))
+    checked = shown[3]
+    assert shown[:3] == ["origin/main", "gitlab", True]
+    assert isinstance(checked, list)
+    assert [(c.title, c.checked) for c in checked] == [("src", True), ("docs", False)]
+
+
+def test_a_value_of_the_command_line_replaces_its_question(kit: Kit, project: Path) -> None:
+    """Add with a repository, a ref and folders asks no question (spec 000312)."""
+    script = Script([])
+    with inside(kit.env, project):
+        add(Project.open(project), RULES_REPO, "main", ("agents/",), script)
+    table = _config(project)["upstream"][RULES_REPO]  # type: ignore[index]
+    assert table == {"ref": "main", "include": ["agents/"]}
+    assert script.asked == []

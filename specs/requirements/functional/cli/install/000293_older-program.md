@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
 implementation:
   - src/spezi/install.py
   - src/spezi/kit.py
@@ -21,4 +23,4 @@ older commit of the kit than the kit commit in `spezi.lock`.
 
 Reason: An older program does not know the migrations and the rules of the newer kit.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

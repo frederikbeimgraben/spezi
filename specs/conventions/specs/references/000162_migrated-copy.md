@@ -5,6 +5,8 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_migration_5_renames_the_kit_in_a_copy
 implementation:
   - src/spezi/changes.py
   - src/spezi/check.py
@@ -21,4 +23,4 @@ migrations (spec 000081). Else the copy must hold the rules with no change.
 
 Reason: The check of the project reads every rule in the current format.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

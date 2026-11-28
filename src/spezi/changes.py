@@ -87,7 +87,7 @@ def _merge(before: Mark | None, after: Mark) -> Mark | None:
             return after
 
 
-def note(path: Path, mark: Mark) -> None:
+def _note(path: Path, mark: Mark) -> None:
     """Record one change.
 
     Args:
@@ -172,7 +172,7 @@ def _files(root: Path) -> Mapping[Path, bytes]:
     )
 
 
-def unlock(folder: Path) -> None:
+def _unlock(folder: Path) -> None:
     """Give the owner write access to a folder and to all its files and folders.
 
     A copy from the Nix store is read-only, so that a later move or delete would fail.
@@ -192,7 +192,7 @@ def _rmtree(folder: Path) -> None:
     Args:
         folder: The folder.
     """
-    unlock(folder)
+    _unlock(folder)
     shutil.rmtree(folder, ignore_errors=True)
 
 
@@ -254,7 +254,7 @@ def replace_tree(
                 )
     for name, path in files:
         shutil.copyfile(path, target / name)
-    unlock(target)
+    _unlock(target)
     new = _files(target)
     for rel in sorted({*old, *new}):
         _compare_bytes(target / rel, old.get(rel), new.get(rel))
@@ -301,7 +301,7 @@ def move_tree(source: Path, target: Path) -> None:
         return
     old = _files(source)
     replace_tree_all(source, target)
-    unlock(source)
+    _unlock(source)
     shutil.rmtree(source)
     for rel in sorted(old):
         _compare_bytes(source / rel, old[rel], None)
@@ -318,7 +318,7 @@ def replace_tree_all(source: Path, target: Path) -> None:
     _rmtree(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(source, target)
-    unlock(target)
+    _unlock(target)
     new = _files(target)
     for rel in sorted({*old, *new}):
         _compare_bytes(target / rel, old.get(rel), new.get(rel))
@@ -336,11 +336,11 @@ def _compare_bytes(path: Path, old: bytes | None, new: bytes | None) -> None:
         case (None, None):
             return
         case (None, _):
-            note(path, Mark.ADDED)
+            _note(path, Mark.ADDED)
         case (_, None):
-            note(path, Mark.DELETED)
+            _note(path, Mark.DELETED)
         case (before, after) if before != after:
-            note(path, Mark.MODIFIED)
+            _note(path, Mark.MODIFIED)
         case _:
             return
 

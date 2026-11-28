@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_settings.py:test_check_finds_a_block_that_is_not_current
 implementation:
   - src/spezi/agents.py
   - src/spezi/check.py

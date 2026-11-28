@@ -29,10 +29,10 @@ from spezi.project import (
     NUMBER,
     REPO,
     SHORT,
-    STATUSES,
     UPSTREAM_ATTRIBUTE,
     Project,
     Spec,
+    Status,
     hidden,
     source,
 )
@@ -50,7 +50,7 @@ from spezi.sections import DIAGRAMS, SECTION_CHECKS, check_plain, schema_path
 from spezi.ste import findings
 from spezi.transitive import Wanted, conflicts, kept, missing, wanted
 
-KEYS = (
+_KEYS = (
     "id",
     "title",
     "kind",
@@ -68,17 +68,17 @@ KEYS = (
     "implementation",
     "scope",
 )
-REQUIRED = frozenset({"id", "title", "kind", "status", "owner", "updated", "scope"})
+_REQUIRED = frozenset({"id", "title", "kind", "status", "owner", "updated", "scope"})
 VERSION = re.compile(r"^[1-9][0-9]*$")
-MEDIA_TYPE = re.compile(r"^[a-z]+/[a-z0-9.+-]+$")
-TEST_ENTRY = re.compile(r"^[^:\s]+:[A-Za-z_][A-Za-z0-9_.]*$")
-DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-LABEL = re.compile(r"^(Reason|Test):", re.MULTILINE)
-MUST = re.compile(r"\bmust\b")
+_MEDIA_TYPE = re.compile(r"^[a-z]+/[a-z0-9.+-]+$")
+_TEST_ENTRY = re.compile(r"^[^:\s]+:[A-Za-z_][A-Za-z0-9_.]*$")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_LABEL = re.compile(r"^(Reason|Test):", re.MULTILINE)
+_MUST = re.compile(r"\bmust\b")
 FOREIGN_REF = re.compile(rf"(?<![\w/.-])({REPO}):({NUMBER})\b")
-FOREIGN_LONG_REF = re.compile(rf"(?<![\w/.-])({REPO}):({LONG_LOCAL})\b")
-QUOTED = re.compile(r"'([^'\n]+)'")
-NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
+_FOREIGN_LONG_REF = re.compile(rf"(?<![\w/.-])({REPO}):({LONG_LOCAL})\b")
+_QUOTED = re.compile(r"'([^'\n]+)'")
+_NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
 
 
 def _paths(ctx: Context, spec: Spec, key: str) -> Errors:
@@ -135,7 +135,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    order = tuple(k for k in KEYS if k in spec.keys)
+    order = tuple(k for k in _KEYS if k in spec.keys)
     raw_id = source(spec.path).split("\n", 2)[1]
     kind = KINDS_BY_PREFIX.get(spec.prefix)
     tests = spec.entries("tests") or ()
@@ -143,7 +143,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
     return (
         *(
             (f"{rel}: front matter keys or their order break 000009: {list(spec.keys)}",)
-            if spec.keys != order or set(spec.keys) - set(KEYS) or REQUIRED - set(spec.keys)
+            if spec.keys != order or set(spec.keys) - set(_KEYS) or _REQUIRED - set(spec.keys)
             else ()
         ),
         *(
@@ -156,10 +156,14 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
             if spec.meta.get("kind") == kind
             else (f"{rel}: kind {spec.meta.get('kind')!r} does not match the folder (000004)",)
         ),
-        *(() if spec.status in STATUSES else (f"{rel}: status {spec.status!r} breaks 000010",)),
         *(
             ()
-            if DATE.match(str(spec.meta.get("updated")))
+            if spec.status is not None
+            else (f"{rel}: status {spec.meta.get('status')!r} breaks 000010",)
+        ),
+        *(
+            ()
+            if _DATE.match(str(spec.meta.get("updated")))
             else (f"{rel}: updated must be YYYY-MM-DD (000009)",)
         ),
         *_check_kind_keys(ctx, spec),
@@ -168,7 +172,8 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         *(
             f"{rel}: tests entry {entry!r} names no test file (000009)"
             for entry in tests
-            if not TEST_ENTRY.match(entry) or not (ctx.project.root / entry.split(":")[0]).is_file()
+            if not _TEST_ENTRY.match(entry)
+            or not (ctx.project.root / entry.split(":")[0]).is_file()
         ),
         *_check_implementation(ctx, spec),
         *(
@@ -209,7 +214,7 @@ def _check_kind_keys(ctx: Context, spec: Spec) -> Errors:
         ),
         *(
             (f"{rel}: media_type {meta['media_type']!r} is no media type (000009)",)
-            if "media_type" in meta and not MEDIA_TYPE.match(str(meta["media_type"]))
+            if "media_type" in meta and not _MEDIA_TYPE.match(str(meta["media_type"]))
             else ()
         ),
         *(
@@ -294,8 +299,8 @@ def _check_body(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    labels = LABEL.findall(spec.body)
-    rule_text = LABEL.split(spec.body, maxsplit=1)[0]
+    labels = _LABEL.findall(spec.body)
+    rule_text = _LABEL.split(spec.body, maxsplit=1)[0]
     return (
         *SECTION_CHECKS.get(spec.prefix, check_plain)(ctx, spec),
         *(
@@ -305,7 +310,7 @@ def _check_body(ctx: Context, spec: Spec) -> Errors:
         ),
         *(
             (f"{rel}: the rule text has no must or must not (000021)",)
-            if spec.status in IN_FORCE and not MUST.search(rule_text)
+            if spec.status in IN_FORCE and not _MUST.search(rule_text)
             else ()
         ),
         *_text_errors(ctx, rel, prose(spec.body), markdown=True),
@@ -334,7 +339,7 @@ def _text_errors(ctx: Context, rel: str, text: str, *, markdown: bool) -> Errors
             (
                 *(
                     f"{rel}: use the short form {repo}:{rule[-6:]} (000047)"
-                    for repo, rule in FOREIGN_LONG_REF.findall(text)
+                    for repo, rule in _FOREIGN_LONG_REF.findall(text)
                 ),
                 *(
                     f"{rel}: a rule number must stand in (spec ...) (000017): '{ref}'"
@@ -359,11 +364,7 @@ def _ref_error(ctx: Context, rel: str, ref: str) -> Errors:
     Returns:
         The errors.
     """
-    match ":" in ref:
-        case True:
-            return _foreign_error(rel, ref, ctx.foreign)
-        case False:
-            return _local_error(ctx, rel, ref)
+    return _foreign_error(rel, ref, ctx.foreign) if ":" in ref else _local_error(ctx, rel, ref)
 
 
 def _local_error(ctx: Context, rel: str, number: str) -> Errors:
@@ -386,7 +387,7 @@ def _local_error(ctx: Context, rel: str, number: str) -> Errors:
             return (f"{rel}: {number} names a rule with the status {spec.status} (000047)",)
 
 
-def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
+def _foreign_error(rel: str, ref: str, foreign: Mapping[str, Status | None]) -> Errors:
     """Check one reference to a rule of a different repository.
 
     Args:
@@ -397,10 +398,10 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
     Returns:
         The errors.
     """
-    match foreign.get(ref):
-        case None:
-            return (f"{rel}: {ref} names no rule in specs/.upstream/ (000047)",)
-        case "replaced":
+    if ref not in foreign:
+        return (f"{rel}: {ref} names no rule in specs/.upstream/ (000047)",)
+    match foreign[ref]:
+        case Status.REPLACED:
             return (f"{rel}: {ref} names a rule that a project spec replaces (000049)",)
         case status if status in IN_FORCE:
             return ()
@@ -408,7 +409,9 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
             return (f"{rel}: {ref} names a rule that is not in force (000049)",)
 
 
-def _replaces_entry(ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, str]) -> Errors:
+def _replaces_entry(
+    ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, Status | None]
+) -> Errors:
     """Check one entry of `replaces`.
 
     Args:
@@ -437,7 +440,7 @@ def _replaces_entry(ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, 
             )
         case _ if target is None:
             return (f"{rel}: replaces entry {entry!r} names no spec (000009)",)
-        case _ if target.status != "replaced":
+        case _ if target.status != Status.REPLACED:
             return (f"{rel}: {entry} must have status replaced (000010)",)
         case _ if spec.number not in (target.entries("replaced_by") or ()):
             return (f"{where(ctx.project, target)}: replaced_by must name {spec.number} (000010)",)
@@ -471,7 +474,9 @@ def _replaced_by_entry(ctx: Context, spec: Spec, entry: str) -> Errors:
             return ()
 
 
-def _check_replaces(ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str, str]) -> Errors:
+def _check_replaces(
+    ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str, Status | None]
+) -> Errors:
     """Check `replaces`, `replaced_by` and the status `replaced` (spec 000009, 000010, 000049).
 
     Args:
@@ -507,23 +512,23 @@ def _check_replaces(ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str,
         *(
             f"{where(ctx.project, s)}: replaced_by goes with status replaced only (000009)"
             for s in specs
-            if s.status != "replaced" and s.entries("replaced_by") is not None
+            if s.status != Status.REPLACED and s.entries("replaced_by") is not None
         ),
         *(
             f"{where(ctx.project, s)}: status replaced, but no spec in force names it in"
             " replaces (000010)"
             for s in specs
-            if s.status == "replaced" and s.number not in named
+            if s.status == Status.REPLACED and s.number not in named
         ),
         *(
             f"{where(ctx.project, s)}: replaced_by must be a list of rule numbers (000009)"
             for s in specs
-            if s.status == "replaced" and s.entries("replaced_by") == ()
+            if s.status == Status.REPLACED and s.entries("replaced_by") == ()
         ),
         *(
             e
             for s in specs
-            if s.status == "replaced"
+            if s.status == Status.REPLACED
             for entry in s.entries("replaced_by") or ()
             for e in _replaced_by_entry(ctx, s, entry)
         ),
@@ -931,7 +936,9 @@ def _schema_errors(project: Project, specs: tuple[Spec, ...]) -> Errors:
     )
 
 
-def foreign_status(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> Mapping[str, str]:
+def _foreign_status(
+    specs: tuple[Spec, ...], upstream: tuple[Spec, ...]
+) -> Mapping[str, Status | None]:
     """Return the status of each rule of the copies by short form (spec 000049).
 
     A rule that a spec of the project in force names in `replaces` gets the status `replaced`.
@@ -946,7 +953,7 @@ def foreign_status(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> Mappi
     replaced = frozenset(
         e for s in specs if s.status in IN_FORCE for e in s.entries("replaces") or () if ":" in e
     )
-    return {s.short: "replaced" if s.short in replaced else s.status for s in upstream}
+    return {s.short: Status.REPLACED if s.short in replaced else s.status for s in upstream}
 
 
 def _read(path: Path) -> str | None:
@@ -974,19 +981,19 @@ def _line(text: str, message: str) -> int:
     """
     lines = tuple(enumerate(text.splitlines(), 1))
     key = message.split(" ", 1)[0]
-    own = tuple((n, line) for n, line in lines if key in KEYS and line.startswith(f"{key}:"))
+    own = tuple((n, line) for n, line in lines if key in _KEYS and line.startswith(f"{key}:"))
     return next(
         (
             n
-            for needle in (*QUOTED.findall(message), *NAMED_REF.findall(message))
+            for needle in (*_QUOTED.findall(message), *_NAMED_REF.findall(message))
             for n, line in (*own, *lines)
             if needle in line
         ),
-        next((n for n, line in lines if key in KEYS and line.startswith(f"{key}:")), 1),
+        next((n for n, line in lines if key in _KEYS and line.startswith(f"{key}:")), 1),
     )
 
 
-def with_line(root: Path, error: str) -> str:
+def _with_line(root: Path, error: str) -> str:
     """Add the line to an error of a file, as `<path>:<line>: <message>` (spec 000065).
 
     Args:
@@ -1048,7 +1055,7 @@ def _body_line(spec: Spec) -> int:
     return text[: len(text) - len(spec.body)].count("\n")
 
 
-def ste_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
+def _ste_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
     """Return the warnings of the rules of ASD-STE100 (spec 000093).
 
     Args:
@@ -1078,11 +1085,11 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     """
     specs, layout = project.load()
     copied = project.load_upstream()
-    foreign = foreign_status(specs, copied)
+    foreign = _foreign_status(specs, copied)
     ctx = Context(project, {s.number: s for s in specs}, foreign)
     text = index(project, specs, foreign, copied)
     agents_path = project.root / AGENTS
-    upstream = tuple(s for s in copied if foreign.get(s.short) == "approved")
+    upstream = tuple(s for s in copied if foreign.get(s.short) == Status.APPROVED)
     agents_on = project.config.on("agents")
     agents = merge(_read(agents_path), block(specs, upstream)) if agents_on else None
     if write:
@@ -1090,11 +1097,11 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     if write and agents is not None:
         write_text(agents_path, agents)
     raw = {s.short: s.status for s in copied}
-    warnings = ste_findings(project, specs)
+    warnings = _ste_findings(project, specs)
     return (
         Count(len(specs), len(copied)),
         tuple(
-            with_line(project.root, e)
+            _with_line(project.root, e)
             for e in (
                 *layout,
                 *project.copy_errors(),

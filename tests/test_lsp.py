@@ -284,3 +284,11 @@ def test_the_link_marks_the_reference_in_the_code(kit: Kit, project: Path) -> No
             ]
 
     _run(test())
+
+
+def test_the_server_gives_the_version_of_the_package() -> None:
+    """The server gives the version of the package (spec 000207)."""
+    from spezi import lsp
+    from spezi.version import package_version
+
+    assert lsp.server.version == package_version()

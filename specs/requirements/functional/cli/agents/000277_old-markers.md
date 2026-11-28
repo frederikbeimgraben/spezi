@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_migration_5_gives_the_files_the_new_name
 implementation:
   - src/spezi/migrations/m0003_agents_marker.py
 scope:
@@ -21,4 +23,4 @@ for a block with the markers of the old name `specs`.
 
 Reason: A project of an older kit gets one block and not two.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

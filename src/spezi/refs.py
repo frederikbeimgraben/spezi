@@ -18,19 +18,19 @@ from spezi.project import KIT_REPO, LONG_LOCAL, NUMBER, PREFIXES, REPO
 SPEC_REF = re.compile(r"\(spec ([^()\n]*)\)")
 ITEM = re.compile(rf"(?:{REPO}:)?{NUMBER}")
 LOOSE_ITEM = re.compile(rf"(?:{REPO}:)?(?:{LONG_LOCAL}|{NUMBER})")
-OLD_REF = re.compile(rf"§ ?((?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9/-]+/)?{NUMBER})(?![0-9])")
-BARE_REF = re.compile(rf"(?<![\w/.:§-])((?:{REPO}:)?{NUMBER})(?![\w-])")
-FRONT_MATTER = re.compile(r"\A---\n.*?^---$", re.MULTILINE | re.DOTALL)
+_OLD_REF = re.compile(rf"§ ?((?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9/-]+/)?{NUMBER})(?![0-9])")
+_BARE_REF = re.compile(rf"(?<![\w/.:§-])((?:{REPO}:)?{NUMBER})(?![\w-])")
+_FRONT_MATTER = re.compile(r"\A---\n.*?^---$", re.MULTILINE | re.DOTALL)
 FENCE = re.compile(r"^ *(```|~~~)[^\n]*\n.*?^ *\1[^\n]*$", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
-TABLE_ROW = re.compile(r"^\|.*$", re.MULTILINE)
+_TABLE_ROW = re.compile(r"^\|.*$", re.MULTILINE)
 BLOCK = re.compile(
     r"^<!-- (?:spezi|specs):begin .*?^<!-- (?:spezi|specs):end -->$", re.MULTILINE | re.DOTALL
 )
 
 
 @dataclass(frozen=True, slots=True)
-class Item:
+class _Item:
     """One item of a `(spec ...)` reference.
 
     Attributes:
@@ -68,17 +68,17 @@ def prose(text: str, rel: str = "") -> str:
         The text with spaces in place of the front matter, the code blocks, the text in
         backticks and the tables that `spezi` writes.
     """
-    plain = _blank(_blank(_blank(text, FRONT_MATTER), FENCE), INLINE_CODE)
+    plain = _blank(_blank(_blank(text, _FRONT_MATTER), FENCE), INLINE_CODE)
     match rel:
         case "specs/README.md":
-            return _blank(plain, TABLE_ROW)
+            return _blank(plain, _TABLE_ROW)
         case "AGENTS.md":
             return _blank(plain, BLOCK)
         case _:
             return plain
 
 
-def items(text: str) -> Iterator[Item]:
+def items(text: str) -> Iterator[_Item]:
     """Return the items of each `(spec ...)` reference in a text.
 
     Args:
@@ -88,7 +88,7 @@ def items(text: str) -> Iterator[Item]:
         The items, in the order of the text.
     """
     return (
-        Item(part, start, start + len(part))
+        _Item(part, start, start + len(part))
         for m in SPEC_REF.finditer(text)
         for part, start in _parts(m[1], m.start(1))
     )
@@ -149,7 +149,7 @@ def old_references(text: str) -> Iterator[str]:
     Returns:
         The rule IDs.
     """
-    return (m[1] for m in OLD_REF.finditer(text))
+    return (m[1] for m in _OLD_REF.finditer(text))
 
 
 def bare_numbers(text: str) -> Iterator[str]:
@@ -161,7 +161,7 @@ def bare_numbers(text: str) -> Iterator[str]:
     Returns:
         The rule numbers and the foreign short forms.
     """
-    return (m[1] for m in BARE_REF.finditer(_blank(text, SPEC_REF)))
+    return (m[1] for m in _BARE_REF.finditer(_blank(text, SPEC_REF)))
 
 
 def kit_form(text: str) -> str:

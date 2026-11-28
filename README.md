@@ -34,7 +34,7 @@ One rule tells which kind a rule gets (spec 000004).
 
 | Path | Content |
 | --- | --- |
-| `specs/` | The rules of the project in the kind folders, and `README.md`, the index (spec 000051). |
+| `specs/` | The rules of the project in the kind folders (spec 000051), and `README.md`, the index (spec 000007). |
 | `specs/.upstream/<host>/<group>/.../<repo>/` | The rules of a different repository, for example of this kit (spec 000048). |
 | `specs/.templates/` | The templates for a new spec (spec 000008). |
 | `spezi.toml` | The settings, with the switches of the optional parts in `[features]` (spec 000078, 000084). |
@@ -96,7 +96,8 @@ skill [spezi-adopt](.claude/skills/spezi-adopt/SKILL.md).
 | `specs/conventions/specs/` | The conventions for specs. Read them first. |
 | `specs/workflow/specs/` | The rules for the change process. |
 | `specs/agents/` | The rules for agents. |
-| `specs/style/` | The code style, by language. |
+| `specs/requirements/` | The requirements of the command `spezi`. |
+| `specs/.upstream/` | The copies of the upstreams. The copies of spezi-python and spezi-functional hold the code style. |
 | `specs/structures/` | Two example structure specs. |
 | `src/spezi/` | The command `spezi`. |
 | `flake.nix` | The Nix flake with the package, the app and a dev shell. |

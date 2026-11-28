@@ -73,3 +73,22 @@ def test_new_skips_the_numbers_of_the_copies(kit: Kit, project: Path) -> None:
     code, out, err = _new(kit, project, "F", "app/login", "sign-in", "Sign in", "--scope", "src")
     assert code == 0, out + err
     assert (project / "specs/requirements/functional/app/login/000001_sign-in.md").is_file()
+
+
+def test_new_takes_the_owner_from_git(kit: Kit, project: Path) -> None:
+    """Without `--owner`, `spezi new` takes the login of `git config <forge>.user` (spec 000223)."""
+    (project / "src").mkdir()
+    git(project, "config", "--local", "github.user", "octo", env=kit.env)
+    result = kit.run(project, "new", "F", "app/login", "sign-in", "Sign in", "--scope", "src")
+    path = project / "specs/requirements/functional/app/login/000001_sign-in.md"
+    assert result.code == 0, result.out + result.err
+    assert "owner: octo\n" in path.read_text(encoding="utf-8")
+
+
+def test_new_stops_without_an_owner(kit: Kit, project: Path) -> None:
+    """Without `--owner` and without a login in git, `spezi new` stops and writes no file."""
+    (project / "src").mkdir()
+    result = kit.run(project, "new", "F", "app/login", "sign-in", "Sign in", "--scope", "src")
+    assert result.code == 1
+    assert "no owner" in result.out + result.err
+    assert not (project / "specs/requirements/functional").exists()

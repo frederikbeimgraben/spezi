@@ -12,7 +12,7 @@ from spezi.project import Project, Spec
 
 type Json = None | bool | int | str | list[Json] | dict[str, Json]
 
-ERROR = re.compile(
+_ERROR = re.compile(
     r"^(?:(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: )?"
     r"(?P<message>.*?)(?: \((?P<rule>[0-9]{6})\))?$"
 )
@@ -95,7 +95,7 @@ def error(line: str) -> Json:
     Returns:
         The object. `file`, `line` or `rule` is None when the error has none.
     """
-    found = ERROR.match(line)
+    found = _ERROR.match(line)
     return {
         "file": found["file"] if found else None,
         "line": int(found["line"]) if found and found["line"] else None,

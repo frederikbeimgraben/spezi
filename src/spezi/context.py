@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from spezi.project import Project, Spec
+from spezi.project import Project, Spec, Status
 
 type Errors = tuple[str, ...]
 
@@ -23,7 +23,7 @@ class Context:
 
     project: Project
     local: Mapping[str, Spec]
-    foreign: Mapping[str, str]
+    foreign: Mapping[str, Status | None]
 
 
 def where(project: Project, spec: Spec) -> str:

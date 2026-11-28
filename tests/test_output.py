@@ -14,7 +14,8 @@ from conftest import Kit
 from rich.console import Console
 
 from spezi.changes import repos_first
-from spezi.view import outcome
+from spezi.check import Count
+from spezi.view import outcome, report
 
 ANSI = re.compile(r"\x1b\[")
 
@@ -168,3 +169,17 @@ def test_each_repository_has_a_green_mark() -> None:
         "✓ installed a.org/x/z at abc3 via a.org/x/y\n"
         "add a line\n"
     )
+
+
+@pytest.mark.parametrize(
+    ("errors", "warnings", "color"),
+    [((), (), "32"), ((), ("w",), "33"), (("e",), ("w",), "31"), (("e",), (), "31")],
+)
+def test_the_count_line_has_the_color_of_the_result(
+    errors: tuple[str, ...], warnings: tuple[str, ...], color: str
+) -> None:
+    """The count line is green without findings, yellow with warnings, else red (spec 000237)."""
+    screen = Console(record=True, width=200, force_terminal=True, color_system="standard")
+    screen.print(report(Count(1, 2), errors, warnings))
+    last = screen.export_text(styles=True).splitlines()[-1]
+    assert last.startswith(f"\x1b[1;{color}m")

@@ -93,3 +93,13 @@ def test_an_unknown_key_of_a_copy_stops_each_command(kit: Kit, project: Path) ->
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert result.err.startswith("spezi: spezi.toml: unknown key rev in [upstream.")
+
+
+def test_check_finds_a_block_that_is_not_current(kit: Kit, project: Path) -> None:
+    """A block in `AGENTS.md` that does not list the current rules is an error (spec 000274)."""
+    agents = project / "AGENTS.md"
+    text = agents.read_text(encoding="utf-8")
+    agents.write_text(text.replace(" | approved |", " | draft |", 1), encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "AGENTS.md:1: the rules for agents are not current" in result.out

@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_configure.py:test_the_menu_saves_the_changes
+  - tests/test_configure.py:test_the_menu_discards_the_changes
 implementation:
   - src/spezi/configure.py
   - src/spezi/settings.py

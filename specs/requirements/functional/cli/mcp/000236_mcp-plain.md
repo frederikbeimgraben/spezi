@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_output.py:test_mcp_tools_give_the_plain_results
 implementation:
   - src/spezi/mcp_server.py
 scope:

@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_kit.py:test_init_keeps_an_existing_flake
 implementation:
   - src/spezi/kit.py
   - src/spezi/devshell.py

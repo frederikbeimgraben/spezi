@@ -13,16 +13,16 @@ from rich.text import Text
 
 from spezi.changes import MIGRATED, REPO_LINE, Mark
 from spezi.check import Count, summary
-from spezi.project import Spec
+from spezi.project import Spec, Status
 
-STATUS_STYLE: Mapping[str, str] = {
-    "approved": "green",
-    "draft": "yellow",
-    "replaced": "dim",
-    "removed": "dim strike",
+_STATUS_STYLE: Mapping[Status, str] = {
+    Status.APPROVED: "green",
+    Status.DRAFT: "yellow",
+    Status.REPLACED: "dim",
+    Status.REMOVED: "dim strike",
 }
 
-MARK_STYLE: Mapping[Mark, str] = {
+_MARK_STYLE: Mapping[Mark, str] = {
     Mark.ADDED: "green",
     Mark.MODIFIED: "yellow",
     Mark.DELETED: "red",
@@ -50,7 +50,7 @@ def table(specs: Iterable[Spec]) -> Table:
         grid.add_row(
             spec.prefix,
             spec.short,
-            Text(spec.status, style=STATUS_STYLE.get(spec.status, "")),
+            Text(spec.status or "", style=_STATUS_STYLE[spec.status] if spec.status else ""),
             spec.title,
         )
     return grid
@@ -171,5 +171,8 @@ def file_list(changed: tuple[tuple[Mark, str], ...]) -> Group:
         One line for each file.
     """
     return Group(
-        *(Text.assemble((f"{m} ", f"bold {MARK_STYLE[m]}"), (p, MARK_STYLE[m])) for m, p in changed)
+        *(
+            Text.assemble((f"{m} ", f"bold {_MARK_STYLE[m]}"), (p, _MARK_STYLE[m]))
+            for m, p in changed
+        )
     )

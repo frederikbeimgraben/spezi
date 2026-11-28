@@ -5,6 +5,9 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
+  - tests/test_new.py:test_new_skips_the_numbers_of_the_copies
 implementation:
   - src/spezi/check.py
   - spezi.toml

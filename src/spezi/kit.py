@@ -16,6 +16,7 @@ import tomllib
 from collections.abc import Callable, Generator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cache
 from importlib import resources
 from pathlib import Path
@@ -35,6 +36,7 @@ from spezi.project import (
     REPO,
     TEMPLATES,
     Config,
+    Forge,
     Project,
     config_file,
     kit_rev,
@@ -59,10 +61,10 @@ class KitError(SpeziError):
     """A command of the kit cannot finish."""
 
 
-CI_FILES: Mapping[str, tuple[str, str]] = {
-    "github": ("github-workflow.yml", ".github/workflows/spezi.yml"),
-    "gitlab": ("gitlab-ci.yml", ".gitlab/ci/spezi.yml"),
-    "codeberg": ("codeberg-workflow.yml", ".forgejo/workflows/spezi.yml"),
+CI_FILES: Mapping[Forge, tuple[str, str]] = {
+    Forge.GITHUB: ("github-workflow.yml", ".github/workflows/spezi.yml"),
+    Forge.GITLAB: ("gitlab-ci.yml", ".gitlab/ci/spezi.yml"),
+    Forge.CODEBERG: ("codeberg-workflow.yml", ".forgejo/workflows/spezi.yml"),
 }
 GITLAB_ROOT = ".gitlab-ci.yml"
 MCP_NAME = "spezi"
@@ -82,7 +84,7 @@ def package_data(name: str) -> str:
     return resources.files("spezi").joinpath("data", name).read_text(encoding="utf-8")
 
 
-REMOTE_HOST = re.compile(r"^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]+@)?([^/:]+)")
+_REMOTE_HOST = re.compile(r"^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]+@)?([^/:]+)")
 
 
 def run_command(*args: str, cwd: Path | None = None) -> str:
@@ -107,7 +109,7 @@ def run_command(*args: str, cwd: Path | None = None) -> str:
 
 
 @contextmanager
-def kit_history() -> Generator[Path]:
+def _kit_history() -> Generator[Path]:
     """Fetch the branches and tags of the kit, without file contents, into a temporary folder.
 
     Yields:
@@ -138,10 +140,10 @@ def lazy_history() -> Generator[History]:
         The function. It returns the folder of the clone.
     """
     with ExitStack() as stack:
-        yield cache(lambda: stack.enter_context(kit_history()))
+        yield cache(lambda: stack.enter_context(_kit_history()))
 
 
-def upstream_kit_ref(source: Path) -> str | None:
+def _upstream_kit_ref(source: Path) -> str | None:
     """Return the kit commit or ref of a checkout of a different repository.
 
     Args:
@@ -183,7 +185,7 @@ def version(name: str) -> tuple[int, ...] | None:
     return tuple(int(p) for p in name.removeprefix("v").split(".")) if VERSION.match(name) else None
 
 
-def version_tags(repo: str) -> tuple[str, ...]:
+def _version_tags(repo: str) -> tuple[str, ...]:
     """Return the version tags of a repository, the highest version first.
 
     Args:
@@ -199,7 +201,7 @@ def version_tags(repo: str) -> tuple[str, ...]:
     )
 
 
-def default_branch(repo: str) -> str | None:
+def _default_branch(repo: str) -> str | None:
     """Return the default branch of a repository.
 
     Args:
@@ -233,7 +235,7 @@ def default_ref(repo: str) -> str:
     Raises:
         KitError: git cannot read the repository, or it has no default branch.
     """
-    match version_tags(repo), default_branch(repo):
+    match _version_tags(repo), _default_branch(repo):
         case (first, *_), _:
             return first
         case (), str() as branch:
@@ -256,8 +258,8 @@ def choose_ref(ask: Ask, repo: str, proposal: str) -> str:
     Returns:
         The ref.
     """
-    tags = version_tags(repo)[:10]
-    branch = default_branch(repo)
+    tags = _version_tags(repo)[:10]
+    branch = _default_branch(repo)
     choices = (*tags, *((branch,) if branch and branch not in tags else ()), OTHER)
     picked = ask.select(f"Ref of {repo}?", choices, proposal)
     return (
@@ -267,7 +269,7 @@ def choose_ref(ask: Ask, repo: str, proposal: str) -> str:
     )
 
 
-def newer_tag(repo: str, ref: str) -> bool:
+def _newer_tag(repo: str, ref: str) -> bool:
     """Return True when a repository has a tag with a higher version than `ref`.
 
     Args:
@@ -278,7 +280,7 @@ def newer_tag(repo: str, ref: str) -> bool:
         False for a ref without a version.
     """
     now = version(ref)
-    return now is not None and any((version(t) or ()) > now for t in version_tags(repo))
+    return now is not None and any((version(t) or ()) > now for t in _version_tags(repo))
 
 
 @contextmanager
@@ -330,7 +332,7 @@ def normal_include(include: tuple[str, ...]) -> tuple[str, ...]:
     return folders
 
 
-def own_folders(source: Path, include: tuple[str, ...]) -> tuple[str, ...]:
+def _own_folders(source: Path, include: tuple[str, ...]) -> tuple[str, ...]:
     """Return the folders of `own` of a repository that its copy leaves out (spec 000048).
 
     A folder of `own` that `include` names, or that holds a folder of `include`, is copied.
@@ -382,7 +384,7 @@ def copy_rules(
         source / "specs",
         project.upstream_dir / repo,
         include,
-        own_folders(source, include),
+        _own_folders(source, include),
         ((LOCK_NAME, source / LOCK_NAME),) if direct and (source / LOCK_NAME).is_file() else (),
     )
 
@@ -475,20 +477,19 @@ def read_mcp(path: Path) -> dict[str, object]:
             raise KitError(".mcp.json: the file is not a JSON object")
 
 
-def write_mcp(project: Project, ref: str) -> None:
+def write_mcp(project: Project, ref: str | None) -> None:
     """Write the server `spezi` into `.mcp.json`. Keep the other servers.
 
     Args:
         project: The project.
-        ref: The commit of the kit.
+        ref: The commit of the kit, or None for the kit itself, which runs its own folder
+            (spec 000083).
     """
     path = project.root / ".mcp.json"
     data = read_mcp(path)
     servers = cast("dict[str, object]", data.get("mcpServers", {}))
-    server = {
-        "command": "nix",
-        "args": ["run", f"github:{KIT_REPO.split('/', 1)[1]}/{ref}", "--", "mcp"],
-    }
+    flake = f"github:{KIT_REPO.split('/', 1)[1]}/{ref}" if ref else "."
+    server = {"command": "nix", "args": ["run", flake, "--", "mcp"]}
     write_text(
         path, json.dumps({**data, "mcpServers": {**servers, MCP_NAME: server}}, indent=2) + "\n"
     )
@@ -525,7 +526,7 @@ def gitlab_root_text(root: Path) -> str | None:
             return f"{text.rstrip()}\n\ninclude:\n{GITLAB_INCLUDE}\n".lstrip()
 
 
-def check_forge(root: Path, forge: str, ci: bool) -> None:
+def check_forge(root: Path, forge: Forge, ci: bool) -> None:
     """Fail before a change when the kit cannot write its CI file for a forge.
 
     With the switch `ci` off, the kit does not read `.gitlab-ci.yml` (spec 000084).
@@ -540,7 +541,7 @@ def check_forge(root: Path, forge: str, ci: bool) -> None:
     """
     if forge not in CI_FILES:
         raise KitError(f"spezi.toml: forge {forge!r} must be github, gitlab or codeberg")
-    if forge == "gitlab" and ci:
+    if forge == Forge.GITLAB and ci:
         gitlab_root_text(root)
 
 
@@ -557,7 +558,7 @@ def templates(source: Path) -> Path:
     return new if new.is_dir() else source / ".specs" / "templates"
 
 
-def install_kit_files(source: Path, project: Project, ref: str) -> None:
+def _install_kit_files(source: Path, project: Project, ref: str) -> None:
     """Replace the templates, and the skills, the CI file and the MCP server that are on.
 
     The switches `skills`, `ci` and `mcp` of `[features]` choose the parts (spec 000084).
@@ -574,7 +575,9 @@ def install_kit_files(source: Path, project: Project, ref: str) -> None:
     check_forge(project.root, forge, project.config.on("ci"))
     data_name, target = CI_FILES[forge]
     config = project.config
-    root_text = gitlab_root_text(project.root) if forge == "gitlab" and config.on("ci") else None
+    root_text = (
+        gitlab_root_text(project.root) if forge == Forge.GITLAB and config.on("ci") else None
+    )
     replace_tree(templates(source), project.templates_dir)
     with tempfile.TemporaryDirectory() as staging:
         for skill in skills(source) if config.on("skills") else ():
@@ -594,7 +597,7 @@ def install_kit_files(source: Path, project: Project, ref: str) -> None:
         write_mcp(project, ref)
 
 
-def detect_forge(root: Path) -> str:
+def _detect_forge(root: Path) -> Forge:
     """Return the forge of the host of `git remote origin`.
 
     Args:
@@ -610,14 +613,14 @@ def detect_forge(root: Path) -> str:
         url = run_command("git", "remote", "get-url", "origin", cwd=root)
     except KitError:
         url = ""
-    host = next(iter(REMOTE_HOST.findall(url)), "").lower()
+    host = next(iter(_REMOTE_HOST.findall(url)), "").lower()
     match ("gitlab" in host, "github" in host, "codeberg" in host):
         case (True, _, _):
-            return "gitlab"
+            return Forge.GITLAB
         case (False, True, _):
-            return "github"
+            return Forge.GITHUB
         case (False, False, True):
-            return "codeberg"
+            return Forge.CODEBERG
         case (False, False, False):
             raise KitError(
                 "cannot find the forge from git remote origin; pass --forge github|gitlab|codeberg"
@@ -688,7 +691,7 @@ def check_program(history: History, own: str | None) -> None:
 
 
 @dataclass(frozen=True, slots=True)
-class Plan:
+class _Plan:
     """What the questions before a copy chose (spec 000085).
 
     Attributes:
@@ -702,10 +705,10 @@ class Plan:
     transitive: tuple[str, ...] | None = None
 
 
-type Review = Callable[[Path, str], Plan]
+type Review = Callable[[Path, str], _Plan]
 
 
-def fetch_copy(
+def _fetch_copy(
     project: Project,
     repo: str,
     ref: str,
@@ -716,7 +719,7 @@ def fetch_copy(
     kit_files: bool,
     review: Review | None = None,
     direct: bool = True,
-) -> tuple[str, tuple[str, ...], Plan]:
+) -> tuple[str, tuple[str, ...], _Plan]:
     """Replace the copy of one repository with its rules at one ref, and migrate the copy.
 
     Args:
@@ -744,18 +747,18 @@ def fetch_copy(
             raise KitError(f"the kit at {commit} has no templates; it is too old")
         if repo == KIT_REPO:
             check_forge(project.root, project.config.forge, project.config.on("ci"))
-        theirs = None if repo == KIT_REPO else upstream_kit_ref(source)
+        theirs = None if repo == KIT_REPO else _upstream_kit_ref(source)
         if theirs and own and theirs != own and not contains(history(), theirs, own):
             raise KitError(
                 f"{repo} at {commit} needs the kit at {theirs} or later; run spezi update first"
             )
-        plan = review(source, commit) if review else Plan(include)
+        plan = review(source, commit) if review else _Plan(include)
         copy_rules(source, project, repo, plan.include, direct=direct)
         ran = migrate_copy(
             history, project.upstream_dir / repo, commit if repo == KIT_REPO else theirs
         )
         if kit_files:
-            install_kit_files(source, project, commit)
+            _install_kit_files(source, project, commit)
         for path, text in plan.keep.items():
             write_text(path, text)
     return commit, ran, plan
@@ -776,7 +779,7 @@ def _lock(project: Project, repo: str, ref: str, commit: str, include: tuple[str
     )
 
 
-def stale_copies(project: Project) -> tuple[str, ...]:
+def _stale_copies(project: Project) -> tuple[str, ...]:
     """Return the repositories whose copy does not agree with `spezi.lock` and `spezi.toml`.
 
     Args:
@@ -817,7 +820,7 @@ def sync_copies(project: Project, history: History) -> tuple[str, ...]:
     return tuple(
         dict.fromkeys(
             d
-            for repo in stale_copies(project)
+            for repo in _stale_copies(project)
             for d in _sync_copy(project, repo, lock.get(repo), history, own)
         )
     )
@@ -841,7 +844,7 @@ def _sync_copy(
     ref = project.config.upstream[repo] or ""
     include = normal_include(project.config.include.get(repo, ()))
     fetch = entry.commit if entry is not None and entry.ref == ref else ref
-    commit, done, _ = fetch_copy(project, repo, fetch, include, history, own, kit_files=False)
+    commit, done, _ = _fetch_copy(project, repo, fetch, include, history, own, kit_files=False)
     _lock(project, repo, ref, commit, include)
     return done
 
@@ -920,7 +923,7 @@ def _fetch_transitive(
     Returns:
         The descriptions of the migrations of the copy that ran.
     """
-    got, ran, _ = fetch_copy(
+    got, ran, _ = _fetch_copy(
         project, repo, commit, include, history, own, kit_files=False, direct=False
     )
     set_locked(
@@ -931,7 +934,7 @@ def _fetch_transitive(
     return ran
 
 
-def ask_transitive(
+def _ask_transitive(
     ask: Ask, direct: str, offered: tuple[str, ...], recursive: bool
 ) -> tuple[str, ...]:
     """Ask which transitive upstreams of a direct upstream to copy (spec 000085).
@@ -976,7 +979,7 @@ def tracked(root: Path) -> tuple[str, ...]:
         return ()
 
 
-def remote_base(root: Path) -> str:
+def _remote_base(root: Path) -> str:
     """Return the default branch of `origin`, as git knows it, else `origin/main`.
 
     Args:
@@ -1067,7 +1070,7 @@ class Start:
         transitive: The transitive upstreams of the kit to copy (spec 000092).
     """
 
-    forge: str
+    forge: Forge
     base_ref: str
     code_dirs: tuple[str, ...]
     code_suffixes: tuple[str, ...]
@@ -1077,7 +1080,7 @@ class Start:
     transitive: tuple[str, ...] = ()
 
 
-def _owner_known(root: Path, forge: str) -> bool:
+def _owner_known(root: Path, forge: Forge) -> bool:
     """Return True when git knows the login of the user on a forge.
 
     Args:
@@ -1093,7 +1096,7 @@ def _owner_known(root: Path, forge: str) -> bool:
         return False
 
 
-def remote_repo(root: Path) -> str:
+def _remote_repo(root: Path) -> str:
     """Return the full name of the project from the URL of `git remote origin`.
 
     Args:
@@ -1123,9 +1126,9 @@ def _repo_answer(text: str) -> str | None:
     return None if not text or re.fullmatch(REPO, text) else "type <host>/<group>/.../<repo>"
 
 
-def ask_start(
+def _ask_start(
     root: Path,
-    forge: str | None,
+    forge: Forge | None,
     ask: Ask,
     kit_lock: Mapping[str, Locked] | None = None,
     recursive: bool = False,
@@ -1147,14 +1150,14 @@ def ask_start(
         CancelledError: The user does not run the command.
     """
     try:
-        detected = forge or detect_forge(root)
+        detected = forge or _detect_forge(root)
     except KitError:
         if not ask.interactive:
             raise
         detected = None
-    found = forge or ask.select("Forge?", FORGES, detected)
+    found = forge or Forge(ask.select("Forge?", FORGES, detected))
     base = ask.text(
-        "Base branch (base_ref)?", remote_base(root), lambda t: None if t else "type a branch"
+        "Base branch (base_ref)?", _remote_base(root), lambda t: None if t else "type a branch"
     )
     files = tracked(root)
     default = Config().code_suffixes
@@ -1168,10 +1171,10 @@ def ask_start(
         else tuple(sorted(default))
     )
     repo = ask.text(
-        "Full name of this project (repo, empty: none)?", remote_repo(root), _repo_answer
+        "Full name of this project (repo, empty: none)?", _remote_repo(root), _repo_answer
     ).strip()
     offered = tuple(sorted(r for r in (kit_lock or {}) if r not in (repo, KIT_REPO)))
-    transitive = ask_transitive(ask, KIT_REPO, offered, recursive)
+    transitive = _ask_transitive(ask, KIT_REPO, offered, recursive)
     owner = (
         ""
         if _owner_known(root, found)
@@ -1221,7 +1224,7 @@ def _write_start(root: Path, start: Start) -> None:
 
 
 def init(
-    root: Path, forge: str | None, ask: Ask | None = None, recursive: bool = False
+    root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
 ) -> tuple[Project, str]:
     """Ask the questions, write `spezi.toml` and copy the kit at its highest tag (spec 000066).
 
@@ -1249,7 +1252,7 @@ def init(
         check_program(history, commit)
         if not templates(source).is_dir():
             raise KitError(f"the kit at {commit} has no templates; it is too old")
-        start = ask_start(root, forge, ask or Proposals(), read_lock(source), recursive)
+        start = _ask_start(root, forge, ask or Proposals(), read_lock(source), recursive)
         check_forge(root, start.forge, "ci" in start.features)
         write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
         _write_start(root, start)
@@ -1257,7 +1260,7 @@ def init(
         project = Project.open(root)
         copy_rules(source, project, KIT_REPO)
         write_repo(project, KIT_REPO, ref, None, start.transitive or None)
-        install_kit_files(source, Project.open(root), commit)
+        _install_kit_files(source, Project.open(root), commit)
         _lock(project, KIT_REPO, ref, commit, ())
     return Project.open(root), commit
 
@@ -1457,6 +1460,14 @@ def _keep_answers(
     }
 
 
+class _Answer(StrEnum):
+    """The answer for a changed template or skill."""
+
+    OVERWRITE = "overwrite"
+    KEEP = "keep"
+    CANCEL = "cancel"
+
+
 def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
     """Show the diff of one changed file and ask if the local text stays (spec 000085).
 
@@ -1482,12 +1493,12 @@ def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
             )
         )
     )
-    match ask.select(f"{rel} changed. What to do?", ("overwrite", "keep", "cancel"), "keep"):
-        case "keep":
+    match _Answer(ask.select(f"{rel} changed. What to do?", tuple(_Answer), _Answer.KEEP)):
+        case _Answer.KEEP:
             return True
-        case "cancel":
+        case _Answer.CANCEL:
             raise CancelledError("cancelled; the files of the repositories before stay updated")
-        case _:
+        case _Answer.OVERWRITE:
             return False
 
 
@@ -1541,7 +1552,7 @@ def _update_review(
         The function that asks before the copy.
     """
 
-    def review(source: Path, commit: str) -> Plan:
+    def review(source: Path, commit: str) -> _Plan:
         """Ask for the new folders, the transitive upstreams and the run.
 
         Args:
@@ -1563,9 +1574,9 @@ def _update_review(
         named = read_lock(source)
         now = project.config.transitive.get(repo, ())
         offered = tuple(r for r in offers(project, repo, named) if r not in now)
-        picked = ask_transitive(ask, repo, offered, recursive)
+        picked = _ask_transitive(ask, repo, offered, recursive)
         transitive = tuple(sorted({*(r for r in now if r in named), *picked}))
-        new = rules_in(source / "specs", repo, chosen, own_folders(source, chosen))
+        new = rules_in(source / "specs", repo, chosen, _own_folders(source, chosen))
         broken = broken_references(project, repo, new)
         if broken:
             ask.show("\n".join(broken))
@@ -1580,7 +1591,7 @@ def _update_review(
             if repo == KIT_REPO and entry is not None
             else {}
         )
-        return Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
+        return _Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
 
     return review
 
@@ -1684,7 +1695,7 @@ def _update_copy(
         ref
         or (
             choose_ref(questions, target, now)
-            if now and questions.interactive and newer_tag(target, now)
+            if now and questions.interactive and _newer_tag(target, now)
             else None
         )
         or now
@@ -1693,7 +1704,7 @@ def _update_copy(
     include = normal_include(current.config.include.get(target, ()))
     fresh = Project.open(project.root)
     before = read_lock(fresh.root).get(target)
-    commit, copied, plan = fetch_copy(
+    commit, copied, plan = _fetch_copy(
         fresh,
         target,
         wanted_ref,
@@ -1749,7 +1760,7 @@ def _add_review(
         The function that asks before the copy.
     """
 
-    def review(source: Path, commit: str) -> Plan:
+    def review(source: Path, commit: str) -> _Plan:
         """Ask for the folders, the transitive upstreams and the run.
 
         Args:
@@ -1769,8 +1780,8 @@ def _add_review(
             else include
         )
         chosen = () if not include and set(picked) == set(folders) else normal_include(picked)
-        transitive = ask_transitive(ask, repo, offers(project, repo, read_lock(source)), recursive)
-        return Plan(chosen, transitive=transitive)
+        transitive = _ask_transitive(ask, repo, offers(project, repo, read_lock(source)), recursive)
+        return _Plan(chosen, transitive=transitive)
 
     return review
 
@@ -1814,7 +1825,7 @@ def add(
     with lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
-        commit, ran, plan = fetch_copy(
+        commit, ran, plan = _fetch_copy(
             project,
             name,
             wanted,

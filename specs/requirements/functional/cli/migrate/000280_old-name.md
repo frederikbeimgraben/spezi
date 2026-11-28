@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_migrations.py:test_migration_5_gives_the_files_the_new_name
+  - tests/migrations/test_migrations.py:test_migration_5_gives_the_files_the_new_name
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py
@@ -23,4 +23,4 @@ the name `github.com/frederikbeimgraben/specs` as those of the kit.
 
 Reason: The kit had the name `specs` before. A project of that time can still update.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

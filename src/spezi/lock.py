@@ -158,7 +158,7 @@ def lock_text(entries: Mapping[str, Locked]) -> str:
     )
 
 
-def write_lock(root: Path, entries: Mapping[str, Locked]) -> None:
+def _write_lock(root: Path, entries: Mapping[str, Locked]) -> None:
     """Write `spezi.lock`.
 
     Args:
@@ -176,7 +176,7 @@ def set_locked(root: Path, repo: str, entry: Locked) -> None:
         repo: The repository.
         entry: The new entry.
     """
-    write_lock(root, {**read_lock(root), repo: entry})
+    _write_lock(root, {**read_lock(root), repo: entry})
 
 
 def drop_locked(root: Path, repos: frozenset[str]) -> None:
@@ -188,4 +188,4 @@ def drop_locked(root: Path, repos: frozenset[str]) -> None:
     """
     current = read_lock(root)
     if set(current) - repos:
-        write_lock(root, {r: e for r, e in current.items() if r in repos})
+        _write_lock(root, {r: e for r, e in current.items() if r in repos})

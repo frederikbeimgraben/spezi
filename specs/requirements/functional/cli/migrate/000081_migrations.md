@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_migrations.py:test_update_moves_the_old_layout
+  - tests/migrations/test_migrations.py:test_update_moves_the_old_layout
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py
@@ -24,4 +24,4 @@ the kit with the change.
 
 Reason: A new kit can change the format without manual work in each project.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

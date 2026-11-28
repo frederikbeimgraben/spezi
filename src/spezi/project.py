@@ -15,6 +15,7 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
 from typing import cast
@@ -28,24 +29,55 @@ OLD_KIT_REPO = "github.com/frederikbeimgraben/specs"
 CONFIG_NAME = "spezi.toml"
 OLD_CONFIG_NAME = "specs.toml"
 
-KINDS: Mapping[str, tuple[str, str]] = {
-    "requirements/functional": ("F", "functional"),
-    "requirements/non-functional": ("NF", "non-functional"),
-    "protocols": ("P", "protocol"),
-    "structures": ("U", "structure"),
-    "style": ("S", "style"),
-    "conventions": ("C", "convention"),
-    "workflow": ("W", "workflow"),
-    "agents": ("A", "agent"),
-    "decisions": ("D", "decision"),
+
+class Kind(StrEnum):
+    """The kind of a rule (spec 000009)."""
+
+    FUNCTIONAL = "functional"
+    NON_FUNCTIONAL = "non-functional"
+    PROTOCOL = "protocol"
+    STRUCTURE = "structure"
+    STYLE = "style"
+    CONVENTION = "convention"
+    WORKFLOW = "workflow"
+    AGENT = "agent"
+    DECISION = "decision"
+
+
+class Status(StrEnum):
+    """The status of a rule (spec 000010)."""
+
+    DRAFT = "draft"
+    APPROVED = "approved"
+    REPLACED = "replaced"
+    REMOVED = "removed"
+
+
+class Forge(StrEnum):
+    """A forge of `spezi.toml` (spec 000078)."""
+
+    GITHUB = "github"
+    GITLAB = "gitlab"
+    CODEBERG = "codeberg"
+
+
+KINDS: Mapping[str, tuple[str, Kind]] = {
+    "requirements/functional": ("F", Kind.FUNCTIONAL),
+    "requirements/non-functional": ("NF", Kind.NON_FUNCTIONAL),
+    "protocols": ("P", Kind.PROTOCOL),
+    "structures": ("U", Kind.STRUCTURE),
+    "style": ("S", Kind.STYLE),
+    "conventions": ("C", Kind.CONVENTION),
+    "workflow": ("W", Kind.WORKFLOW),
+    "agents": ("A", Kind.AGENT),
+    "decisions": ("D", Kind.DECISION),
 }
-KINDS_BY_PREFIX: Mapping[str, str] = dict(KINDS.values())
-FOLDER_BY_KIND: Mapping[str, str] = {kind: folder for folder, (_, kind) in KINDS.items()}
+KINDS_BY_PREFIX: Mapping[str, Kind] = dict(KINDS.values())
+FOLDER_BY_KIND: Mapping[Kind, str] = {kind: folder for folder, (_, kind) in KINDS.items()}
 PREFIXES = "|".join(prefix for prefix, _ in KINDS.values())
-STATUSES = frozenset({"draft", "approved", "replaced", "removed"})
-IN_FORCE = frozenset({"draft", "approved"})
-FORGES = ("github", "gitlab", "codeberg")
-TOP_KEYS = frozenset(
+IN_FORCE = frozenset({Status.DRAFT, Status.APPROVED})
+FORGES = tuple(Forge)
+_TOP_KEYS = frozenset(
     {
         "repo",
         "forge",
@@ -59,7 +91,7 @@ TOP_KEYS = frozenset(
         "own",
     }
 )
-REPO_KEYS = frozenset({"ref", "include", "transitive"})
+_REPO_KEYS = frozenset({"ref", "include", "transitive"})
 ATTRIBUTES_NAME = ".gitattributes"
 UPSTREAM_ATTRIBUTE = "specs/.upstream/** -text"
 FEATURES = ("mcp", "agents", "claude", "ci", "skills", "flake", "envrc")
@@ -69,7 +101,7 @@ TEMPLATES = ".templates"
 FOLDER = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FILE_NAME = re.compile(r"^[0-9]{6}_[a-z0-9]+(-[a-z0-9]+)*\.md$")
 REPO = r"[a-z0-9.-]+\.[a-z]+(?:/[A-Za-z0-9_.-]+){2,}"
-TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
+_TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
@@ -136,7 +168,7 @@ class Config:
     """
 
     base_ref: str = "origin/main"
-    forge: str = "github"
+    forge: Forge = Forge.GITHUB
     code_dirs: tuple[str, ...] = ()
     code_suffixes: frozenset[str] = frozenset(
         {".py", ".ts", ".js", ".go", ".rs", ".java", ".kt", ".nix", ".sh"}
@@ -222,9 +254,13 @@ class Spec:
         return f"{self.repo}:{self.full_id}" if self.repo else self.full_id
 
     @property
-    def status(self) -> str:
-        """Return the status, or an empty string."""
-        return str(self.meta.get("status", ""))
+    def status(self) -> Status | None:
+        """Return the status, or None when it is missing or not a status."""
+        match self.meta.get("status"):
+            case str(value) if value in tuple(Status):
+                return Status(value)
+            case _:
+                return None
 
     @property
     def title(self) -> str:
@@ -244,7 +280,7 @@ class Spec:
         return value if isinstance(value, tuple) or value is None else ()
 
 
-class FrontMatterError(SpeziError):
+class _FrontMatterError(SpeziError):
     """The front matter is no valid YAML of the form of 000009."""
 
 
@@ -270,7 +306,7 @@ def _value(node: yaml.Node) -> str | tuple[str, ...]:
         ):
             return tuple(str(cast("yaml.ScalarNode", i).value) for i in items)
         case _:
-            raise FrontMatterError("a value must be a text or a list of texts")
+            raise _FrontMatterError("a value must be a text or a list of texts")
 
 
 def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
@@ -288,7 +324,7 @@ def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
     try:
         root = yaml.compose(block, Loader=yaml.BaseLoader)
     except yaml.YAMLError as error:
-        raise FrontMatterError(f"no valid YAML: {' '.join(str(error).split())}") from error
+        raise _FrontMatterError(f"no valid YAML: {' '.join(str(error).split())}") from error
     match root:
         case None:
             return ()
@@ -301,9 +337,9 @@ def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
                 case True:
                     return pairs
                 case False:
-                    raise FrontMatterError("a key is there more than one time")
+                    raise _FrontMatterError("a key is there more than one time")
         case _:
-            raise FrontMatterError("the block must be a mapping")
+            raise _FrontMatterError("the block must be a mapping")
 
 
 def parse_front_matter(text: str) -> tuple[Meta, tuple[str, ...], str] | None:
@@ -323,7 +359,7 @@ def parse_front_matter(text: str) -> tuple[Meta, tuple[str, ...], str] | None:
     return (dict(pairs), tuple(k for k, _ in pairs), text[end + 5 :]) if end >= 0 else None
 
 
-def kind_of(rel: Path) -> tuple[str, str, Path] | None:
+def _kind_of(rel: Path) -> tuple[str, str, Path] | None:
     """Return the ID prefix, the kind and the path below the kind folder.
 
     Args:
@@ -353,7 +389,7 @@ def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[st
     Returns:
         The spec or None, and the errors of the file layout.
     """
-    kind = kind_of(path.relative_to(base))
+    kind = _kind_of(path.relative_to(base))
     if kind is None:
         return None, ("not below a kind folder (000051)",)
     prefix, _, below = kind
@@ -365,7 +401,7 @@ def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[st
     )
     try:
         parsed = parse_front_matter(source(path))
-    except FrontMatterError as error:
+    except _FrontMatterError as error:
         return None, (*errors, f"front matter: {error} (000009)")
     if parsed is None:
         return None, (*errors, "no front matter (000009)")
@@ -389,7 +425,7 @@ def config_file(root: Path) -> Path:
     )
 
 
-def find_root(start: Path) -> Path:
+def _find_root(start: Path) -> Path:
     """Return the nearest folder from `start` upward that holds `spezi.toml`, else `start`.
 
     A folder with only `specs.toml` from before the migration of the name also counts.
@@ -428,7 +464,7 @@ def _text(data: Mapping[str, object], key: str, default: str) -> str:
     return value
 
 
-def _forge(data: Mapping[str, object], default: str) -> str:
+def _forge(data: Mapping[str, object], default: Forge) -> Forge:
     """Return the key `forge` of `spezi.toml` (spec 000078).
 
     Args:
@@ -443,7 +479,7 @@ def _forge(data: Mapping[str, object], default: str) -> str:
     """
     match _text(data, "forge", default):
         case str(forge) if forge in FORGES:
-            return forge
+            return Forge(forge)
         case _:
             raise ConfigError(f"spezi.toml: forge must be {', '.join(FORGES)}")
 
@@ -527,7 +563,7 @@ def _upstream(data: Mapping[str, object]) -> Mapping[str, Mapping[str, object]]:
         raise ConfigError('spezi.toml: upstream must hold one table [upstream."<repo>"] each')
     found = cast("Mapping[str, Mapping[str, object]]", tables)
     match next(
-        ((repo, key) for repo, table in found.items() for key in table if key not in REPO_KEYS),
+        ((repo, key) for repo, table in found.items() for key in table if key not in _REPO_KEYS),
         None,
     ):
         case (repo, key):
@@ -548,7 +584,7 @@ def _known(data: Mapping[str, object]) -> Mapping[str, object]:
     Raises:
         ConfigError: A key is unknown.
     """
-    match next((key for key in data if key not in TOP_KEYS), None):
+    match next((key for key in data if key not in _TOP_KEYS), None):
         case str(key):
             raise ConfigError(f"spezi.toml: unknown key {key}")
         case None:
@@ -656,7 +692,7 @@ class Project:
         Returns:
             The project.
         """
-        found = root.resolve() if root else find_root(Path.cwd())
+        found = root.resolve() if root else _find_root(Path.cwd())
         return cls(found, read_config(config_file(found)))
 
     @property
@@ -695,7 +731,7 @@ class Project:
             for p in (sorted(self.upstream_dir.rglob("*")) if self.upstream_dir.is_dir() else ())
             if p.is_dir()
             and re.fullmatch(REPO, p.relative_to(self.upstream_dir).as_posix())
-            and any(c.name in TOP_FOLDERS or c.name == "README.md" for c in p.iterdir())
+            and any(c.name in _TOP_FOLDERS or c.name == "README.md" for c in p.iterdir())
         )
         return frozenset(r for r in roots if not any(r.startswith(f"{o}/") for o in roots))
 
@@ -733,7 +769,7 @@ class Project:
             for p in files
             if p.parent != self.specs_dir
             and p.suffix != ".md"
-            and kind_of(p.relative_to(self.specs_dir)) is None
+            and _kind_of(p.relative_to(self.specs_dir)) is None
         )
         return (
             tuple(spec for _, (spec, _) in parsed if spec),

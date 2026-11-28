@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
 implementation:
   - src/spezi/new.py
 scope:

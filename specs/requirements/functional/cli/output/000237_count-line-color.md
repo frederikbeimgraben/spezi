@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_output.py:test_the_count_line_has_the_color_of_the_result
 implementation:
   - src/spezi/cli.py
   - src/spezi/view.py

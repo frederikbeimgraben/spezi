@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from spezi.project import IN_FORCE, KINDS, Project, Spec
+from spezi.project import IN_FORCE, KINDS, Project, Spec, Status
 from spezi.refs import for_project
 
 
@@ -90,7 +90,10 @@ def row(spec: Spec) -> str:
 
 
 def index(
-    project: Project, specs: tuple[Spec, ...], foreign: Mapping[str, str], copied: tuple[Spec, ...]
+    project: Project,
+    specs: tuple[Spec, ...],
+    foreign: Mapping[str, Status | None],
+    copied: tuple[Spec, ...],
 ) -> str:
     """Return the text of the index `specs/README.md` (spec 000007).
 

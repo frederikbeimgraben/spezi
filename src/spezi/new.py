@@ -16,26 +16,27 @@ from spezi.project import (
     FOLDER,
     FOLDER_BY_KIND,
     KINDS_BY_PREFIX,
+    Kind,
     Project,
     parse_front_matter,
 )
 from spezi.sections import SCHEMA_DIALECT, is_json, schema_path
 
 
-class NewError(SpeziError):
+class _NewError(SpeziError):
     """A new spec cannot be created."""
 
 
-MINIMAL_SCHEMA = json.dumps({"$schema": SCHEMA_DIALECT, "type": "object"}, indent=2) + "\n"
+_MINIMAL_SCHEMA = json.dumps({"$schema": SCHEMA_DIALECT, "type": "object"}, indent=2) + "\n"
 
-TEMPLATES: Mapping[str, str] = {
-    "protocol": "TEMPLATE-protocol.md",
-    "structure": "TEMPLATE-structure.md",
-    "decision": "TEMPLATE-decision.md",
+TEMPLATES: Mapping[Kind, str] = {
+    Kind.PROTOCOL: "TEMPLATE-protocol.md",
+    Kind.STRUCTURE: "TEMPLATE-structure.md",
+    Kind.DECISION: "TEMPLATE-decision.md",
 }
 
 
-def kind_name(kind: str) -> str:
+def kind_name(kind: str) -> Kind:
     """Return the kind name of a kind name or a kind letter.
 
     Args:
@@ -48,12 +49,12 @@ def kind_name(kind: str) -> str:
         NewError: The kind is unknown.
     """
     found = KINDS_BY_PREFIX.get(kind.upper(), kind)
-    if found not in FOLDER_BY_KIND:
-        raise NewError(f"unknown kind {kind!r}; use one of {', '.join(FOLDER_BY_KIND)}")
-    return found
+    if found not in tuple(Kind):
+        raise _NewError(f"unknown kind {kind!r}; use one of {', '.join(Kind)}")
+    return Kind(found)
 
 
-def git_owner(project: Project) -> str | None:
+def _git_owner(project: Project) -> str | None:
     """Return the login of `git config <forge>.user`, or None.
 
     Args:
@@ -75,7 +76,7 @@ def git_owner(project: Project) -> str | None:
     return out or None
 
 
-def next_number(project: Project) -> str:
+def _next_number(project: Project) -> str:
     """Return the highest number of the project and the base branch plus one (spec 000013).
 
     Args:
@@ -89,7 +90,7 @@ def next_number(project: Project) -> str:
     return f"{max((int(n) for n in (*local, *base)), default=0) + 1:06d}"
 
 
-def fill(
+def _fill(
     template: str,
     number: str,
     title: str,
@@ -171,24 +172,24 @@ def new(
     """
     found = kind_name(kind)
     parts = tuple(path.strip("/").split("/"))
-    login = owner or git_owner(project)
+    login = owner or _git_owner(project)
     if len(parts) != 2 or not all(FOLDER.match(p) for p in parts):
-        raise NewError(f"{path!r} must be <area>/<topic> in kebab case (000005)")
+        raise _NewError(f"{path!r} must be <area>/<topic> in kebab case (000005)")
     if not FOLDER.match(name):
-        raise NewError(f"{name!r} must be kebab case (000016)")
+        raise _NewError(f"{name!r} must be kebab case (000016)")
     missing = tuple(p for p in scope if not (project.root / p).exists())
     if not scope:
-        raise NewError("pass the paths of the rule with --scope <path> (000069)")
+        raise _NewError("pass the paths of the rule with --scope <path> (000069)")
     if missing:
-        raise NewError(f"scope path {', '.join(map(repr, missing))} does not exist (000009)")
+        raise _NewError(f"scope path {', '.join(map(repr, missing))} does not exist (000009)")
     if login is None:
-        raise NewError(f"no owner: pass --owner or set git config {project.config.forge}.user")
+        raise _NewError(f"no owner: pass --owner or set git config {project.config.forge}.user")
     template = project.templates_dir / TEMPLATES.get(found, "TEMPLATE.md")
     if not template.is_file():
-        raise NewError(f"{template.relative_to(project.root)} does not exist; run spezi update")
-    number = next_number(project)
+        raise _NewError(f"{template.relative_to(project.root)} does not exist; run spezi update")
+    number = _next_number(project)
     target = project.specs_dir / FOLDER_BY_KIND[found] / parts[0] / parts[1] / f"{number}_{name}.md"
-    text = fill(
+    text = _fill(
         template.read_text(encoding="utf-8"),
         number,
         title,
@@ -198,8 +199,8 @@ def new(
         scope,
     )
     write_text(target, text.replace("NNNNNN_<name>", f"{number}_{name}"))
-    if found == "protocol" and _json_template(text):
-        write_text(schema_path(target), MINIMAL_SCHEMA)
+    if found == Kind.PROTOCOL and _json_template(text):
+        write_text(schema_path(target), _MINIMAL_SCHEMA)
     return target
 
 

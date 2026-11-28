@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
+  - tests/migrations/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py
@@ -32,4 +32,4 @@ copy:
 
 Reason: Each project and each copy gets each migration one time.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

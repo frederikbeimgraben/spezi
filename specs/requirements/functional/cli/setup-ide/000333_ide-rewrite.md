@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_setup_ide.py:test_setup_ide_writes_the_whole_folder_again
 implementation:
   - src/spezi/ide.py
   - src/spezi/cli.py

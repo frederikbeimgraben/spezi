@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import stat
+from dataclasses import replace
 from importlib import resources
 from pathlib import Path
 
@@ -261,3 +262,18 @@ def test_migration_6_removes_the_comments_of_the_template(tmp_path: Path) -> Non
     )
     m0006_clean_settings.project(tmp_path)
     assert (tmp_path / "spezi.toml").read_text(encoding="utf-8") == once
+
+
+def test_an_older_program_stops_the_command(kit: Kit, project: Path, tmp_path: Path) -> None:
+    """Install, update and add stop for a program older than the kit in the lock (spec 000293)."""
+    newer = tmp_path / "kit"
+    git(tmp_path, "clone", "-q", str(kit.source), str(newer), env=kit.env)
+    git(newer, "commit", "-q", "--allow-empty", "-m", "newer", env=kit.env)
+    rev = git(newer, "rev-parse", "HEAD", env=kit.env).strip()
+    lock = project / "spezi.lock"
+    lock.write_text(lock.read_text(encoding="utf-8").replace(kit.rev, rev), encoding="utf-8")
+    older = replace(kit, env={**kit.env, "GIT_CONFIG_KEY_0": f"url.{newer}.insteadOf"})
+    for command in (("install",), ("update",), ("add", RULES_REPO)):
+        result = older.run(project, *command, "--raw")
+        assert result.code == 1, command
+        assert f"older than the kit at {rev} in spezi.lock" in result.err, command

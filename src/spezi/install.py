@@ -40,6 +40,7 @@ from spezi.project import (
     ATTRIBUTES_NAME,
     KIT_REPO,
     UPSTREAM_ATTRIBUTE,
+    Forge,
     Project,
     kit_rev,
     kit_source,
@@ -131,7 +132,9 @@ def _kit_files(project: Project, commit: str) -> None:
             package_data(data_name).replace("{ref}", commit).replace("{branch}", branch),
         )
     root_text = (
-        gitlab_root_text(project.root) if forge == "gitlab" and project.config.on("ci") else None
+        gitlab_root_text(project.root)
+        if forge == Forge.GITLAB and project.config.on("ci")
+        else None
     )
     if root_text is not None:
         write_text(project.root / GITLAB_ROOT, root_text)
@@ -140,6 +143,36 @@ def _kit_files(project: Project, commit: str) -> None:
         "dict[str, object]", read_mcp(mcp).get("mcpServers", {})
     ):
         write_mcp(project, commit)
+
+
+def _own_parts(project: Project) -> tuple[str, ...]:
+    """Give the kit itself its MCP entry and `.envrc`, or remove each that is off (spec 000083).
+
+    The kit has no entry of itself in `spezi.lock`, so its server runs its own folder.
+
+    Args:
+        project: The project of the kit.
+
+    Returns:
+        The hints.
+    """
+    config = project.config
+    mcp = project.root / ".mcp.json"
+    servers = cast("dict[str, object]", read_mcp(mcp).get("mcpServers", {}))
+    match config.on("mcp"), MCP_NAME in servers:
+        case True, False:
+            write_mcp(project, None)
+        case False, True:
+            _remove_mcp(mcp)
+        case _:
+            pass
+    return (
+        envrc(project.root)
+        if config.on("envrc")
+        else _remove_file(
+            project.root / ENVRC, "use flake\n", f"hint: remove the line use flake from {ENVRC}"
+        )
+    )
 
 
 def _add_attribute(project: Project) -> None:
@@ -205,9 +238,9 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
         copied = (*sync_copies(fresh, history), *sync_transitive(fresh, history))
     _add_attribute(fresh)
     locked = read_lock(fresh.root).get(KIT_REPO)
+    config = fresh.config
     if locked is not None:
         _kit_files(fresh, locked.commit)
-    config = fresh.config
     return (
         *(
             line
@@ -217,8 +250,9 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
         ),
         *(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied))),
         *(envrc(fresh.root) if locked is not None and config.on("envrc") else ()),
+        *(_own_parts(fresh) if config.repo == KIT_REPO else ()),
         *(claude_import(fresh.root) if config.on("claude") else ()),
-        *(remove_off(fresh, locked.commit) if locked is not None else ()),
+        *(_remove_off(fresh, locked.commit) if locked is not None else ()),
     )
 
 
@@ -304,7 +338,7 @@ def _remove_gitlab_include(root: Path) -> None:
             write_text(path, f"{kept}\n")
 
 
-def remove_off(project: Project, commit: str) -> tuple[str, ...]:
+def _remove_off(project: Project, commit: str) -> tuple[str, ...]:
     """Remove each part of the kit whose switch in `[features]` is off (spec 000084).
 
     `flake.nix`, `.envrc` and `CLAUDE.md` go away only when they hold only the text of the kit.

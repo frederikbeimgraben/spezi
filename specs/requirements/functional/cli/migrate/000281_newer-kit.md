@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_migrations.py:test_add_stops_for_a_newer_kit
+  - tests/migrations/test_migrations.py:test_add_stops_for_a_newer_kit
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py
@@ -24,4 +24,4 @@ first.
 
 Reason: The copies of older repositories stay readable, and a newer copy waits for the kit.
 
-Test: `tests/test_migrations.py`.
+Test: `tests/migrations/test_migrations.py`.

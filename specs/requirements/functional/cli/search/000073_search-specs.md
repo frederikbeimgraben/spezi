@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_queries.py:test_search_ignores_the_case
 implementation:
   - src/spezi/queries.py
 scope:

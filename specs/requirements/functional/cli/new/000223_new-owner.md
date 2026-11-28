@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_new.py:test_new_takes_the_owner_from_git
+  - tests/test_new.py:test_new_stops_without_an_owner
 implementation:
   - src/spezi/new.py
 scope:
