@@ -12,6 +12,7 @@ import asyncio
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from lsprotocol import types
@@ -54,7 +55,19 @@ class State:
     pending: dict[str, asyncio.Task[None]] = field(default_factory=dict[str, "asyncio.Task[None]"])
 
 
-server = LanguageServer("spezi", "0.1.0")
+def _version() -> str:
+    """Give the version of the package (spec 000207).
+
+    Returns:
+        The version of `spezi-kit`, or `0.0.0` when the package has no metadata.
+    """
+    try:
+        return version("spezi-kit")
+    except PackageNotFoundError:
+        return "0.0.0"
+
+
+server = LanguageServer("spezi", _version())
 state = State()
 
 
