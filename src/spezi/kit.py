@@ -21,8 +21,9 @@ from importlib import resources
 from pathlib import Path
 from typing import cast
 
-from spezi.ask import Ask, Cancelled, Proposals, Stop
+from spezi.ask import Ask, CancelledError, Proposals, StopError
 from spezi.changes import remove_tree, replace_tree, write_text
+from spezi.errors import SpeziError
 from spezi.lock import LOCK_NAME, Locked, drop_locked, read_lock, set_locked, tree_hash
 from spezi.migrations import History, contains, migrate_copy, migrate_project
 from spezi.project import (
@@ -54,7 +55,7 @@ from spezi.settings import (
 from spezi.transitive import kept, offers, wanted
 
 
-class KitError(Exception):
+class KitError(SpeziError):
     """A command of the kit cannot finish."""
 
 
@@ -1123,7 +1124,7 @@ def ask_start(
 
     Raises:
         KitError: The forge is unknown without a terminal.
-        Cancelled: The user does not run the command.
+        CancelledError: The user does not run the command.
     """
     try:
         detected = forge or detect_forge(root)
@@ -1174,7 +1175,7 @@ def ask_start(
         )
     )
     if not ask.confirm("Run?", True):
-        raise Cancelled("cancelled; no file changed")
+        raise CancelledError("cancelled; no file changed")
     return start
 
 
@@ -1423,12 +1424,12 @@ def _keep_answers(
         The local text of each file that stays.
 
     Raises:
-        Stop: A file changed, and nobody can answer.
-        Cancelled: The user cancelled.
+        StopError: A file changed, and nobody can answer.
+        CancelledError: The user cancelled.
     """
     if changed and not ask.interactive:
         names = ", ".join(str(p.relative_to(project.root)) for p in changed)
-        raise Stop(f"a person changed {names}; run spezi update on a terminal without --yes")
+        raise StopError(f"a person changed {names}; run spezi update on a terminal without --yes")
     keep: dict[Path, str] = {}
     for path, (local, new) in changed.items():
         rel = str(path.relative_to(project.root))
@@ -1446,7 +1447,7 @@ def _keep_answers(
             case "keep":
                 keep[path] = local
             case "cancel":
-                raise Cancelled("cancelled; the files of the repositories before stay updated")
+                raise CancelledError("cancelled; the files of the repositories before stay updated")
             case _:
                 pass
     return keep
@@ -1505,7 +1506,7 @@ def _update_review(
             False,
             risk=f"the new version of {repo} replaces or removes rules that project rules name",
         ):
-            raise Cancelled(f"cancelled; the copy of {repo} did not change")
+            raise CancelledError(f"cancelled; the copy of {repo} did not change")
         keep = (
             _keep_answers(project, _changed_kit_files(project, source, entry.commit), ask)
             if repo == KIT_REPO and entry is not None
@@ -1518,7 +1519,7 @@ def _update_review(
             )
         )
         if not ask.confirm("Run?", True):
-            raise Cancelled(f"cancelled; the copy of {repo} did not change")
+            raise CancelledError(f"cancelled; the copy of {repo} did not change")
         return Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
 
     return review
@@ -1666,7 +1667,7 @@ def _add_review(
         )
         ask.show(change_lines(repo, None, ref, commit, changes))
         if not ask.confirm("Run?", True):
-            raise Cancelled("cancelled; no file changed")
+            raise CancelledError("cancelled; no file changed")
         return Plan(chosen, transitive=transitive)
 
     return review

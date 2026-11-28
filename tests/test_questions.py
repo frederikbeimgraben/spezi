@@ -10,7 +10,7 @@ import pytest
 from conftest import RULES_REPO, Kit, git, write_rule
 from script import PROPOSAL, Script, inside
 
-from spezi.ask import Cancelled
+from spezi.ask import CancelledError
 from spezi.kit import add, init, update
 from spezi.project import Project
 
@@ -87,7 +87,7 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
 def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
     """An answer no to Run? stops init before it changes a file."""
     script = Script(["github", PROPOSAL, PROPOSAL, PROPOSAL, "", PROPOSAL, False])
-    with inside(kit.env, empty), pytest.raises(Cancelled):
+    with inside(kit.env, empty), pytest.raises(CancelledError):
         init(empty, None, script)
     assert not (empty / "spezi.toml").exists()
 

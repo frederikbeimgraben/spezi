@@ -9,7 +9,7 @@ import pytest
 from conftest import RULES_REPO, Kit
 from script import Script, inside
 
-from spezi.ask import Cancelled
+from spezi.ask import CancelledError
 from spezi.configure import configure
 from spezi.project import Project
 
@@ -80,7 +80,7 @@ def test_the_menu_discards_the_changes(kit: Kit, project: Path) -> None:
     """Discard asks once and changes no file."""
     before = (project / "spezi.toml").read_text(encoding="utf-8")
     script = Script(["features.ci = true", "discard", True])
-    with inside(kit.env, project), pytest.raises(Cancelled):
+    with inside(kit.env, project), pytest.raises(CancelledError):
         configure(Project.open(project), script)
     assert (project / "spezi.toml").read_text(encoding="utf-8") == before
 

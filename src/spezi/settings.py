@@ -15,6 +15,7 @@ import tomlkit
 from tomlkit.items import Table
 
 from spezi.changes import write_text
+from spezi.errors import SpeziError
 from spezi.project import FEATURES, FORGES, Config, ConfigError, config_file, read_config
 
 type Value = str | int | bool | tuple[str, ...]
@@ -30,7 +31,7 @@ SIMPLE: Mapping[str, str] = {
 }
 
 
-class SettingError(Exception):
+class SettingError(SpeziError):
     """A key or a value for `spezi.toml` is not valid."""
 
 

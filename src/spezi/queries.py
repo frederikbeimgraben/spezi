@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from spezi.check import run, summary
+from spezi.errors import SpeziError
 from spezi.new import kind_name
 from spezi.project import KINDS_BY_PREFIX, Project, Spec
 
 
-class QueryError(Exception):
+class QueryError(SpeziError):
     """A query names no rule."""
 
 
