@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_install.py:test_install_of_a_current_project_needs_no_network
 implementation:
   - src/spezi/install.py
   - src/spezi/kit.py

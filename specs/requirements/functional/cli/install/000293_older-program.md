@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
 implementation:
   - src/spezi/install.py
   - src/spezi/kit.py

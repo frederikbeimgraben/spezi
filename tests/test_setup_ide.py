@@ -122,3 +122,15 @@ def test_a_read_only_source_gives_files_that_can_change(
     folder = project / ".zed" / "spezi"
     assert '"Markdown"' in (folder / "extension.toml").read_text(encoding="utf-8")
     assert all(p.stat().st_mode & stat.S_IWUSR for p in (folder, *folder.rglob("*")))
+
+
+def test_setup_ide_writes_the_whole_folder_again(kit: Kit, project: Path) -> None:
+    """A second run writes the folder again and deletes a file of an older version (spec 000333)."""
+    assert _run(kit, project, "setup-ide", "zed", "--raw").code == 0
+    folder = project / ".zed" / "spezi"
+    (folder / "old.txt").write_text("old\n", encoding="utf-8")
+    (folder / "server.json").write_text("{}\n", encoding="utf-8")
+    result = _run(kit, project, "setup-ide", "zed", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert not (folder / "old.txt").exists()
+    assert json.loads((folder / "server.json").read_text(encoding="utf-8"))["command"]

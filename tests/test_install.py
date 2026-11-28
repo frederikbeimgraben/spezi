@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 from conftest import Kit
@@ -109,3 +110,18 @@ def test_check_finds_a_missing_line_in_gitattributes(kit: Kit, project: Path) ->
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert ".gitattributes: the line 'specs/.upstream/** -text' is missing" in result.out
+
+
+def test_install_of_a_current_project_needs_no_network(kit: Kit, project: Path) -> None:
+    """`spezi install` of a current project reads no repository (spec 000291)."""
+    away = project.parent / "no-repository"
+    offline = replace(
+        kit,
+        env={
+            **kit.env,
+            "GIT_CONFIG_KEY_0": f"url.{away}.insteadOf",
+        },
+    )
+    result = offline.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert not _changes(result.out)

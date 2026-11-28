@@ -271,3 +271,50 @@ def test_check_finds_a_reference_to_an_own_rule_in_a_skill(kit: Kit, project: Pa
     assert f".claude/skills/spezi-check/SKILL.md:{line}: (spec 000101) names a rule of own" in (
         result.out
     )
+
+
+def test_check_finds_a_lock_that_does_not_agree(kit: Kit, project: Path) -> None:
+    """A `ref` in `spezi.toml` that is not the `ref` in `spezi.lock` is an error (spec 000209)."""
+    config = project / "spezi.toml"
+    text = config.read_text(encoding="utf-8")
+    config.write_text(text.replace('ref = "main"', 'ref = "develop"'), encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "does not agree with ref or include in spezi.toml" in result.out
+
+
+def test_check_runs_no_convention_check_on_a_copy(kit: Kit, project: Path) -> None:
+    """A rule of a copy without `must` gives no error of the conventions (spec 000212)."""
+    copy = project / "specs/.upstream/github.com/frederikbeimgraben/spezi"
+    rule = next(copy.glob("workflow/specs/process/000001_*.md"))
+    rule.write_text(rule.read_text(encoding="utf-8").replace("must", "should"), encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert "(000021)" not in result.out
+    assert rule.relative_to(project).as_posix() not in result.out
+
+
+def test_check_prints_the_errors_before_the_warnings(kit: Kit, project: Path) -> None:
+    """Each error line comes before each warning line (spec 000213)."""
+    _rule(
+        project,
+        "A name is short, and this sentence has very many words so that it is much longer than"
+        " the limit of twenty five words in one sentence.",
+    )
+    lines = kit.run(project, "check", "--raw").out.splitlines()[:-1]
+    warnings = [i for i, line in enumerate(lines) if "warning: " in line]
+    errors = [i for i, line in enumerate(lines) if "warning: " not in line]
+    assert warnings
+    assert errors
+    assert max(errors) < min(warnings)
+
+
+def test_an_error_of_a_folder_names_only_the_path(kit: Kit, project: Path) -> None:
+    """The error of a changed copy starts with the path of its folder and no line (spec 000216)."""
+    copy = project / "specs/.upstream/github.com/frederikbeimgraben/spezi"
+    rule = next(copy.glob("workflow/specs/process/000001_*.md"))
+    rule.write_text(f"{rule.read_text(encoding='utf-8')}\nMore.\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert f"\n{copy.relative_to(project).as_posix()}: the copy does not agree" in (
+        f"\n{result.out}"
+    )

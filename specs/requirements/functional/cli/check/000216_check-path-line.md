@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_check.py:test_an_error_of_a_folder_names_only_the_path
 implementation:
   - src/spezi/agents.py
   - src/spezi/check.py
