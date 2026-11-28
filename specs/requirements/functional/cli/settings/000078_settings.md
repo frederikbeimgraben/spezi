@@ -5,6 +5,10 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_settings.py:test_a_bad_setting_stops_each_command
+  - tests/test_settings.py:test_init_writes_the_settings_without_comments
+  - tests/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
 implementation:
   - src/spezi/project.py
   - src/spezi/data/spezi.toml

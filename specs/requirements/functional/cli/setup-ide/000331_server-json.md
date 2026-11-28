@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
 implementation:
   - src/spezi/ide.py
   - src/spezi/cli.py

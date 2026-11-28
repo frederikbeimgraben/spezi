@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_features.py:test_a_switch_off_removes_the_part
+  - tests/test_features.py:test_a_switch_on_writes_the_part_again
 implementation:
   - src/spezi/project.py
   - src/spezi/install.py

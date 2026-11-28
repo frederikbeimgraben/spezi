@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_questions.py:test_update_keeps_a_changed_template
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

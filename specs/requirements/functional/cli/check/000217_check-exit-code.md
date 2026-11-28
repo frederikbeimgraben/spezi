@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_check.py:test_check_passes_after_init
+  - tests/test_check.py:test_check_finds_a_rule_without_must
 implementation:
   - src/spezi/agents.py
   - src/spezi/check.py

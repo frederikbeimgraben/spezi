@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_settings.py:test_the_block_keeps_the_text_around_it
+  - tests/test_settings.py:test_a_file_without_block_gets_it_at_the_end
 implementation:
   - src/spezi/agents.py
   - src/spezi/check.py

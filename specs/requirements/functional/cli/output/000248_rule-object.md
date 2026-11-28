@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_json.py:test_list_and_resolve_give_rules
 implementation:
   - src/spezi/data.py
   - src/spezi/cli.py

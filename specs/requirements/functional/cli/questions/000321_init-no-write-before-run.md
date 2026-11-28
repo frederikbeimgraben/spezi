@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_questions.py:test_init_cancel_changes_no_file
 implementation:
   - src/spezi/ask.py
   - src/spezi/kit.py

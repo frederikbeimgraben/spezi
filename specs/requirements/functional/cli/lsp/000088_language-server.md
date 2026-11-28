@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_lsp.py:test_the_server_shows_the_errors_of_the_project
+  - tests/test_lsp.py:test_the_server_checks_the_text_while_it_changes
 implementation:
   - src/spezi/lsp.py
   - src/spezi/check.py

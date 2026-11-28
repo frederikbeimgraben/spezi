@@ -5,6 +5,10 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_update_moves_the_old_layout
+  - tests/migrations/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
+  - tests/migrations/test_migrations.py:test_update_changes_the_old_paths_in_the_specs
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py

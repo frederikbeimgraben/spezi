@@ -5,6 +5,9 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_output.py:test_changed_files_are_sorted_and_relative
+  - tests/test_output.py:test_a_write_with_the_same_content_is_no_change
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py

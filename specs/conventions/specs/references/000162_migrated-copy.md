@@ -5,6 +5,8 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/migrations/test_migrations.py:test_migration_5_renames_the_kit_in_a_copy
 implementation:
   - src/spezi/changes.py
   - src/spezi/check.py

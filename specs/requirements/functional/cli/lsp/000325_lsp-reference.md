@@ -5,6 +5,10 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_lsp.py:test_the_hover_shows_the_rule
+  - tests/test_lsp.py:test_the_definition_opens_the_spec
+  - tests/test_lsp.py:test_the_link_marks_the_reference_in_the_code
 implementation:
   - src/spezi/lsp.py
   - src/spezi/check.py
