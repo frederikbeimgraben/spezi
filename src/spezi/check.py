@@ -360,11 +360,7 @@ def _ref_error(ctx: Context, rel: str, ref: str) -> Errors:
     Returns:
         The errors.
     """
-    match ":" in ref:
-        case True:
-            return _foreign_error(rel, ref, ctx.foreign)
-        case False:
-            return _local_error(ctx, rel, ref)
+    return _foreign_error(rel, ref, ctx.foreign) if ":" in ref else _local_error(ctx, rel, ref)
 
 
 def _local_error(ctx: Context, rel: str, number: str) -> Errors:

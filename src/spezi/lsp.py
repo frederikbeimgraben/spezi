@@ -416,16 +416,17 @@ def _hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
     Returns:
         The hover, or None.
     """
-    match target(ls, params.text_document.uri, params.position):
-        case (spec, span):
-            return types.Hover(
-                contents=types.MarkupContent(
-                    kind=types.MarkupKind.Markdown, value=_hover_text(spec)
-                ),
-                range=span,
-            )
-        case _:
-            return None
+    found = target(ls, params.text_document.uri, params.position)
+    return (
+        None
+        if found is None
+        else types.Hover(
+            contents=types.MarkupContent(
+                kind=types.MarkupKind.Markdown, value=_hover_text(found[0])
+            ),
+            range=found[1],
+        )
+    )
 
 
 def _links(ls: LanguageServer) -> bool:

@@ -257,11 +257,9 @@ def _install_hint(editor: str) -> str:
     Returns:
         The hint.
     """
-    match editor:
-        case "zed":
-            return (
-                "in Zed, run the action `zed: install dev extension` and choose .zed/spezi/;"
-                " Zed needs rustup to build the extension"
-            )
-        case _:
-            return f"install the extension: code --install-extension {FOLDERS['code']}/{_VSIX}"
+    return (
+        "in Zed, run the action `zed: install dev extension` and choose .zed/spezi/;"
+        " Zed needs rustup to build the extension"
+        if editor == "zed"
+        else f"install the extension: code --install-extension {FOLDERS['code']}/{_VSIX}"
+    )

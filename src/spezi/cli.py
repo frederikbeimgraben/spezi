@@ -78,11 +78,7 @@ def _colored(stream: SupportsWrite[str]) -> bool:
     Returns:
         True when the stream is a terminal and `NO_COLOR` is not set.
     """
-    match stream:
-        case io.TextIOBase():
-            return stream.isatty() and "NO_COLOR" not in os.environ
-        case _:
-            return False
+    return isinstance(stream, io.TextIOBase) and stream.isatty() and "NO_COLOR" not in os.environ
 
 
 class _UsageError(SpeziError):
