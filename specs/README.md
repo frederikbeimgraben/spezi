@@ -307,9 +307,14 @@ specs/
 | [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
-| [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | A command asks Run? before each copy | approved |
-| [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changed rules | approved |
+| [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | draft |
+| [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | draft |
 | [F/cli/questions/000321](/specs/requirements/functional/cli/questions/000321_init-no-write-before-run.md) | spezi init writes no file before Run? | approved |
+| [F/cli/questions/000349](/specs/requirements/functional/cli/questions/000349_trial-run.md) | spezi update and spezi add run first in a temporary copy | draft |
+| [F/cli/questions/000350](/specs/requirements/functional/cli/questions/000350_one-run-question.md) | spezi update and spezi add ask Run? one time | draft |
+| [F/cli/questions/000351](/specs/requirements/functional/cli/questions/000351_nothing-to-update.md) | spezi update without a change does not ask Run? | draft |
+| [F/cli/questions/000352](/specs/requirements/functional/cli/questions/000352_summary-repositories.md) | The summary gives one part for each repository | draft |
+| [F/cli/questions/000353](/specs/requirements/functional/cli/questions/000353_summary-files.md) | The summary lists the changed files outside the copies | draft |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |

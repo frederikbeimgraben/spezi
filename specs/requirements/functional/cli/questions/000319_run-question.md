@@ -1,8 +1,8 @@
 ---
 id: "000319"
-title: A command asks Run? before each copy
+title: spezi init asks Run? before the copy
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
@@ -16,12 +16,11 @@ scope:
   - src/spezi/
 ---
 
-# A command asks Run? before each copy
+# spezi init asks Run? before the copy
 
-Before the copy of each repository, `spezi init`, `spezi add` and `spezi update` must show a
-summary (spec 000320) and ask `Run?`, with the proposal yes. When the user answers no, or
-cancels, the command stops with an error before it changes the copy of this repository. A
-repository that `spezi update` updated before stays updated.
+Before the copy, `spezi init` must show a summary (spec 000320) and ask `Run?`, with the
+proposal yes. When the user answers no, or cancels, the command stops with an error before it
+changes a file. `spezi update` and `spezi add` ask `Run?` one time (spec 000350).
 
 Reason: The person sees the change before it happens.
 
