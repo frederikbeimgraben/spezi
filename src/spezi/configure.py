@@ -14,7 +14,7 @@ from typing import cast
 import tomlkit
 from tomlkit.items import Table
 
-from spezi.ask import Ask, Cancelled
+from spezi.ask import Ask, CancelledError
 from spezi.changes import write_text
 from spezi.kit import (
     KitError,
@@ -28,7 +28,7 @@ from spezi.kit import (
     tracked,
     two_levels,
 )
-from spezi.project import KIT_REPO, Config, Project, read_config
+from spezi.project import KIT_REPO, Config, ConfigError, Project, read_config
 from spezi.settings import (
     FORGES,
     SIMPLE,
@@ -87,7 +87,7 @@ def _config_of(text: str) -> Config:
         path.write_text(text, encoding="utf-8")
         try:
             return read_config(path)
-        except Exception:
+        except ConfigError:
             return Config()
 
 
@@ -245,7 +245,7 @@ def configure(project: Project, ask: Ask) -> bool:
         True when the command wrote `spezi.toml`.
 
     Raises:
-        Cancelled: The user discarded the changes.
+        CancelledError: The user discarded the changes.
     """
     original = project.config_path.read_text(encoding="utf-8")
     document = tomlkit.parse(original)
@@ -269,7 +269,7 @@ def configure(project: Project, ask: Ask) -> bool:
                 return new != original
             case "discard":
                 if text == original or ask.confirm("Discard the changes?", True):
-                    raise Cancelled("discarded; no file changed")
+                    raise CancelledError("discarded; no file changed")
             case "add a repository":
                 _add_repo(document, ask)
             case line if line in repos:

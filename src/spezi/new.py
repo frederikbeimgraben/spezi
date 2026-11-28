@@ -11,6 +11,7 @@ from pathlib import Path
 
 from spezi.changes import write_text
 from spezi.check import git_numbers
+from spezi.errors import SpeziError
 from spezi.project import (
     FOLDER,
     FOLDER_BY_KIND,
@@ -21,7 +22,7 @@ from spezi.project import (
 from spezi.sections import SCHEMA_DIALECT, is_json, schema_path
 
 
-class NewError(Exception):
+class NewError(SpeziError):
     """A new spec cannot be created."""
 
 

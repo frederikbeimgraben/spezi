@@ -13,14 +13,15 @@ from typing import Protocol
 
 import questionary
 
+from spezi.errors import SpeziError
 from spezi.view import console
 
 
-class Cancelled(Exception):
+class CancelledError(SpeziError):
     """The user ended a command without a change."""
 
 
-class Stop(Exception):
+class StopError(SpeziError):
     """A question with a risk has no answer without a terminal."""
 
 
@@ -93,10 +94,10 @@ def _answer[T](value: T | None) -> T:
         The answer.
 
     Raises:
-        Cancelled: The user pressed Ctrl+C.
+        CancelledError: The user pressed Ctrl+C.
     """
     if value is None:
-        raise Cancelled("cancelled; no file changed")
+        raise CancelledError("cancelled; no file changed")
     return value
 
 
@@ -216,10 +217,10 @@ class Proposals:
             The proposal.
 
         Raises:
-            Stop: The question has no proposal.
+            StopError: The question has no proposal.
         """
         if default is None:
-            raise Stop(f"{message.rstrip('?')}: no proposal; give the value as an argument")
+            raise StopError(f"{message.rstrip('?')}: no proposal; give the value as an argument")
         return default
 
     def checkbox(self, message: str, choices: tuple[tuple[str, bool], ...]) -> tuple[str, ...]:
@@ -247,11 +248,11 @@ class Proposals:
             The proposal.
 
         Raises:
-            Stop: The question has a risk.
+            StopError: The question has a risk.
         """
         del message
         if risk is not None:
-            raise Stop(f"{risk}; run the command on a terminal without --yes")
+            raise StopError(f"{risk}; run the command on a terminal without --yes")
         return default
 
     def text(self, message: str, default: str, check: Check | None = None) -> str:
@@ -266,11 +267,11 @@ class Proposals:
             The proposal.
 
         Raises:
-            Stop: The proposal is not valid.
+            StopError: The proposal is not valid.
         """
         error = check(default) if check else None
         if error is not None:
-            raise Stop(f"{message.rstrip('?')}: {error}")
+            raise StopError(f"{message.rstrip('?')}: {error}")
         return default
 
 
