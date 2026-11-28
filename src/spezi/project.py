@@ -21,6 +21,8 @@ from typing import cast
 
 import yaml
 
+from spezi.errors import SpeziError
+
 KIT_REPO = "github.com/frederikbeimgraben/spezi"
 OLD_KIT_REPO = "github.com/frederikbeimgraben/specs"
 CONFIG_NAME = "spezi.toml"
@@ -242,7 +244,7 @@ class Spec:
         return value if isinstance(value, tuple) or value is None else ()
 
 
-class FrontMatterError(Exception):
+class FrontMatterError(SpeziError):
     """The front matter is no valid YAML of the form of 000009."""
 
 
@@ -402,7 +404,7 @@ def find_root(start: Path) -> Path:
     return next((f for f in (here, *here.parents) if config_file(f).is_file()), here)
 
 
-class ConfigError(Exception):
+class ConfigError(SpeziError):
     """`spezi.toml` is no valid TOML, or a key has a wrong type."""
 
 
