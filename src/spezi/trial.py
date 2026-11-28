@@ -1,0 +1,268 @@
+"""Run `update` and `add` first in a temporary copy of the project (spec 000349).
+
+The copy holds each file that git does not ignore, and the folders of the editor extensions.
+Its git folder shares the objects of the project. After `Run?`, the changes of the copy go into
+the project.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+from collections.abc import Generator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+from spezi.changes import Mark, copy_file, delete_file
+from spezi.ide import FOLDERS
+from spezi.kit import KitError, run_command
+
+type Change = tuple[Mark, str]
+
+
+def _git(root: Path, *args: str) -> str | None:
+    """Run git in a folder.
+
+    Args:
+        root: The folder.
+        *args: The arguments of git.
+
+    Returns:
+        The output, or None when git fails or the folder is not in a work tree.
+    """
+    try:
+        return run_command("git", *args, cwd=root)
+    except KitError:
+        return None
+
+
+def _all_files(root: Path) -> tuple[str, ...]:
+    """Return each file below a folder outside `.git`, as a path from the folder.
+
+    Args:
+        root: The folder.
+
+    Returns:
+        The paths, sorted.
+    """
+    return tuple(
+        sorted(
+            p.relative_to(root).as_posix()
+            for p in root.rglob("*")
+            if (p.is_file() or p.is_symlink()) and ".git" not in p.relative_to(root).parts
+        )
+    )
+
+
+def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
+    """Return the files of the trial copy, as paths from the root of the project.
+
+    Args:
+        root: The root of the project.
+        top: The top folder of the git work tree, or None without git.
+
+    Returns:
+        The files that git does not ignore and the files of the editor folders, sorted.
+    """
+    listed = (
+        tuple(
+            name
+            for name in (
+                _git(root, "ls-files", "-co", "--exclude-standard", "-z", "--", ".") or ""
+            ).split("\0")
+            if name
+        )
+        if top is not None
+        else _all_files(root)
+    )
+    editors = tuple(
+        f"{rel}/{name}"
+        for rel in FOLDERS.values()
+        if (root / rel).is_dir()
+        for name in _all_files(root / rel)
+    )
+    return tuple(sorted({*listed, *editors}))
+
+
+def _copy_one(source: Path, target: Path) -> None:
+    """Copy one file or link, with its folders.
+
+    Args:
+        source: The file.
+        target: The new file.
+    """
+    target.parent.mkdir(parents=True, exist_ok=True)
+    match source.is_symlink(), source.is_file():
+        case True, _:
+            target.symlink_to(os.readlink(source))
+        case False, True:
+            shutil.copy2(source, target)
+        case _:
+            pass
+
+
+def _git_path(root: Path, name: str) -> Path | None:
+    """Return the absolute path of a file of the git folder of a project.
+
+    Args:
+        root: The root of the project.
+        name: The name below the git folder, or `--git-common-dir` for the shared folder.
+
+    Returns:
+        The path, or None when git fails.
+    """
+    args = ("--git-common-dir",) if name == "--git-common-dir" else ("--git-path", name)
+    found = _git(root, "rev-parse", "--path-format=absolute", *args)
+    return Path(found.strip()) if found else None
+
+
+def _share_git(root: Path, copy: Path) -> None:
+    """Give the copy a git folder with the index, the config and the objects of the project.
+
+    Args:
+        root: The root of the project.
+        copy: The top folder of the copy.
+    """
+    run_command("git", "init", "-q", str(copy))
+    common = _git_path(root, "--git-common-dir")
+    if common is not None:
+        (copy / ".git" / "objects" / "info" / "alternates").write_text(
+            f"{common / 'objects'}\n", encoding="utf-8"
+        )
+    for name in ("index", "config", "info/exclude"):
+        found = _git_path(root, name)
+        if found is not None and found.is_file():
+            _copy_one(found, copy / ".git" / name)
+
+
+@dataclass(frozen=True)
+class Trial:
+    """The temporary copy of a project.
+
+    Attributes:
+        root: The root of the project in the copy.
+        files: The files that the copy got from the project, as paths from the root.
+    """
+
+    root: Path
+    files: tuple[str, ...]
+
+
+@contextmanager
+def trial_copy(root: Path) -> Generator[Trial]:
+    """Make a temporary copy of a project for the trial run, and remove it after the block.
+
+    Args:
+        root: The root of the project.
+
+    Yields:
+        The copy.
+    """
+    found = _git(root, "rev-parse", "--show-toplevel")
+    top = Path(found.strip()).resolve() if found else None
+    base = top or root.resolve()
+    inner = root.resolve().relative_to(base)
+    files = _project_files(root, top)
+    with tempfile.TemporaryDirectory(prefix="spezi-trial-") as tmp:
+        copy = Path(tmp) / "project"
+        copy.mkdir()
+        if top is not None:
+            _share_git(root, copy)
+        for rel in files:
+            _copy_one(root / rel, copy / inner / rel)
+        yield Trial(copy / inner, files)
+
+
+def _bytes(path: Path) -> bytes | None:
+    """Return the content of a file or the target of a link, or None without a file.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The bytes or None.
+    """
+    match path.is_symlink(), path.is_file():
+        case True, _:
+            return b"link:" + os.readlink(path).encode()
+        case False, True:
+            return path.read_bytes()
+        case _:
+            return None
+
+
+def _mark(old: bytes | None, new: bytes | None) -> Mark | None:
+    """Return the mark of the change of one file.
+
+    Args:
+        old: The content in the project, or None.
+        new: The content in the copy, or None.
+
+    Returns:
+        The mark, or None when the file did not change.
+    """
+    match old, new:
+        case None, None:
+            return None
+        case None, _:
+            return Mark.ADDED
+        case _, None:
+            return Mark.DELETED
+        case _ if old != new:
+            return Mark.MODIFIED
+        case _:
+            return None
+
+
+def differences(root: Path, trial: Trial) -> tuple[Change, ...]:
+    """Return each file that the trial run added, changed or removed.
+
+    Args:
+        root: The root of the project.
+        trial: The copy after the trial run.
+
+    Returns:
+        The mark and the path of each change, sorted by path.
+    """
+    marks = (
+        (_mark(_bytes(root / rel), _bytes(trial.root / rel)), rel)
+        for rel in sorted({*trial.files, *_all_files(trial.root)})
+    )
+    return tuple((mark, rel) for mark, rel in marks if mark is not None)
+
+
+def apply(root: Path, trial: Trial, changes: tuple[Change, ...]) -> None:
+    """Write the changes of the trial run into the project, and record each change.
+
+    Args:
+        root: The root of the project.
+        trial: The copy after the trial run.
+        changes: The changes.
+    """
+    for mark, rel in changes:
+        match mark:
+            case Mark.DELETED:
+                delete_file(root / rel)
+                _prune(root, (root / rel).parent)
+            case _:
+                copy_file(trial.root / rel, root / rel)
+
+
+def _prune(root: Path, folder: Path) -> None:
+    """Remove a folder and each folder above it below the root while it is empty.
+
+    Args:
+        root: The root of the project.
+        folder: The first folder.
+    """
+    for path in (folder, *folder.parents):
+        if (
+            path == root
+            or not path.is_relative_to(root)
+            or not path.is_dir()
+            or any(path.iterdir())
+        ):
+            return
+        path.rmdir()

@@ -201,15 +201,12 @@ def test_update_without_a_new_commit_changes_no_file(
     kit: Kit, project: Path, tmp_path: Path
 ) -> None:
     """A second `spezi update -r` with the same commits lists no changed file and says so."""
-    more, _, second = _repos(kit, tmp_path)
+    more, _, _ = _repos(kit, tmp_path)
     assert more.run(project, "add", MID, "main", "-r", "--raw").code == 0
     assert more.run(project, "update", MID, "-r", "-y", "--raw").code == 0
     result = more.run(project, "update", MID, "-r", "-y", "--raw")
     assert result.code == 0, result.out + result.err
-    assert "spezi.lock" not in result.out
-    assert f"{MID} is up to date at " in result.out
-    assert f"{BASE} is up to date at {second} via {MID}" in result.out
-    assert "updated" not in result.out
+    assert result.out == "nothing to update\n"
 
 
 def test_update_lists_a_transitive_upstream_with_a_new_commit(

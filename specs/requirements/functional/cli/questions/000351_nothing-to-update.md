@@ -5,7 +5,11 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
-implementation: null
+tests:
+  - tests/test_questions.py:test_update_without_a_change_does_not_ask
+  - tests/test_transitive.py:test_update_without_a_new_commit_changes_no_file
+implementation:
+  - src/spezi/cli.py
 scope:
   - src/spezi/
 ---

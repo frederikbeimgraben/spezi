@@ -5,7 +5,11 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
-implementation: null
+tests:
+  - tests/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
+implementation:
+  - src/spezi/review.py
+  - src/spezi/trial.py
 scope:
   - src/spezi/
 ---

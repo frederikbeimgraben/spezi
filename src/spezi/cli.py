@@ -38,7 +38,7 @@ from rich.text import Text
 from rich_argparse import RichHelpFormatter
 
 from spezi import data, ide, queries
-from spezi.ask import Ask, asker
+from spezi.ask import Ask, CancelledError, asker
 from spezi.changes import MIGRATED, Mark, lines, recording, repos_first
 from spezi.check import run, summary
 from spezi.configure import configure, set_value
@@ -48,6 +48,8 @@ from spezi.install import install
 from spezi.kit import KitError, add, init, offer_lines, remove, update
 from spezi.new import new
 from spezi.project import KIT_REPO, Project
+from spezi.review import summary_lines
+from spezi.trial import apply, differences, trial_copy
 from spezi.view import console, file_list, outcome, report, spec_text, table
 
 if TYPE_CHECKING:
@@ -394,6 +396,92 @@ def _configure(project: Project, args: argparse.Namespace, mode: Mode) -> str:
             return "saved spezi.toml" if configure(project, ask) else "spezi.toml did not change"
 
 
+type Outcome = tuple[tuple[str, ...], str, tuple[str, ...]]
+
+
+def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
+    """Run `update` in a project, with its flake, its editor folders and `install`.
+
+    Args:
+        project: The project.
+        args: The parsed command line.
+        ask: The questions.
+
+    Returns:
+        The direct upstreams of the command, the message and the hints.
+    """
+    done, ran = update(project, args.repo, args.ref, ask, args.recursive)
+    kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
+    hints = (
+        *(f"{MIGRATED}{d}" for d in ran),
+        *(update_flake(project.root, kit) if kit and project.config.on("flake") else ()),
+        *(ide.refresh(Project.open(project.root)) if kit else ()),
+        *install(Project.open(project.root), same=True),
+    )
+    text = "\n".join(
+        f"updated {repo} to {commit}" if new else f"{repo} is up to date at {commit}"
+        for repo, commit, new in done
+    )
+    return tuple(repo for repo, _, _ in done), text, hints
+
+
+def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
+    """Run `add` in a project, with `install`.
+
+    Args:
+        project: The project.
+        args: The parsed command line.
+        ask: The questions.
+
+    Returns:
+        The new direct upstream, the message and the hints.
+    """
+    name, commit, ran = add(project, args.repo, args.ref, tuple(args.include), ask, args.recursive)
+    hints = (*(f"{MIGRATED}{d}" for d in ran), *install(Project.open(project.root)))
+    return (name,), f"added at {commit}", hints
+
+
+def _trial(
+    mode: Mode,
+    log: Mapping[Path, Mark],
+    project: Project,
+    ask: Ask,
+    command: Callable[[Project], Outcome],
+    *,
+    nothing: bool,
+) -> int:
+    """Run a command in a temporary copy, show the changes, and take them after `Run?`.
+
+    Spec 000349, 000350, 000351.
+
+    Args:
+        mode: The form of the output.
+        log: The changes of the command.
+        project: The project.
+        ask: The questions.
+        command: Runs the command in the copy.
+        nothing: True to stop without `Run?` when the trial run changes no file.
+
+    Returns:
+        The exit code.
+
+    Raises:
+        CancelledError: The user answers no to `Run?`.
+    """
+    with trial_copy(project.root) as trial:
+        with recording():
+            direct, text, hints = command(Project.open(trial.root))
+            run(Project.open(trial.root), write=True)
+        changes = differences(project.root, trial)
+        if nothing and not changes:
+            return _message(mode, "nothing to update", log, project.root)
+        ask.show(summary_lines(project, Project.open(trial.root), direct, changes))
+        if not ask.confirm("Run?", True):
+            raise CancelledError("cancelled; no file changed")
+        apply(project.root, trial, changes)
+    return _check(True, mode, log, (text, hints), project.root)
+
+
 def dispatch(args: argparse.Namespace) -> int:
     """Run one command and record the files it changes.
 
@@ -435,31 +523,26 @@ def _dispatch(args: argparse.Namespace, mode: Mode, log: Mapping[Path, Mark]) ->
             return _check(True, mode, log, (text, hints), project.root)
         case "update":
             project = Project.open()
-            done, ran = update(project, args.repo, args.ref, _ask(args, mode), args.recursive)
-            kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
-            hints = (
-                *(f"{MIGRATED}{d}" for d in ran),
-                *(update_flake(project.root, kit) if kit and project.config.on("flake") else ()),
-                *(ide.refresh(Project.open(project.root)) if kit else ()),
-                *install(Project.open(project.root), same=True),
+            ask = _ask(args, mode)
+            return _trial(
+                mode,
+                log,
+                project,
+                ask,
+                lambda copy: _update(copy, args, ask),
+                nothing=True,
             )
-            text = "\n".join(
-                f"updated {repo} to {commit}" if new else f"{repo} is up to date at {commit}"
-                for repo, commit, new in done
-            )
-            return _check(True, mode, log, (text, hints), project.root)
         case "add":
             project = Project.open()
-            commit, ran = add(
+            ask = _ask(args, mode)
+            return _trial(
+                mode,
+                log,
                 project,
-                args.repo,
-                args.ref,
-                tuple(args.include),
-                _ask(args, mode),
-                args.recursive,
+                ask,
+                lambda copy: _add(copy, args, ask),
+                nothing=False,
             )
-            hints = (*(f"{MIGRATED}{d}" for d in ran), *install(Project.open(project.root)))
-            return _check(True, mode, log, (f"added at {commit}", hints), project.root)
         case "configure":
             project = Project.open()
             text = _configure(project, args, mode)

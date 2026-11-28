@@ -42,7 +42,7 @@ from spezi.project import (
     read_config,
 )
 from spezi.refs import for_project
-from spezi.review import broken_references, change_lines, rule_changes, rules_in
+from spezi.review import broken_references, rules_in
 from spezi.settings import (
     FORGES,
     SettingError,
@@ -1512,14 +1512,6 @@ def _update_review(
             if repo == KIT_REPO and entry is not None
             else {}
         )
-        old_rules = rules_in(project.upstream_dir / repo, repo)
-        ask.show(
-            change_lines(
-                repo, project.config.upstream.get(repo), ref, commit, rule_changes(old_rules, new)
-            )
-        )
-        if not ask.confirm("Run?", True):
-            raise CancelledError(f"cancelled; the copy of {repo} did not change")
         return Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
 
     return review
@@ -1662,12 +1654,6 @@ def _add_review(
         )
         chosen = () if not include and set(picked) == set(folders) else normal_include(picked)
         transitive = ask_transitive(ask, repo, offers(project, repo, read_lock(source)), recursive)
-        changes = rule_changes(
-            {}, rules_in(source / "specs", repo, chosen, own_folders(source, chosen))
-        )
-        ask.show(change_lines(repo, None, ref, commit, changes))
-        if not ask.confirm("Run?", True):
-            raise CancelledError("cancelled; no file changed")
         return Plan(chosen, transitive=transitive)
 
     return review
@@ -1680,7 +1666,7 @@ def add(
     include: tuple[str, ...] = (),
     ask: Ask | None = None,
     recursive: bool = False,
-) -> tuple[str, tuple[str, ...]]:
+) -> tuple[str, str, tuple[str, ...]]:
     """Add the copy of a new repository (spec 000068).
 
     Args:
@@ -1693,7 +1679,7 @@ def add(
         recursive: True for `-r`: copy each transitive upstream without a question.
 
     Returns:
-        The commit of the new copy and the migrations that ran.
+        The repository, the commit of the new copy and the migrations that ran.
 
     Raises:
         KitError: The repository is in `spezi.toml` already, or git fails.
@@ -1724,7 +1710,7 @@ def add(
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
     _lock(project, name, wanted, commit, plan.include)
-    return commit, ran
+    return name, commit, ran
 
 
 def remove(project: Project, repo: str) -> str:

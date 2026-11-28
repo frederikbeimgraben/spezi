@@ -2,7 +2,7 @@
 id: "000320"
 title: The summary shows the answers or the changes
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:

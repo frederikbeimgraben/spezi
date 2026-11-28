@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_update_without_a_new_commit_changes_no_file
+  - tests/test_kit.py:test_update_without_arguments_updates_each_repository
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py
