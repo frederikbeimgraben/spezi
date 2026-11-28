@@ -33,7 +33,7 @@ The front matter must have these keys, in this order:
 | `protocols` | list of strings | Optional, only for `functional` and `non-functional`: the numbers of the protocol specs that the rule uses (spec 000032). |
 | `structures` | list of strings | Optional, only for `functional` and `non-functional`: the numbers of the structure specs that the rule uses (spec 000039). |
 | `implementation` | list of strings or `null` | Only with `status: draft` or `approved`: the paths of the code that implements the rule. `null` while nobody implemented it. |
-| `scope` | list of strings | The paths that the rule applies to. |
+| `scope` | list of strings | The paths that the rule applies to. A rule for the code of other projects names `specs/`, because its repository has no such code. |
 
 Reason: One fixed set of keys lets one tool read every spec. The quotes keep the leading zeros,
 because YAML reads `000024` as a number. The short form stays the same when a rule moves to a
