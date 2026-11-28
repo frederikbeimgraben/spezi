@@ -46,4 +46,3 @@ def copy(folder: Path) -> None:
     Args:
         folder: The folder of the copy.
     """
-    del folder

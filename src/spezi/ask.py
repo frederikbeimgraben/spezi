@@ -165,7 +165,6 @@ class Questions:
         Returns:
             The answer.
         """
-        del risk
         return _answer(questionary.confirm(message, default=default).ask())
 
     def text(self, message: str, default: str, check: Check | None = None) -> str:
@@ -203,7 +202,6 @@ class Proposals:
         Args:
             text: The text.
         """
-        del text
 
     def select(self, message: str, choices: tuple[str, ...], default: str | None) -> str:
         """Return the proposal.
@@ -233,7 +231,6 @@ class Proposals:
         Returns:
             The checked choices.
         """
-        del message
         return tuple(name for name, on in choices if on)
 
     def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
@@ -250,7 +247,6 @@ class Proposals:
         Raises:
             StopError: The question has a risk.
         """
-        del message
         if risk is not None:
             raise StopError(f"{risk}; run the command on a terminal without --yes")
         return default

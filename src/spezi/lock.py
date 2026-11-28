@@ -60,12 +60,21 @@ def tree_hash(folder: Path) -> str:
         for p in (folder.rglob("*") if folder.is_dir() else ())
         if p.is_file()
     )
-    digest = hashlib.sha256()
-    for rel, path in files:
-        content = path.read_bytes()
-        digest.update(f"{rel}\0{len(content)}\0".encode())
-        digest.update(content)
-    return f"sha256-{base64.b64encode(digest.digest()).decode()}"
+    data = b"".join(_hashed(rel, path.read_bytes()) for rel, path in files)
+    return f"sha256-{base64.b64encode(hashlib.sha256(data).digest()).decode()}"
+
+
+def _hashed(rel: str, content: bytes) -> bytes:
+    """Return the bytes of one file for the hash of a folder.
+
+    Args:
+        rel: The path of the file, relative to the folder.
+        content: The content of the file.
+
+    Returns:
+        The path, a zero byte, the length, a zero byte and the content.
+    """
+    return f"{rel}\0{len(content)}\0".encode() + content
 
 
 def _entry(table: Mapping[str, object]) -> Locked | None:

@@ -9,6 +9,7 @@ only when it holds the text of the kit, so that the change of a person stays.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 from collections.abc import Mapping
@@ -102,9 +103,7 @@ def _replace_in(path: Path, change: Mapping[str, str]) -> None:
         change: The new text for each old text.
     """
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    new = text
-    for old, replacement in change.items():
-        new = new.replace(old, replacement)
+    new = functools.reduce(lambda acc, pair: acc.replace(*pair), change.items(), text)
     if new != text:
         write_text(path, new)
 
