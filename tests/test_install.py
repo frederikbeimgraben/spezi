@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -125,3 +126,16 @@ def test_install_of_a_current_project_needs_no_network(kit: Kit, project: Path) 
     result = offline.run(project, "install", "--raw")
     assert result.code == 0, result.out + result.err
     assert not _changes(result.out)
+
+
+def test_install_gives_the_kit_itself_its_mcp_entry_and_envrc(kit: Kit, empty: Path) -> None:
+    """In the kit itself, `spezi install` writes `.mcp.json` and `.envrc` (spec 000083)."""
+    (empty / "spezi.toml").write_text(
+        'repo = "github.com/frederikbeimgraben/spezi"\n', encoding="utf-8"
+    )
+    (empty / "specs").mkdir()
+    result = kit.run(empty, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    servers = json.loads((empty / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    assert servers["spezi"] == {"command": "nix", "args": ["run", ".", "--", "mcp"]}
+    assert (empty / ".envrc").read_text(encoding="utf-8") == "use flake\n"

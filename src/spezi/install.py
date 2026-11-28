@@ -145,6 +145,36 @@ def _kit_files(project: Project, commit: str) -> None:
         write_mcp(project, commit)
 
 
+def _own_parts(project: Project) -> tuple[str, ...]:
+    """Give the kit itself its MCP entry and `.envrc`, or remove each that is off (spec 000083).
+
+    The kit has no entry of itself in `spezi.lock`, so its server runs its own folder.
+
+    Args:
+        project: The project of the kit.
+
+    Returns:
+        The hints.
+    """
+    config = project.config
+    mcp = project.root / ".mcp.json"
+    servers = cast("dict[str, object]", read_mcp(mcp).get("mcpServers", {}))
+    match config.on("mcp"), MCP_NAME in servers:
+        case True, False:
+            write_mcp(project, None)
+        case False, True:
+            _remove_mcp(mcp)
+        case _:
+            pass
+    return (
+        envrc(project.root)
+        if config.on("envrc")
+        else _remove_file(
+            project.root / ENVRC, "use flake\n", f"hint: remove the line use flake from {ENVRC}"
+        )
+    )
+
+
 def _add_attribute(project: Project) -> None:
     """Add the line for the copies to `.gitattributes` when it is missing (spec 000048).
 
@@ -208,9 +238,9 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
         copied = (*sync_copies(fresh, history), *sync_transitive(fresh, history))
     _add_attribute(fresh)
     locked = read_lock(fresh.root).get(KIT_REPO)
+    config = fresh.config
     if locked is not None:
         _kit_files(fresh, locked.commit)
-    config = fresh.config
     return (
         *(
             line
@@ -220,6 +250,7 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
         ),
         *(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied))),
         *(envrc(fresh.root) if locked is not None and config.on("envrc") else ()),
+        *(_own_parts(fresh) if config.repo == KIT_REPO else ()),
         *(claude_import(fresh.root) if config.on("claude") else ()),
         *(_remove_off(fresh, locked.commit) if locked is not None else ()),
     )

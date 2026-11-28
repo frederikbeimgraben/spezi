@@ -477,20 +477,19 @@ def read_mcp(path: Path) -> dict[str, object]:
             raise KitError(".mcp.json: the file is not a JSON object")
 
 
-def write_mcp(project: Project, ref: str) -> None:
+def write_mcp(project: Project, ref: str | None) -> None:
     """Write the server `spezi` into `.mcp.json`. Keep the other servers.
 
     Args:
         project: The project.
-        ref: The commit of the kit.
+        ref: The commit of the kit, or None for the kit itself, which runs its own folder
+            (spec 000083).
     """
     path = project.root / ".mcp.json"
     data = read_mcp(path)
     servers = cast("dict[str, object]", data.get("mcpServers", {}))
-    server = {
-        "command": "nix",
-        "args": ["run", f"github:{KIT_REPO.split('/', 1)[1]}/{ref}", "--", "mcp"],
-    }
+    flake = f"github:{KIT_REPO.split('/', 1)[1]}/{ref}" if ref else "."
+    server = {"command": "nix", "args": ["run", flake, "--", "mcp"]}
     write_text(
         path, json.dumps({**data, "mcpServers": {**servers, MCP_NAME: server}}, indent=2) + "\n"
     )
