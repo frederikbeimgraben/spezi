@@ -814,16 +814,36 @@ def sync_copies(project: Project, history: History) -> tuple[str, ...]:
     """
     lock = read_lock(project.root)
     own = own_ref(project)
-    ran: list[str] = []
-    for repo in stale_copies(project):
-        ref = project.config.upstream[repo] or ""
-        include = normal_include(project.config.include.get(repo, ()))
-        entry = lock.get(repo)
-        fetch = entry.commit if entry is not None and entry.ref == ref else ref
-        commit, done, _ = fetch_copy(project, repo, fetch, include, history, own, kit_files=False)
-        _lock(project, repo, ref, commit, include)
-        ran.extend(done)
-    return tuple(dict.fromkeys(ran))
+    return tuple(
+        dict.fromkeys(
+            d
+            for repo in stale_copies(project)
+            for d in _sync_copy(project, repo, lock.get(repo), history, own)
+        )
+    )
+
+
+def _sync_copy(
+    project: Project, repo: str, entry: Locked | None, history: History, own: str | None
+) -> tuple[str, ...]:
+    """Load the copy of one repository again and write its commit to `spezi.lock`.
+
+    Args:
+        project: The project.
+        repo: The repository.
+        entry: The entry of the repository in `spezi.lock` before the command, or None.
+        history: Returns a clone of the kit with its history.
+        own: The kit commit of the project, or None.
+
+    Returns:
+        The descriptions of the migrations of the copy that ran.
+    """
+    ref = project.config.upstream[repo] or ""
+    include = normal_include(project.config.include.get(repo, ()))
+    fetch = entry.commit if entry is not None and entry.ref == ref else ref
+    commit, done, _ = fetch_copy(project, repo, fetch, include, history, own, kit_files=False)
+    _lock(project, repo, ref, commit, include)
+    return done
 
 
 def _drop_copy(project: Project, repo: str) -> None:
@@ -1430,27 +1450,73 @@ def _keep_answers(
     if changed and not ask.interactive:
         names = ", ".join(str(p.relative_to(project.root)) for p in changed)
         raise StopError(f"a person changed {names}; run spezi update on a terminal without --yes")
-    keep: dict[Path, str] = {}
-    for path, (local, new) in changed.items():
-        rel = str(path.relative_to(project.root))
-        ask.show(
-            "".join(
-                difflib.unified_diff(
-                    local.splitlines(keepends=True),
-                    new.splitlines(keepends=True),
-                    f"{rel} (yours)",
-                    f"{rel} (kit)",
-                )
+    return {
+        path: local
+        for path, (local, new) in changed.items()
+        if _keeps(str(path.relative_to(project.root)), local, new, ask)
+    }
+
+
+def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
+    """Show the diff of one changed file and ask if the local text stays (spec 000085).
+
+    Args:
+        rel: The path of the file, relative to the project.
+        local: The local text.
+        new: The text of the kit.
+        ask: The questions.
+
+    Returns:
+        True when the local text stays.
+
+    Raises:
+        CancelledError: The user cancelled.
+    """
+    ask.show(
+        "".join(
+            difflib.unified_diff(
+                local.splitlines(keepends=True),
+                new.splitlines(keepends=True),
+                f"{rel} (yours)",
+                f"{rel} (kit)",
             )
         )
-        match ask.select(f"{rel} changed. What to do?", ("overwrite", "keep", "cancel"), "keep"):
-            case "keep":
-                keep[path] = local
-            case "cancel":
-                raise CancelledError("cancelled; the files of the repositories before stay updated")
-            case _:
-                pass
-    return keep
+    )
+    match ask.select(f"{rel} changed. What to do?", ("overwrite", "keep", "cancel"), "keep"):
+        case "keep":
+            return True
+        case "cancel":
+            raise CancelledError("cancelled; the files of the repositories before stay updated")
+        case _:
+            return False
+
+
+def _with_new_folders(
+    repo: str, include: tuple[str, ...], old_commit: str, source: Path, ask: Ask
+) -> tuple[str, ...]:
+    """Ask which new folders of a repository join `include` (spec 000085).
+
+    Args:
+        repo: The repository.
+        include: The folders of the copy now.
+        old_commit: The commit of the copy now.
+        source: The checkout of the new commit.
+        ask: The questions.
+
+    Returns:
+        The folders of `include` and the chosen new folders.
+    """
+    with checkout(repo, old_commit) as before:
+        old = set(two_levels(before / "specs"))
+    fresh = tuple(
+        f for f in two_levels(source / "specs") if f not in old and not _covered(f, include)
+    )
+    added = (
+        ask.checkbox(f"New folders of {repo} for include?", tuple((f, False) for f in fresh))
+        if fresh
+        else ()
+    )
+    return normal_include((*include, *added))
 
 
 def _update_review(
@@ -1476,26 +1542,28 @@ def _update_review(
     """
 
     def review(source: Path, commit: str) -> Plan:
+        """Ask for the new folders, the transitive upstreams and the run.
+
+        Args:
+            source: The checkout of the new commit.
+            commit: The new commit.
+
+        Returns:
+            The folders and the transitive upstreams to copy.
+
+        Raises:
+            CancelledError: The user does not run the command.
+        """
         entry = read_lock(project.root).get(repo)
-        chosen = include
-        if include and ask.interactive and entry is not None:
-            with checkout(repo, entry.commit) as before:
-                old = set(two_levels(before / "specs"))
-            fresh = tuple(
-                f for f in two_levels(source / "specs") if f not in old and not _covered(f, include)
-            )
-            added = (
-                ask.checkbox(
-                    f"New folders of {repo} for include?", tuple((f, False) for f in fresh)
-                )
-                if fresh
-                else ()
-            )
-            chosen = normal_include((*include, *added))
+        chosen = (
+            _with_new_folders(repo, include, entry.commit, source, ask)
+            if include and ask.interactive and entry is not None
+            else include
+        )
         named = read_lock(source)
         now = project.config.transitive.get(repo, ())
-        fresh = tuple(r for r in offers(project, repo, named) if r not in now)
-        picked = ask_transitive(ask, repo, fresh, recursive)
+        offered = tuple(r for r in offers(project, repo, named) if r not in now)
+        picked = ask_transitive(ask, repo, offered, recursive)
         transitive = tuple(sorted({*(r for r in now if r in named), *picked}))
         new = rules_in(source / "specs", repo, chosen, own_folders(source, chosen))
         broken = broken_references(project, repo, new)
@@ -1557,60 +1625,96 @@ def update(
         _check_repo(name)
     if name is None and ref is not None:
         raise KitError("usage: spezi update [<repo> [<ref>]]")
-    done: list[tuple[str, str, bool]] = []
-    ran: list[str] = []
     with lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
-        if name in (None, KIT_REPO) and own is not None:
-            ran.extend(migrate_project(history, project.root, own))
-            ran.extend(
-                d
-                for other in sorted(Project.open(project.root).copies())
-                for d in migrate_copy(history, project.upstream_dir / other, own)
+        migrated = (
+            (
+                *migrate_project(history, project.root, own),
+                *(
+                    d
+                    for other in sorted(Project.open(project.root).copies())
+                    for d in migrate_copy(history, project.upstream_dir / other, own)
+                ),
             )
+            if name in (None, KIT_REPO) and own is not None
+            else ()
+        )
         upstream = Project.open(project.root).config.upstream
         if name is not None and name not in upstream:
             raise KitError(f"{name} is not in spezi.toml; run spezi add {name} <ref>")
-        targets = sorted(
-            (name,) if name is not None else tuple(upstream),
-            key=lambda r: (r != KIT_REPO, r),
+        targets = (name,) if name is not None else tuple(sorted(upstream))
+        kit = tuple(
+            _update_copy(project, KIT_REPO, ref, questions, recursive, history, own)
+            for target in targets
+            if target == KIT_REPO
         )
-        for target in targets:
-            current = Project.open(project.root)
-            now = current.config.upstream.get(target)
-            wanted = (
-                ref
-                or (
-                    choose_ref(questions, target, now)
-                    if now and questions.interactive and newer_tag(target, now)
-                    else None
-                )
-                or now
-                or default_ref(target)
-            )
-            include = normal_include(current.config.include.get(target, ()))
-            fresh = Project.open(project.root)
-            before = read_lock(fresh.root).get(target)
-            commit, copied, plan = fetch_copy(
-                fresh,
-                target,
-                wanted,
-                include,
-                history,
-                own,
-                kit_files=target == KIT_REPO,
-                review=_update_review(fresh, target, wanted, include, questions, recursive),
-            )
-            chosen = plan.include
-            write_repo(
-                fresh, target, wanted, chosen if chosen != include else None, plan.transitive
-            )
-            _lock(fresh, target, wanted, commit, chosen)
-            own = commit if target == KIT_REPO else own
-            done.append((target, commit, before is None or before.commit != commit))
-            ran.extend(copied)
-    return tuple(done), tuple(dict.fromkeys(ran))
+        new_own = kit[0][0][1] if kit else own
+        rest = tuple(
+            _update_copy(project, target, ref, questions, recursive, history, new_own)
+            for target in targets
+            if target != KIT_REPO
+        )
+    results = (*kit, *rest)
+    return (
+        tuple(line for line, _ in results),
+        tuple(dict.fromkeys((*migrated, *(d for _, copied in results for d in copied)))),
+    )
+
+
+def _update_copy(
+    project: Project,
+    target: str,
+    ref: str | None,
+    questions: Ask,
+    recursive: bool,
+    history: History,
+    own: str | None,
+) -> tuple[tuple[str, str, bool], tuple[str, ...]]:
+    """Resolve the ref of one repository again and replace its copy (spec 000067).
+
+    Args:
+        project: The project.
+        target: The repository.
+        ref: The new tag, branch or commit, or None to resolve the ref of `spezi.toml` again.
+        questions: The questions.
+        recursive: True for `-r`: copy each new transitive upstream without a question.
+        history: Returns a clone of the kit with its history.
+        own: The kit commit of the project, or None.
+
+    Returns:
+        The repository, its new commit and whether the commit is not the one of `spezi.lock`
+        before, and the migrations that ran.
+    """
+    current = Project.open(project.root)
+    now = current.config.upstream.get(target)
+    wanted_ref = (
+        ref
+        or (
+            choose_ref(questions, target, now)
+            if now and questions.interactive and newer_tag(target, now)
+            else None
+        )
+        or now
+        or default_ref(target)
+    )
+    include = normal_include(current.config.include.get(target, ()))
+    fresh = Project.open(project.root)
+    before = read_lock(fresh.root).get(target)
+    commit, copied, plan = fetch_copy(
+        fresh,
+        target,
+        wanted_ref,
+        include,
+        history,
+        own,
+        kit_files=target == KIT_REPO,
+        review=_update_review(fresh, target, wanted_ref, include, questions, recursive),
+    )
+    chosen = plan.include
+    write_repo(fresh, target, wanted_ref, chosen if chosen != include else None, plan.transitive)
+    _lock(fresh, target, wanted_ref, commit, chosen)
+    return (target, commit, before is None or before.commit != commit), copied
 
 
 def repo_error(repo: str) -> str | None:
@@ -1654,6 +1758,18 @@ def _add_review(
     """
 
     def review(source: Path, commit: str) -> Plan:
+        """Ask for the folders, the transitive upstreams and the run.
+
+        Args:
+            source: The checkout of the commit.
+            commit: The commit.
+
+        Returns:
+            The folders and the transitive upstreams to copy.
+
+        Raises:
+            CancelledError: The user does not run the command.
+        """
         folders = two_levels(source / "specs")
         picked = (
             ask.checkbox(f"Folders of {repo} to copy?", tuple((f, True) for f in folders))

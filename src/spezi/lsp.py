@@ -377,7 +377,6 @@ def _initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
         ls: The server.
         params: The parameters.
     """
-    del params
     check_project(ls)
 
 
