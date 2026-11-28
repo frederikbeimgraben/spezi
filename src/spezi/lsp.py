@@ -371,7 +371,7 @@ def _hover_text(spec: Spec) -> str:
 
 
 @server.feature(types.INITIALIZED)
-def _initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
+def initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
     """Check the whole project when the client starts the server.
 
     Args:
@@ -382,7 +382,7 @@ def _initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_CHANGE)
-def _changed(ls: LanguageServer, params: types.DidChangeTextDocumentParams) -> None:
+def changed(ls: LanguageServer, params: types.DidChangeTextDocumentParams) -> None:
     """Check the changed file 300 ms after its last change.
 
     Args:
@@ -395,7 +395,7 @@ def _changed(ls: LanguageServer, params: types.DidChangeTextDocumentParams) -> N
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_SAVE)
-def _saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
+def saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
     """Check the whole project after a save.
 
     Args:
@@ -407,7 +407,7 @@ def _saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
 
 
 @server.feature(types.TEXT_DOCUMENT_HOVER)
-def _hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
+def hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
     """Show the rule of the reference under the cursor.
 
     Args:
@@ -445,7 +445,7 @@ def _links(ls: LanguageServer) -> bool:
 
 
 @server.feature(types.TEXT_DOCUMENT_DEFINITION)
-def _definition(
+def definition(
     ls: LanguageServer, params: types.DefinitionParams
 ) -> types.Location | list[types.LocationLink] | None:
     """Give the first line of the file of the rule under the cursor.

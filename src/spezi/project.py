@@ -301,10 +301,10 @@ def _value(node: yaml.Node) -> str | tuple[str, ...]:
             return ()
         case yaml.ScalarNode(value=str(text)):
             return text
-        case yaml.SequenceNode(value=list(items)) if all(
-            isinstance(i, yaml.ScalarNode) for i in items
+        case yaml.SequenceNode() if all(
+            isinstance(i, yaml.ScalarNode) for i in cast("list[yaml.Node]", node.value)
         ):
-            return tuple(str(cast("yaml.ScalarNode", i).value) for i in items)
+            return tuple(str(i.value) for i in cast("list[yaml.ScalarNode]", node.value))
         case _:
             raise _FrontMatterError("a value must be a text or a list of texts")
 
@@ -322,16 +322,16 @@ def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
         FrontMatterError: The block is no valid YAML, or no mapping of texts and lists.
     """
     try:
-        root = yaml.compose(block, Loader=yaml.BaseLoader)
+        root = yaml.BaseLoader(block).get_single_node()
     except yaml.YAMLError as error:
         raise _FrontMatterError(f"no valid YAML: {' '.join(str(error).split())}") from error
     match root:
         case None:
             return ()
-        case yaml.MappingNode(value=list(entries)):
+        case yaml.MappingNode():
             pairs = tuple(
                 (str(cast("yaml.ScalarNode", k).value), _value(v))
-                for k, v in cast("list[tuple[yaml.Node, yaml.Node]]", entries)
+                for k, v in cast("list[tuple[yaml.Node, yaml.Node]]", root.value)
             )
             match len({k for k, _ in pairs}) == len(pairs):
                 case True:

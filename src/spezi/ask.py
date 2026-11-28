@@ -84,6 +84,18 @@ class Ask(Protocol):
         ...
 
 
+def _validator(check: Check) -> Callable[[str], str | bool]:
+    """Return the check of a text in the form of questionary.
+
+    Args:
+        check: Returns an error for a bad text, else None.
+
+    Returns:
+        The error, or True for a good text.
+    """
+    return lambda text: check(text) or True
+
+
 def _answer[T](value: T | None) -> T:
     """Return the answer of questionary, or stop after Ctrl+C.
 
@@ -182,7 +194,7 @@ class _Questions:
             questionary.text(
                 message,
                 default=default,
-                validate=(lambda t: check(t) or True) if check else None,
+                validate=_validator(check) if check else None,
             ).ask()
         )
 

@@ -77,6 +77,23 @@ def _hashed(rel: str, content: bytes) -> bytes:
     return f"{rel}\0{len(content)}\0".encode() + content
 
 
+def _texts(value: object) -> tuple[str, ...] | None:
+    """Return a list of texts as a tuple.
+
+    Args:
+        value: The value of a key.
+
+    Returns:
+        The texts, or None when the value is no list of texts.
+    """
+    items = cast("list[object]", value) if isinstance(value, list) else [None]
+    return (
+        tuple(i for i in items if isinstance(i, str))
+        if all(isinstance(i, str) for i in items)
+        else None
+    )
+
+
 def _entry(table: Mapping[str, object]) -> Locked | None:
     """Return one entry of `spezi.lock`, or None when a key is missing or has a wrong type.
 
@@ -89,20 +106,19 @@ def _entry(table: Mapping[str, object]) -> Locked | None:
     match (
         table.get("ref", ""),
         table.get("commit"),
-        table.get("include", []),
+        _texts(table.get("include", [])),
         table.get("hash"),
-        table.get("via", []),
+        _texts(table.get("via", [])),
     ):
-        case str() as ref, str() as commit, list() as include, str() as digest, list() as via if (
-            all(isinstance(f, str) for f in (*cast("list[object]", include), *via))
-            and bool(ref) != bool(via)
+        case str() as ref, str() as commit, tuple() as include, str() as digest, tuple() as via if (
+            bool(ref) != bool(via)
         ):
             return Locked(
                 ref,
                 commit,
-                tuple(f.strip("/") for f in cast("list[str]", include)),
+                tuple(f.strip("/") for f in include),
                 digest,
-                tuple(sorted(cast("list[str]", via))),
+                tuple(sorted(via)),
             )
         case _:
             return None
