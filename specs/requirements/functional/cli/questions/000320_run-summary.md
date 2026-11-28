@@ -1,6 +1,6 @@
 ---
 id: "000320"
-title: The summary shows the answers or the changed rules
+title: The summary shows the answers or the changes
 kind: functional
 status: approved
 owner: frederikbeimgraben
@@ -14,15 +14,15 @@ scope:
   - src/spezi/
 ---
 
-# The summary shows the answers or the changed rules
+# The summary shows the answers or the changes
 
-The summary before `Run?` (spec 000319) must show:
+The summary before `Run?` (spec 000319, 000350) must show:
 
 | Command | Summary |
 | --- | --- |
 | `spezi init` | The answers. |
-| `spezi add`, `spezi update` | The old and the new `ref`, the new commit, and each new, changed and removed rule as `A`, `M` or `D` with its number and its title. |
+| `spezi add`, `spezi update` | One part for each repository (spec 000352), then the changed files (spec 000353). |
 
-Reason: The person sees which rules change before they change.
+Reason: The person sees which rules and files change before they change.
 
 Test: Review.

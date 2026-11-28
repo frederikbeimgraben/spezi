@@ -6,6 +6,7 @@ list at its end. A write with the same content is no change.
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import stat
@@ -257,6 +258,25 @@ def replace_tree(
     new = _files(target)
     for rel in sorted({*old, *new}):
         _compare_bytes(target / rel, old.get(rel), new.get(rel))
+
+
+def copy_file(source: Path, target: Path) -> None:
+    """Copy a file or a link over a file, with its folders, and record the change.
+
+    Args:
+        source: The file to copy.
+        target: The file to replace.
+    """
+    old = _content(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink() or source.is_symlink():
+        target.unlink(missing_ok=True)
+    match source.is_symlink():
+        case True:
+            target.symlink_to(os.readlink(source))
+        case False:
+            shutil.copy2(source, target)
+    _compare_bytes(target, old, _content(target))
 
 
 def delete_file(path: Path) -> None:
