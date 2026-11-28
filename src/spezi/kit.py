@@ -36,6 +36,7 @@ from spezi.project import (
     REPO,
     TEMPLATES,
     Config,
+    Forge,
     Project,
     config_file,
     kit_rev,
@@ -60,10 +61,10 @@ class KitError(SpeziError):
     """A command of the kit cannot finish."""
 
 
-CI_FILES: Mapping[str, tuple[str, str]] = {
-    "github": ("github-workflow.yml", ".github/workflows/spezi.yml"),
-    "gitlab": ("gitlab-ci.yml", ".gitlab/ci/spezi.yml"),
-    "codeberg": ("codeberg-workflow.yml", ".forgejo/workflows/spezi.yml"),
+CI_FILES: Mapping[Forge, tuple[str, str]] = {
+    Forge.GITHUB: ("github-workflow.yml", ".github/workflows/spezi.yml"),
+    Forge.GITLAB: ("gitlab-ci.yml", ".gitlab/ci/spezi.yml"),
+    Forge.CODEBERG: ("codeberg-workflow.yml", ".forgejo/workflows/spezi.yml"),
 }
 GITLAB_ROOT = ".gitlab-ci.yml"
 MCP_NAME = "spezi"
@@ -526,7 +527,7 @@ def gitlab_root_text(root: Path) -> str | None:
             return f"{text.rstrip()}\n\ninclude:\n{GITLAB_INCLUDE}\n".lstrip()
 
 
-def check_forge(root: Path, forge: str, ci: bool) -> None:
+def check_forge(root: Path, forge: Forge, ci: bool) -> None:
     """Fail before a change when the kit cannot write its CI file for a forge.
 
     With the switch `ci` off, the kit does not read `.gitlab-ci.yml` (spec 000084).
@@ -541,7 +542,7 @@ def check_forge(root: Path, forge: str, ci: bool) -> None:
     """
     if forge not in CI_FILES:
         raise KitError(f"spezi.toml: forge {forge!r} must be github, gitlab or codeberg")
-    if forge == "gitlab" and ci:
+    if forge == Forge.GITLAB and ci:
         gitlab_root_text(root)
 
 
@@ -575,7 +576,9 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
     check_forge(project.root, forge, project.config.on("ci"))
     data_name, target = CI_FILES[forge]
     config = project.config
-    root_text = gitlab_root_text(project.root) if forge == "gitlab" and config.on("ci") else None
+    root_text = (
+        gitlab_root_text(project.root) if forge == Forge.GITLAB and config.on("ci") else None
+    )
     replace_tree(templates(source), project.templates_dir)
     with tempfile.TemporaryDirectory() as staging:
         for skill in skills(source) if config.on("skills") else ():
@@ -595,7 +598,7 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
         write_mcp(project, ref)
 
 
-def _detect_forge(root: Path) -> str:
+def _detect_forge(root: Path) -> Forge:
     """Return the forge of the host of `git remote origin`.
 
     Args:
@@ -614,11 +617,11 @@ def _detect_forge(root: Path) -> str:
     host = next(iter(_REMOTE_HOST.findall(url)), "").lower()
     match ("gitlab" in host, "github" in host, "codeberg" in host):
         case (True, _, _):
-            return "gitlab"
+            return Forge.GITLAB
         case (False, True, _):
-            return "github"
+            return Forge.GITHUB
         case (False, False, True):
-            return "codeberg"
+            return Forge.CODEBERG
         case (False, False, False):
             raise KitError(
                 "cannot find the forge from git remote origin; pass --forge github|gitlab|codeberg"
@@ -1068,7 +1071,7 @@ class Start:
         transitive: The transitive upstreams of the kit to copy (spec 000092).
     """
 
-    forge: str
+    forge: Forge
     base_ref: str
     code_dirs: tuple[str, ...]
     code_suffixes: tuple[str, ...]
@@ -1078,7 +1081,7 @@ class Start:
     transitive: tuple[str, ...] = ()
 
 
-def _owner_known(root: Path, forge: str) -> bool:
+def _owner_known(root: Path, forge: Forge) -> bool:
     """Return True when git knows the login of the user on a forge.
 
     Args:
@@ -1126,7 +1129,7 @@ def _repo_answer(text: str) -> str | None:
 
 def _ask_start(
     root: Path,
-    forge: str | None,
+    forge: Forge | None,
     ask: Ask,
     kit_lock: Mapping[str, Locked] | None = None,
     recursive: bool = False,
@@ -1153,7 +1156,7 @@ def _ask_start(
         if not ask.interactive:
             raise
         detected = None
-    found = forge or ask.select("Forge?", FORGES, detected)
+    found = forge or Forge(ask.select("Forge?", FORGES, detected))
     base = ask.text(
         "Base branch (base_ref)?", _remote_base(root), lambda t: None if t else "type a branch"
     )
@@ -1222,7 +1225,7 @@ def _write_start(root: Path, start: Start) -> None:
 
 
 def init(
-    root: Path, forge: str | None, ask: Ask | None = None, recursive: bool = False
+    root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
 ) -> tuple[Project, str]:
     """Ask the questions, write `spezi.toml` and copy the kit at its highest tag (spec 000066).
 

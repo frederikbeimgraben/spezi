@@ -29,10 +29,10 @@ from spezi.project import (
     NUMBER,
     REPO,
     SHORT,
-    STATUSES,
     UPSTREAM_ATTRIBUTE,
     Project,
     Spec,
+    Status,
     hidden,
     source,
 )
@@ -156,7 +156,11 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
             if spec.meta.get("kind") == kind
             else (f"{rel}: kind {spec.meta.get('kind')!r} does not match the folder (000004)",)
         ),
-        *(() if spec.status in STATUSES else (f"{rel}: status {spec.status!r} breaks 000010",)),
+        *(
+            ()
+            if spec.status is not None
+            else (f"{rel}: status {spec.meta.get('status')!r} breaks 000010",)
+        ),
         *(
             ()
             if _DATE.match(str(spec.meta.get("updated")))
@@ -383,7 +387,7 @@ def _local_error(ctx: Context, rel: str, number: str) -> Errors:
             return (f"{rel}: {number} names a rule with the status {spec.status} (000047)",)
 
 
-def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
+def _foreign_error(rel: str, ref: str, foreign: Mapping[str, Status | None]) -> Errors:
     """Check one reference to a rule of a different repository.
 
     Args:
@@ -394,10 +398,10 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
     Returns:
         The errors.
     """
-    match foreign.get(ref):
-        case None:
-            return (f"{rel}: {ref} names no rule in specs/.upstream/ (000047)",)
-        case "replaced":
+    if ref not in foreign:
+        return (f"{rel}: {ref} names no rule in specs/.upstream/ (000047)",)
+    match foreign[ref]:
+        case Status.REPLACED:
             return (f"{rel}: {ref} names a rule that a project spec replaces (000049)",)
         case status if status in IN_FORCE:
             return ()
@@ -405,7 +409,9 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, str]) -> Errors:
             return (f"{rel}: {ref} names a rule that is not in force (000049)",)
 
 
-def _replaces_entry(ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, str]) -> Errors:
+def _replaces_entry(
+    ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, Status | None]
+) -> Errors:
     """Check one entry of `replaces`.
 
     Args:
@@ -434,7 +440,7 @@ def _replaces_entry(ctx: Context, spec: Spec, entry: str, foreign: Mapping[str, 
             )
         case _ if target is None:
             return (f"{rel}: replaces entry {entry!r} names no spec (000009)",)
-        case _ if target.status != "replaced":
+        case _ if target.status != Status.REPLACED:
             return (f"{rel}: {entry} must have status replaced (000010)",)
         case _ if spec.number not in (target.entries("replaced_by") or ()):
             return (f"{where(ctx.project, target)}: replaced_by must name {spec.number} (000010)",)
@@ -468,7 +474,9 @@ def _replaced_by_entry(ctx: Context, spec: Spec, entry: str) -> Errors:
             return ()
 
 
-def _check_replaces(ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str, str]) -> Errors:
+def _check_replaces(
+    ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str, Status | None]
+) -> Errors:
     """Check `replaces`, `replaced_by` and the status `replaced` (spec 000009, 000010, 000049).
 
     Args:
@@ -504,23 +512,23 @@ def _check_replaces(ctx: Context, specs: tuple[Spec, ...], foreign: Mapping[str,
         *(
             f"{where(ctx.project, s)}: replaced_by goes with status replaced only (000009)"
             for s in specs
-            if s.status != "replaced" and s.entries("replaced_by") is not None
+            if s.status != Status.REPLACED and s.entries("replaced_by") is not None
         ),
         *(
             f"{where(ctx.project, s)}: status replaced, but no spec in force names it in"
             " replaces (000010)"
             for s in specs
-            if s.status == "replaced" and s.number not in named
+            if s.status == Status.REPLACED and s.number not in named
         ),
         *(
             f"{where(ctx.project, s)}: replaced_by must be a list of rule numbers (000009)"
             for s in specs
-            if s.status == "replaced" and s.entries("replaced_by") == ()
+            if s.status == Status.REPLACED and s.entries("replaced_by") == ()
         ),
         *(
             e
             for s in specs
-            if s.status == "replaced"
+            if s.status == Status.REPLACED
             for entry in s.entries("replaced_by") or ()
             for e in _replaced_by_entry(ctx, s, entry)
         ),
@@ -928,7 +936,9 @@ def _schema_errors(project: Project, specs: tuple[Spec, ...]) -> Errors:
     )
 
 
-def _foreign_status(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> Mapping[str, str]:
+def _foreign_status(
+    specs: tuple[Spec, ...], upstream: tuple[Spec, ...]
+) -> Mapping[str, Status | None]:
     """Return the status of each rule of the copies by short form (spec 000049).
 
     A rule that a spec of the project in force names in `replaces` gets the status `replaced`.
@@ -943,7 +953,7 @@ def _foreign_status(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> Mapp
     replaced = frozenset(
         e for s in specs if s.status in IN_FORCE for e in s.entries("replaces") or () if ":" in e
     )
-    return {s.short: "replaced" if s.short in replaced else s.status for s in upstream}
+    return {s.short: Status.REPLACED if s.short in replaced else s.status for s in upstream}
 
 
 def _read(path: Path) -> str | None:
@@ -1079,7 +1089,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     ctx = Context(project, {s.number: s for s in specs}, foreign)
     text = index(project, specs, foreign, copied)
     agents_path = project.root / AGENTS
-    upstream = tuple(s for s in copied if foreign.get(s.short) == "approved")
+    upstream = tuple(s for s in copied if foreign.get(s.short) == Status.APPROVED)
     agents_on = project.config.on("agents")
     agents = merge(_read(agents_path), block(specs, upstream)) if agents_on else None
     if write:

@@ -13,13 +13,13 @@ from rich.text import Text
 
 from spezi.changes import MIGRATED, REPO_LINE, Mark
 from spezi.check import Count, summary
-from spezi.project import Spec
+from spezi.project import Spec, Status
 
-_STATUS_STYLE: Mapping[str, str] = {
-    "approved": "green",
-    "draft": "yellow",
-    "replaced": "dim",
-    "removed": "dim strike",
+_STATUS_STYLE: Mapping[Status, str] = {
+    Status.APPROVED: "green",
+    Status.DRAFT: "yellow",
+    Status.REPLACED: "dim",
+    Status.REMOVED: "dim strike",
 }
 
 _MARK_STYLE: Mapping[Mark, str] = {
@@ -50,7 +50,7 @@ def table(specs: Iterable[Spec]) -> Table:
         grid.add_row(
             spec.prefix,
             spec.short,
-            Text(spec.status, style=_STATUS_STYLE.get(spec.status, "")),
+            Text(spec.status or "", style=_STATUS_STYLE[spec.status] if spec.status else ""),
             spec.title,
         )
     return grid

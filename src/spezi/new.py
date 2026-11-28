@@ -16,6 +16,7 @@ from spezi.project import (
     FOLDER,
     FOLDER_BY_KIND,
     KINDS_BY_PREFIX,
+    Kind,
     Project,
     parse_front_matter,
 )
@@ -28,14 +29,14 @@ class _NewError(SpeziError):
 
 _MINIMAL_SCHEMA = json.dumps({"$schema": SCHEMA_DIALECT, "type": "object"}, indent=2) + "\n"
 
-TEMPLATES: Mapping[str, str] = {
-    "protocol": "TEMPLATE-protocol.md",
-    "structure": "TEMPLATE-structure.md",
-    "decision": "TEMPLATE-decision.md",
+TEMPLATES: Mapping[Kind, str] = {
+    Kind.PROTOCOL: "TEMPLATE-protocol.md",
+    Kind.STRUCTURE: "TEMPLATE-structure.md",
+    Kind.DECISION: "TEMPLATE-decision.md",
 }
 
 
-def kind_name(kind: str) -> str:
+def kind_name(kind: str) -> Kind:
     """Return the kind name of a kind name or a kind letter.
 
     Args:
@@ -48,9 +49,9 @@ def kind_name(kind: str) -> str:
         NewError: The kind is unknown.
     """
     found = KINDS_BY_PREFIX.get(kind.upper(), kind)
-    if found not in FOLDER_BY_KIND:
-        raise _NewError(f"unknown kind {kind!r}; use one of {', '.join(FOLDER_BY_KIND)}")
-    return found
+    if found not in tuple(Kind):
+        raise _NewError(f"unknown kind {kind!r}; use one of {', '.join(Kind)}")
+    return Kind(found)
 
 
 def _git_owner(project: Project) -> str | None:
@@ -198,7 +199,7 @@ def new(
         scope,
     )
     write_text(target, text.replace("NNNNNN_<name>", f"{number}_{name}"))
-    if found == "protocol" and _json_template(text):
+    if found == Kind.PROTOCOL and _json_template(text):
         write_text(schema_path(target), _MINIMAL_SCHEMA)
     return target
 

@@ -47,7 +47,7 @@ from spezi.errors import SpeziError
 from spezi.install import install
 from spezi.kit import KitError, add, init, offer_lines, remove, update
 from spezi.new import new
-from spezi.project import KIT_REPO, Project
+from spezi.project import KIT_REPO, Forge, Project
 from spezi.view import console, file_list, outcome, report, spec_text, table
 
 if TYPE_CHECKING:
@@ -161,7 +161,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     start = commands.add_parser("init", help="install the kit in a project")
     start.add_argument("dir", nargs="?", default=".")
-    start.add_argument("--forge", choices=("github", "gitlab", "codeberg"))
+    start.add_argument("--forge", choices=tuple(Forge))
     renew = commands.add_parser("update", help="resolve the refs again and replace the copies")
     renew.add_argument("repo", nargs="?", help="a repository, or kit; without it each one")
     renew.add_argument("ref", nargs="?", help="a new tag, branch or commit")
@@ -444,7 +444,12 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             return _check(True, mode, log, ("installed", hints), project.root)
         case _Command.INIT:
             ask = _ask(args, mode)
-            project, commit = init(Path(args.dir), args.forge, ask, args.recursive)
+            project, commit = init(
+                Path(args.dir),
+                None if args.forge is None else Forge(args.forge),
+                ask,
+                args.recursive,
+            )
             offer_lines(project.root, project.config.features, ask)
             hints = (*init_flake(project.root, commit, project.config.features), *install(project))
             text = f"installed the kit in {project.root}"

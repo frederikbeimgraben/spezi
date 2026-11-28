@@ -12,7 +12,7 @@ from pathlib import Path
 
 from spezi.check import FOREIGN_REF
 from spezi.context import where
-from spezi.project import IN_FORCE, Project, Spec, hidden, parse_spec
+from spezi.project import IN_FORCE, Project, Spec, Status, hidden, parse_spec
 from spezi.refs import INLINE_CODE
 
 type Change = tuple[str, str, str]
@@ -137,7 +137,7 @@ def broken_references(project: Project, repo: str, new: Mapping[str, Spec]) -> t
     """
     return tuple(
         f"{where(project, spec)}: {repo}:{number} is "
-        + ("removed" if number not in new else new[number].status)
+        + (Status.REMOVED if number not in new else (new[number].status or ""))
         for spec in project.load()[0]
         if spec.status in IN_FORCE
         for number in _targets(spec, repo)

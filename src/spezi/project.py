@@ -15,6 +15,7 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
 from typing import cast
@@ -28,23 +29,54 @@ OLD_KIT_REPO = "github.com/frederikbeimgraben/specs"
 CONFIG_NAME = "spezi.toml"
 OLD_CONFIG_NAME = "specs.toml"
 
-KINDS: Mapping[str, tuple[str, str]] = {
-    "requirements/functional": ("F", "functional"),
-    "requirements/non-functional": ("NF", "non-functional"),
-    "protocols": ("P", "protocol"),
-    "structures": ("U", "structure"),
-    "style": ("S", "style"),
-    "conventions": ("C", "convention"),
-    "workflow": ("W", "workflow"),
-    "agents": ("A", "agent"),
-    "decisions": ("D", "decision"),
+
+class Kind(StrEnum):
+    """The kind of a rule (spec 000009)."""
+
+    FUNCTIONAL = "functional"
+    NON_FUNCTIONAL = "non-functional"
+    PROTOCOL = "protocol"
+    STRUCTURE = "structure"
+    STYLE = "style"
+    CONVENTION = "convention"
+    WORKFLOW = "workflow"
+    AGENT = "agent"
+    DECISION = "decision"
+
+
+class Status(StrEnum):
+    """The status of a rule (spec 000010)."""
+
+    DRAFT = "draft"
+    APPROVED = "approved"
+    REPLACED = "replaced"
+    REMOVED = "removed"
+
+
+class Forge(StrEnum):
+    """A forge of `spezi.toml` (spec 000078)."""
+
+    GITHUB = "github"
+    GITLAB = "gitlab"
+    CODEBERG = "codeberg"
+
+
+KINDS: Mapping[str, tuple[str, Kind]] = {
+    "requirements/functional": ("F", Kind.FUNCTIONAL),
+    "requirements/non-functional": ("NF", Kind.NON_FUNCTIONAL),
+    "protocols": ("P", Kind.PROTOCOL),
+    "structures": ("U", Kind.STRUCTURE),
+    "style": ("S", Kind.STYLE),
+    "conventions": ("C", Kind.CONVENTION),
+    "workflow": ("W", Kind.WORKFLOW),
+    "agents": ("A", Kind.AGENT),
+    "decisions": ("D", Kind.DECISION),
 }
-KINDS_BY_PREFIX: Mapping[str, str] = dict(KINDS.values())
-FOLDER_BY_KIND: Mapping[str, str] = {kind: folder for folder, (_, kind) in KINDS.items()}
+KINDS_BY_PREFIX: Mapping[str, Kind] = dict(KINDS.values())
+FOLDER_BY_KIND: Mapping[Kind, str] = {kind: folder for folder, (_, kind) in KINDS.items()}
 PREFIXES = "|".join(prefix for prefix, _ in KINDS.values())
-STATUSES = frozenset({"draft", "approved", "replaced", "removed"})
-IN_FORCE = frozenset({"draft", "approved"})
-FORGES = ("github", "gitlab", "codeberg")
+IN_FORCE = frozenset({Status.DRAFT, Status.APPROVED})
+FORGES = tuple(Forge)
 _TOP_KEYS = frozenset(
     {
         "repo",
@@ -136,7 +168,7 @@ class Config:
     """
 
     base_ref: str = "origin/main"
-    forge: str = "github"
+    forge: Forge = Forge.GITHUB
     code_dirs: tuple[str, ...] = ()
     code_suffixes: frozenset[str] = frozenset(
         {".py", ".ts", ".js", ".go", ".rs", ".java", ".kt", ".nix", ".sh"}
@@ -222,9 +254,13 @@ class Spec:
         return f"{self.repo}:{self.full_id}" if self.repo else self.full_id
 
     @property
-    def status(self) -> str:
-        """Return the status, or an empty string."""
-        return str(self.meta.get("status", ""))
+    def status(self) -> Status | None:
+        """Return the status, or None when it is missing or not a status."""
+        match self.meta.get("status"):
+            case str(value) if value in tuple(Status):
+                return Status(value)
+            case _:
+                return None
 
     @property
     def title(self) -> str:
@@ -428,7 +464,7 @@ def _text(data: Mapping[str, object], key: str, default: str) -> str:
     return value
 
 
-def _forge(data: Mapping[str, object], default: str) -> str:
+def _forge(data: Mapping[str, object], default: Forge) -> Forge:
     """Return the key `forge` of `spezi.toml` (spec 000078).
 
     Args:
@@ -443,7 +479,7 @@ def _forge(data: Mapping[str, object], default: str) -> str:
     """
     match _text(data, "forge", default):
         case str(forge) if forge in FORGES:
-            return forge
+            return Forge(forge)
         case _:
             raise ConfigError(f"spezi.toml: forge must be {', '.join(FORGES)}")
 

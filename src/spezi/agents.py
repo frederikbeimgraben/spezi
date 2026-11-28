@@ -11,7 +11,7 @@ from pathlib import Path
 
 from spezi.changes import write_text
 from spezi.index import row
-from spezi.project import Spec
+from spezi.project import Spec, Status
 
 AGENTS = "AGENTS.md"
 CLAUDE = "CLAUDE.md"
@@ -42,7 +42,7 @@ def _rules(specs: tuple[Spec, ...]) -> tuple[Spec, ...]:
     Returns:
         The rules.
     """
-    return tuple(s for s in specs if s.prefix in PREFIXES and s.status == "approved")
+    return tuple(s for s in specs if s.prefix in PREFIXES and s.status == Status.APPROVED)
 
 
 def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:

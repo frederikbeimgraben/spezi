@@ -40,6 +40,7 @@ from spezi.project import (
     ATTRIBUTES_NAME,
     KIT_REPO,
     UPSTREAM_ATTRIBUTE,
+    Forge,
     Project,
     kit_rev,
     kit_source,
@@ -131,7 +132,9 @@ def _kit_files(project: Project, commit: str) -> None:
             package_data(data_name).replace("{ref}", commit).replace("{branch}", branch),
         )
     root_text = (
-        gitlab_root_text(project.root) if forge == "gitlab" and project.config.on("ci") else None
+        gitlab_root_text(project.root)
+        if forge == Forge.GITLAB and project.config.on("ci")
+        else None
     )
     if root_text is not None:
         write_text(project.root / GITLAB_ROOT, root_text)
