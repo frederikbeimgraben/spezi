@@ -180,7 +180,9 @@ def _flake_lock(path: Path) -> None:
     Args:
         path: The file `flake.lock`.
     """
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    data = cast(
+        "dict[str, object]", json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    )
     nodes = cast("dict[str, dict[str, object]]", data.get("nodes", {}))
     top = str(data.get("root", "root"))
     inputs = cast("dict[str, str]", nodes.get(top, {}).get("inputs", {}))
@@ -223,14 +225,19 @@ def _mcp(root: Path) -> None:
     """
     path = root / ".mcp.json"
     try:
-        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        data = cast(
+            "object", json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        )
     except json.JSONDecodeError:
         return
-    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    fields = cast("dict[str, object]", data) if isinstance(data, dict) else {}
+    servers = fields.get("mcpServers")
     if not isinstance(servers, dict) or OLD_NAME not in servers or NEW_NAME in servers:
         return
-    renamed = {(NEW_NAME if k == OLD_NAME else k): v for k, v in servers.items()}
-    write_text(path, json.dumps({**data, "mcpServers": renamed}, indent=2) + "\n")
+    renamed = {
+        (NEW_NAME if k == OLD_NAME else k): v for k, v in cast("dict[str, object]", servers).items()
+    }
+    write_text(path, json.dumps({**fields, "mcpServers": renamed}, indent=2) + "\n")
 
 
 def _ignore_line(line: str) -> str:

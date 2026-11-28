@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 from conftest import Kit
 
@@ -48,10 +49,11 @@ def test_show_gives_meta_and_body(kit: Kit, project: Path) -> None:
     """`specs show` gives the front matter as an object and the body."""
     shown = _json(kit, project, "show", LONG)
     assert isinstance(shown, dict)
-    assert shown["long"] == LONG
-    assert shown["path"] == PATH
-    assert shown["meta"]["status"] == "approved"
-    assert str(shown["body"]).lstrip().startswith("# A spec wins over other guidance")
+    fields = cast("dict[str, object]", shown)
+    assert fields["long"] == LONG
+    assert fields["path"] == PATH
+    assert cast("dict[str, object]", fields["meta"])["status"] == "approved"
+    assert str(fields["body"]).lstrip().startswith("# A spec wins over other guidance")
 
 
 def test_check_gives_errors_as_objects(kit: Kit, project: Path) -> None:

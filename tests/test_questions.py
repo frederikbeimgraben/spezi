@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import dataclasses
 import tomllib
+from functools import partial
 from pathlib import Path
+from typing import cast
 
 import pytest
+import questionary
 from conftest import RULES_REPO, Kit, git, write_rule
 from script import PROPOSAL, Script, inside
 
@@ -14,6 +17,19 @@ from spezi import ask, cli
 from spezi.ask import CancelledError
 from spezi.kit import add, init, update
 from spezi.project import Project
+
+
+def _same(script: Script, *_: object) -> Script:
+    """Return the script for each call of `_ask`.
+
+    Args:
+        script: The script.
+        *_: The arguments of `_ask`.
+
+    Returns:
+        The script.
+    """
+    return script
 
 
 def _config(root: Path) -> dict[str, object]:
@@ -55,7 +71,7 @@ def _run(kit: Kit, project: Path, script: Script, *argv: str) -> int:
         The exit code.
     """
     with inside(kit.env, project), pytest.MonkeyPatch.context() as patch:
-        patch.setattr(cli, "_ask", lambda *_: script)
+        patch.setattr(cli, "_ask", partial(_same, script))
         return cli.dispatch(cli.parser().parse_args([*argv, "--raw"]))
 
 
@@ -342,7 +358,10 @@ def test_each_question_shows_its_proposal(monkeypatch: pytest.MonkeyPatch) -> No
     checked = shown[3]
     assert shown[:3] == ["origin/main", "gitlab", True]
     assert isinstance(checked, list)
-    assert [(c.title, c.checked) for c in checked] == [("src", True), ("docs", False)]
+    assert [(c.title, c.checked) for c in cast("list[questionary.Choice]", checked)] == [
+        ("src", True),
+        ("docs", False),
+    ]
 
 
 def test_a_value_of_the_command_line_replaces_its_question(kit: Kit, project: Path) -> None:

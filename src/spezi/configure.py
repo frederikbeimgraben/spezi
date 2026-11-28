@@ -8,6 +8,7 @@ memory until `save`. `save` writes `spezi.toml` with its comments, and the comma
 from __future__ import annotations
 
 import tempfile
+from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
 from typing import cast
@@ -114,9 +115,9 @@ def _repos(document: tomlkit.TOMLDocument) -> dict[str, Table]:
     Returns:
         The tables.
     """
-    upstream = document.get("upstream")
+    upstream = cast("Mapping[str, object]", document).get("upstream")
     return (
-        {k: v for k, v in upstream.items() if isinstance(v, Table)}
+        {k: v for k, v in cast("Mapping[str, object]", upstream).items() if isinstance(v, Table)}
         if isinstance(upstream, Table)
         else {}
     )
@@ -132,8 +133,9 @@ def _repo_line(repo: str, table: Table) -> str:
     Returns:
         The line.
     """
-    include = cast("list[str]", table.get("include", []))
-    return f"upstream {repo}: ref = {table.get('ref', '')}" + (
+    fields = cast("Mapping[str, object]", table)
+    include = cast("list[str]", fields.get("include", []))
+    return f"upstream {repo}: ref = {fields.get('ref', '')}" + (
         f", include = {','.join(include)}" if include else ""
     )
 
@@ -218,7 +220,7 @@ def _edit_repo(document: tomlkit.TOMLDocument, repo: str, ask: Ask) -> None:
         repo: The repository.
         ask: The questions.
     """
-    table = _repos(document)[repo]
+    table = cast("Mapping[str, object]", _repos(document)[repo])
     ref = str(table.get("ref", ""))
     include = tuple(f.strip("/") for f in cast("list[str]", table.get("include", [])))
     actions = tuple(a for a in _RepoAction if a != _RepoAction.REMOVE or repo != KIT_REPO)

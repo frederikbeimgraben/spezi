@@ -52,7 +52,7 @@ convention = "google"
 
 [tool.basedpyright]
 pythonVersion = "3.13"
-typeCheckingMode = "standard"
+typeCheckingMode = "strict"
 reportMissingTypeStubs = false
 reportUnnecessaryTypeIgnoreComment = "error"
 reportDeprecated = "error"

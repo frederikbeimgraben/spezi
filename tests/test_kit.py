@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import tomllib
 from pathlib import Path
+from typing import cast
 
 from conftest import RULES_REPO, Kit, git, write_rule
 
@@ -37,7 +38,7 @@ def _lock(project: Path) -> dict[str, dict[str, object]]:
     """
     value = tomllib.loads((project / "spezi.lock").read_text(encoding="utf-8"))["upstream"]
     assert isinstance(value, dict)
-    return value
+    return cast("dict[str, dict[str, object]]", value)
 
 
 def _upstream(project: Path) -> dict[str, dict[str, object]]:
@@ -51,7 +52,7 @@ def _upstream(project: Path) -> dict[str, dict[str, object]]:
     """
     value = _config(project)["upstream"]
     assert isinstance(value, dict)
-    return value
+    return cast("dict[str, dict[str, object]]", value)
 
 
 def test_init_writes_the_kit_files(kit: Kit, project: Path) -> None:

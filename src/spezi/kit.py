@@ -143,6 +143,35 @@ def lazy_history() -> Generator[History]:
         yield cache(lambda: stack.enter_context(_kit_history()))
 
 
+def _toml(path: Path) -> Mapping[str, object]:
+    """Return the data of a TOML file.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The data, or an empty mapping for a missing file or no valid TOML.
+    """
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except tomllib.TOMLDecodeError:
+        return {}
+
+
+def _table(data: Mapping[str, object], key: str) -> Mapping[str, object]:
+    """Return one table of TOML data.
+
+    Args:
+        data: The data.
+        key: The key of the table.
+
+    Returns:
+        The table, or an empty mapping when the key holds no table.
+    """
+    value = data.get(key)
+    return cast("Mapping[str, object]", value) if isinstance(value, dict) else {}
+
+
 def _upstream_kit_ref(source: Path) -> str | None:
     """Return the kit commit or ref of a checkout of a different repository.
 
@@ -157,13 +186,8 @@ def _upstream_kit_ref(source: Path) -> str | None:
     """
     lock = read_lock(source)
     locked = lock.get(KIT_REPO) or lock.get(OLD_KIT_REPO)
-    path = config_file(source)
-    try:
-        data = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    except tomllib.TOMLDecodeError:
-        data = {}
-    tables = data.get("upstream", {})
-    table = tables.get(KIT_REPO) or tables.get(OLD_KIT_REPO) or {}
+    tables = _table(_toml(config_file(source)), "upstream")
+    table = _table(tables, KIT_REPO) or _table(tables, OLD_KIT_REPO)
     match locked, table.get("ref"):
         case Locked(commit=commit), _:
             return commit
@@ -469,7 +493,7 @@ def read_mcp(path: Path) -> dict[str, object]:
     except json.JSONDecodeError as error:
         raise KitError(f".mcp.json: no valid JSON: {error}") from error
     match data:
-        case dict() if isinstance(data.get("mcpServers", {}), dict):
+        case dict() if isinstance(cast("dict[str, object]", data).get("mcpServers", {}), dict):
             return cast("dict[str, object]", data)
         case dict():
             raise KitError(".mcp.json: mcpServers is not an object")
@@ -701,7 +725,7 @@ class _Plan:
     """
 
     include: tuple[str, ...]
-    keep: Mapping[Path, str] = field(default_factory=dict)
+    keep: Mapping[Path, str] = field(default_factory=dict[Path, str])
     transitive: tuple[str, ...] | None = None
 
 
@@ -1589,7 +1613,7 @@ def _update_review(
         keep = (
             _keep_answers(project, _changed_kit_files(project, source, entry.commit), ask)
             if repo == KIT_REPO and entry is not None
-            else {}
+            else dict[Path, str]()
         )
         return _Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
 

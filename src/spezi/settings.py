@@ -7,7 +7,7 @@ that only the values change.
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, MutableMapping
 from pathlib import Path
 from typing import cast
 
@@ -166,7 +166,7 @@ def set_key(document: tomlkit.TOMLDocument, key: str, value: Value) -> None:
     stored = list(value) if isinstance(value, tuple) else value
     match key.partition("."):
         case table, ".", name:
-            existing = document.get(table)
+            existing = cast("Mapping[str, object]", document).get(table)
             target = existing if isinstance(existing, Table) else tomlkit.table()
             target[name] = stored
             if not isinstance(existing, Table):
@@ -193,7 +193,7 @@ def drop_repo(document: tomlkit.TOMLDocument, repo: str) -> None:
         document: The document.
         repo: The repository.
     """
-    upstream = cast("Table | None", document.get("upstream"))
+    upstream = cast("Table | None", cast("Mapping[str, object]", document).get("upstream"))
     if upstream is not None and repo in upstream:
         del upstream[repo]
 
@@ -214,7 +214,7 @@ def set_repo(
         include: The folders of the copy, empty for all, or None to keep `include` as it is.
         transitive: The transitive upstreams to copy, or None to keep `transitive` as it is.
     """
-    if not isinstance(document.get("upstream"), Table):
+    if not isinstance(cast("Mapping[str, object]", document).get("upstream"), Table):
         document["upstream"] = tomlkit.table(is_super_table=True)
     upstream = cast("Table", document["upstream"])
     table = cast("Table", upstream[repo]) if repo in upstream else tomlkit.table()
@@ -223,14 +223,14 @@ def set_repo(
         case None:
             pass
         case ():
-            table.pop("include", None)
+            cast("MutableMapping[str, object]", table).pop("include", None)
         case _:
             table["include"] = [f"{f}/" for f in include]
     match transitive:
         case None:
             pass
         case ():
-            table.pop("transitive", None)
+            cast("MutableMapping[str, object]", table).pop("transitive", None)
         case _:
             table["transitive"] = list(transitive)
     if repo not in upstream:

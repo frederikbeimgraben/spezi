@@ -7,6 +7,7 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 from spezi.ask import Check
 
@@ -82,7 +83,7 @@ class Script:
         """
         answer = self._next(message, tuple(name for name, on in choices if on))
         assert isinstance(answer, tuple)
-        return tuple(str(a) for a in answer)
+        return tuple(str(a) for a in cast("tuple[object, ...]", answer))
 
     def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
         """Return the next answer.

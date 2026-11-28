@@ -66,7 +66,7 @@ def _list(inner: str) -> str:
     return f"(spec {RANGE.sub(_expand, inner.replace('§ ', '').replace('§', ''))})"
 
 
-def _code(text: str) -> str:
+def code_references(text: str) -> str:
     """Write each old reference of a code file as `(spec <ref>)`.
 
     Args:
@@ -115,7 +115,7 @@ def _step(text: str, rel: str, pattern: re.Pattern[str], change: Change) -> str:
     )
 
 
-def _markdown(text: str, rel: str) -> str:
+def markdown_references(text: str, rel: str) -> str:
     """Write each old reference of a Markdown file as `(spec <ref>)`.
 
     Args:
@@ -179,9 +179,9 @@ def project(root: Path) -> None:
         )
     )
     for path in code:
-        _rewrite(path, _code)
+        _rewrite(path, code_references)
     for rel in texts:
-        _rewrite(root / rel, lambda text, rel=rel: _markdown(text, rel))
+        _rewrite(root / rel, lambda text, rel=rel: markdown_references(text, rel))
     for path in sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")):
         _rewrite(path, lambda text: for_project(config.upstream, text))
 
@@ -194,4 +194,4 @@ def copy(folder: Path) -> None:
     """
     for path in sorted(p for p in folder.rglob("*.md") if p.is_file()):
         rel = "specs/README.md" if path == folder / "README.md" else ""
-        _rewrite(path, lambda text, rel=rel: _markdown(text, rel))
+        _rewrite(path, lambda text, rel=rel: markdown_references(text, rel))

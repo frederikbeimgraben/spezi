@@ -7,12 +7,38 @@ import sys
 from collections.abc import AsyncGenerator, Callable, Coroutine
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Protocol, cast
 
 from conftest import Kit, write_rule
 from lsprotocol import types
 from pygls.lsp.client import LanguageClient
 
 type Seen = dict[str, list[types.Diagnostic]]
+
+
+class _Client(Protocol):
+    """The typed parts of the client of pygls that the tests use."""
+
+    def feature(
+        self, name: str
+    ) -> Callable[[Callable[[types.PublishDiagnosticsParams], None]], object]:
+        """Return the decorator that registers a handler for a notification.
+
+        Args:
+            name: The name of the notification.
+        """
+        ...
+
+    async def start_io(self, cmd: str, *args: str, cwd: Path, env: dict[str, str]) -> None:
+        """Start the server as a process and talk to it on stdin and stdout.
+
+        Args:
+            cmd: The program.
+            *args: Its arguments.
+            cwd: The folder to run in.
+            env: The environment.
+        """
+        ...
 
 
 @asynccontextmanager
@@ -30,13 +56,19 @@ async def _session(
         The client and the last diagnostics of each URI.
     """
     client = LanguageClient("test", "1")
+    typed = cast("_Client", client)
     seen: Seen = {}
 
-    @client.feature(types.TEXT_DOCUMENT_PUBLISH_DIAGNOSTICS)
-    def _published(params: types.PublishDiagnosticsParams) -> None:
+    def published(params: types.PublishDiagnosticsParams) -> None:
+        """Keep the last diagnostics of a URI.
+
+        Args:
+            params: The diagnostics.
+        """
         seen[params.uri] = list(params.diagnostics)
 
-    await client.start_io(sys.executable, "-m", "spezi", "lsp", cwd=project, env=dict(kit.env))
+    typed.feature(types.TEXT_DOCUMENT_PUBLISH_DIAGNOSTICS)(published)
+    await typed.start_io(sys.executable, "-m", "spezi", "lsp", cwd=project, env=dict(kit.env))
     await client.initialize_async(
         types.InitializeParams(
             capabilities=types.ClientCapabilities(
