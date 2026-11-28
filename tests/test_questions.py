@@ -10,6 +10,7 @@ import pytest
 from conftest import RULES_REPO, Kit, git, write_rule
 from script import PROPOSAL, Script, inside
 
+from spezi import cli
 from spezi.ask import CancelledError
 from spezi.kit import add, init, update
 from spezi.project import Project
@@ -39,6 +40,111 @@ def _code(root: Path, kit: Kit) -> None:
     (root / "docs").mkdir()
     (root / "docs/notes.txt").write_text("notes\n", encoding="utf-8")
     git(root, "add", "-A", env=kit.env)
+
+
+def _run(kit: Kit, project: Path, script: Script, *argv: str) -> int:
+    """Run one command in the process, with a scripted user.
+
+    Args:
+        kit: The kit.
+        project: The root of the project.
+        script: The user.
+        *argv: The command line after `spezi`.
+
+    Returns:
+        The exit code.
+    """
+    with inside(kit.env, project), pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cli, "_ask", lambda *_: script)
+        return cli.dispatch(cli.parser().parse_args([*argv, "--raw"]))
+
+
+def _files(root: Path) -> dict[str, bytes]:
+    """Return the bytes of each file of a project outside `.git`.
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        The bytes by path.
+    """
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file() and ".git" not in p.relative_to(root).parts
+    }
+
+
+def _new_rule(kit: Kit) -> str:
+    """Add a rule to the rules repository and commit it.
+
+    Args:
+        kit: The kit.
+
+    Returns:
+        The new commit.
+    """
+    write_rule(
+        kit.rules,
+        "agents/work/tests",
+        "000003",
+        "small-commits",
+        "An agent makes small commits",
+        "agent",
+        "An agent must make small commits.",
+    )
+    return kit.commit_rules()
+
+
+def test_update_shows_the_summary_and_asks_run_one_time(kit: Kit, project: Path) -> None:
+    """Update shows each repository and the changed files, then asks Run? one time."""
+    assert kit.run(project, "add", RULES_REPO, "main", "--raw").code == 0
+    rev = _new_rule(kit)
+    script = Script([(), True])
+    try:
+        assert _run(kit, project, script, "update") == 0
+    finally:
+        git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
+    assert script.asked.count("Run?") == 1
+    (text,) = script.shown
+    assert f"github.com/frederikbeimgraben/spezi is up to date at {kit.rev}" in text
+    assert f"{RULES_REPO}: main ({kit.rules_rev[:12]}) -> main ({rev[:12]})" in text
+    assert "  A 000003 An agent makes small commits" in text
+    assert "M spezi.lock" in text
+    assert "specs/.upstream/" not in text
+    assert (project / "specs/.upstream" / RULES_REPO / "agents/work/tests").is_dir()
+
+
+def test_update_cancel_changes_no_file(kit: Kit, project: Path) -> None:
+    """An answer no to Run? stops update, and no file of the project changes."""
+    assert kit.run(project, "add", RULES_REPO, "main", "--raw").code == 0
+    _new_rule(kit)
+    before = _files(project)
+    try:
+        with pytest.raises(CancelledError):
+            _run(kit, project, Script([(), False]), "update")
+    finally:
+        git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
+    assert _files(project) == before
+
+
+def test_update_without_a_change_does_not_ask(kit: Kit, project: Path) -> None:
+    """Update without a change says nothing to update and asks no question."""
+    script = Script([()])
+    before = _files(project)
+    assert _run(kit, project, script, "update") == 0
+    assert "Run?" not in script.asked
+    assert _files(project) == before
+
+
+def test_add_shows_the_new_repository(kit: Kit, project: Path) -> None:
+    """The summary of add has the new repository with its rules and the changed files."""
+    script = Script([PROPOSAL, True])
+    assert _run(kit, project, script, "add", RULES_REPO, "main") == 0
+    (text,) = script.shown
+    assert f"{RULES_REPO}: - (-) -> main ({kit.rules_rev[:12]})" in text
+    assert "  A 000002 An agent runs the tests" in text
+    assert "M spezi.toml" in text
 
 
 def test_init_takes_the_proposals_without_a_terminal(kit: Kit, empty: Path) -> None:
@@ -94,12 +200,11 @@ def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
 
 def test_add_asks_for_the_folders(kit: Kit, project: Path) -> None:
     """Add asks for the repository, the ref and the folders, and writes include."""
-    script = Script([RULES_REPO, "main", ("agents", "agents/work"), True])
+    script = Script([RULES_REPO, "main", ("agents", "agents/work")])
     with inside(kit.env, project):
         add(Project.open(project), None, None, (), script)
     table = _config(project)["upstream"][RULES_REPO]  # type: ignore[index]
     assert table == {"ref": "main", "include": ["agents/"]}
-    assert any("A 000002 An agent runs the tests" in s for s in script.shown)
     assert not (project / "specs/.upstream" / RULES_REPO / "style").exists()
 
 
@@ -107,7 +212,7 @@ def test_update_keeps_a_changed_template(kit: Kit, project: Path) -> None:
     """Update shows the diff of a changed template, and keep keeps the file."""
     path = project / "specs/.templates/TEMPLATE.md"
     path.write_text("my template\n", encoding="utf-8")
-    script = Script([(), "keep", True])
+    script = Script([(), "keep"])
     with inside(kit.env, project):
         update(Project.open(project), "kit", None, script)
     assert path.read_text(encoding="utf-8") == "my template\n"
@@ -153,8 +258,7 @@ def test_add_shows_no_rule_of_an_own_folder(kit: Kit, project: Path) -> None:
     rev = kit.commit_rules()
     script = Script([PROPOSAL, True])
     try:
-        with inside(kit.env, project):
-            add(Project.open(project), RULES_REPO, rev, (), script)
+        _run(kit, project, script, "add", RULES_REPO, rev)
     finally:
         git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
     assert any("A 000002 An agent runs the tests" in s for s in script.shown)
@@ -168,8 +272,7 @@ def test_update_shows_no_rule_of_an_own_folder(kit: Kit, project: Path) -> None:
     script = Script([True])
     try:
         assert kit.run(project, "add", RULES_REPO, rev, "--raw").code == 0
-        with inside(kit.env, project):
-            update(Project.open(project), RULES_REPO, None, script)
+        _run(kit, project, script, "update", RULES_REPO)
     finally:
         git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
     assert not any("000001" in s for s in script.shown)
