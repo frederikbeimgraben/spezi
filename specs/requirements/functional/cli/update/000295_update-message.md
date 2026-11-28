@@ -17,8 +17,8 @@ scope:
 
 # spezi update gives one line for each repository
 
-The message of `spezi update` must have one line for each repository, in the order of the
-update:
+After the answer yes to `Run?` (spec 000350), the message of `spezi update` must have one line
+for each repository, in the order of the update:
 
 | Case | Line |
 | --- | --- |
@@ -27,4 +27,4 @@ update:
 
 Reason: The person sees which repository changed.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/test_kit.py`.
