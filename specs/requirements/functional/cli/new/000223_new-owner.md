@@ -2,12 +2,13 @@
 id: "000223"
 title: spezi new takes the owner from the option or from git
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_new.py:test_new_takes_the_owner_from_git
   - tests/test_new.py:test_new_stops_without_an_owner
+  - tests/test_new.py:test_new_takes_spezi_user_without_forge
 implementation:
   - src/spezi/new.py
 scope:
@@ -16,8 +17,9 @@ scope:
 
 # spezi new takes the owner from the option or from git
 
-`spezi new` must take the owner from `--owner`, else from `git config <forge>.user`. Without an
-owner, the command must stop with an error and write no file.
+`spezi new` must take the owner from `--owner`, else from `git config <forge>.user`. Without
+`forge` in `spezi.toml`, the key is `spezi.user`. Without an owner, the command must stop with an
+error and write no file.
 
 Reason: Each spec has an owner who approves it (spec 000009).
 
