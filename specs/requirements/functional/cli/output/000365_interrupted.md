@@ -2,7 +2,7 @@
 id: "000365"
 title: Ctrl+C outside a question stops with the line interrupted
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
