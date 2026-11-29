@@ -255,7 +255,7 @@ def test_remove_lists_no_unchanged_transitive_file(kit: Kit, project: Path, tmp_
 
 
 def test_check_names_a_lock_that_is_no_toml(kit: Kit, project: Path) -> None:
-    """A `spezi.lock` that is no valid TOML gives one error, not one per repository (spec 000082)."""
+    """A `spezi.lock` that is no TOML gives one error, not one per repository (spec 000082)."""
     (project / "spezi.lock").write_text("[upstream\n", encoding="utf-8")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
