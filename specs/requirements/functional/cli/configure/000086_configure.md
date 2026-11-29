@@ -10,6 +10,7 @@ tests:
   - tests/test_configure.py:test_the_menu_discards_the_changes
   - tests/test_configure.py:test_configure_asks_the_forge_for_ci
   - tests/test_configure.py:test_configure_none_turns_ci_off
+  - tests/test_configure.py:test_the_menu_shows_the_values_of_settings_that_do_not_fit
 implementation:
   - src/spezi/configure.py
   - src/spezi/settings.py

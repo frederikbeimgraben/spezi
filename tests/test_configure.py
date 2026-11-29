@@ -164,3 +164,10 @@ def test_remove_lists_no_unchanged_file(kit: Kit, project: Path) -> None:
     marked = [line for line in result.out.splitlines() if line[:2] in {"A ", "M ", "D "}]
     assert not [line for line in marked if "github.com/frederikbeimgraben/spezi/" in line], marked
     assert all(line.startswith("D ") for line in marked if "example.com" in line), marked
+
+
+def test_the_menu_shows_the_values_of_settings_that_do_not_fit(kit: Kit, project: Path) -> None:
+    """After a switch that breaks a rule, the menu shows the real values, not the defaults."""
+    script = Script(["features.agents = true", "features.agents = false", "save"])
+    with inside(kit.env, project):
+        assert not configure(Project.open(project), script)
