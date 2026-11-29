@@ -33,7 +33,7 @@ error: <message>
 
 The text of the line has no spaces at its start and at its end. Without a line, the block has
 only the `File` line and the last line. A warning has `warning:` in place of `error:`. The last
-line is red for an error and yellow for a warning.
+line has the color red for an error and the color yellow for a warning.
 
 The block of an error that stops a command starts with the command:
 
