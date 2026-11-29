@@ -340,7 +340,7 @@ specs/
 | [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
 | [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
-| [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | draft |
+| [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
 | [F/cli/questions/000321](/specs/requirements/functional/cli/questions/000321_init-no-write-before-run.md) | spezi init writes no file before Run? | approved |

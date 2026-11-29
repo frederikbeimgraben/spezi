@@ -255,6 +255,22 @@ def test_update_sets_the_commit_of_a_nix_run_entry(kit: Kit, project: Path) -> N
     assert entry["args"] == ["run", f"github:frederikbeimgraben/spezi/{kit.rev}", "--", "mcp"]
 
 
+def test_update_keeps_the_other_keys_of_the_mcp_entry(kit: Kit, project: Path) -> None:
+    """`spezi update` sets only `command` and `args` and keeps keys like `env` (spec 000298)."""
+    path = project / ".mcp.json"
+    old = {
+        "command": "nix",
+        "args": ["run", f"github:frederikbeimgraben/spezi/{'0' * 40}", "--", "mcp"],
+        "env": {"A": "1"},
+    }
+    path.write_text(json.dumps({"mcpServers": {"spezi": old}}), encoding="utf-8")
+    result = kit.run(project, "update", "kit", "-y", "--raw")
+    assert result.code == 0, result.out + result.err
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["spezi"]
+    assert entry["env"] == {"A": "1"}
+    assert entry["args"] == ["run", f"github:frederikbeimgraben/spezi/{kit.rev}", "--", "mcp"]
+
+
 def test_update_keeps_a_different_mcp_entry(kit: Kit, project: Path) -> None:
     """`spezi update` keeps an entry that is not a `nix run` of the kit (spec 000298)."""
     path = project / ".mcp.json"

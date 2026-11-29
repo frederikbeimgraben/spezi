@@ -2,10 +2,12 @@
 id: "000318"
 title: The questions of spezi update
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_questions.py:test_update_keeps_a_changed_ci_file
+  - tests/test_questions.py:test_update_stops_for_a_changed_ci_file_without_a_terminal
   - tests/test_questions.py:test_update_keeps_a_changed_template
 implementation:
   - src/spezi/ask.py
