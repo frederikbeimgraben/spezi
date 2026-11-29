@@ -5,8 +5,16 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_spinner.py:test_the_frames_are_braille_with_utf8_and_ascii_without
+  - tests/test_spinner.py:test_a_long_step_shows_the_text_and_erases_the_line
+  - tests/test_spinner.py:test_a_short_step_shows_nothing
+  - tests/test_spinner.py:test_a_command_without_the_spinner_writes_nothing
+  - tests/test_spinner.py:test_the_spinner_shows_only_on_a_terminal_without_raw_and_json
 implementation:
+  - src/spezi/spinner.py
   - src/spezi/kit.py
+  - src/spezi/cli.py
 scope:
   - src/spezi
 ---
@@ -45,4 +53,4 @@ Reason: A fetch can take some seconds. The person sees what spezi does and that 
 npm shows its progress in the same way. A short step shows no spinner, and the output stays the
 same as without a terminal.
 
-Test: `tests/test_kit.py`.
+Test: `tests/test_spinner.py`.

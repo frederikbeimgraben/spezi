@@ -1,0 +1,83 @@
+"""Tests of the spinner for the network steps of git (spec 000380)."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import time
+
+import pytest
+
+from spezi import cli
+from spezi.spinner import ASCII_FRAMES, ERASE, UNICODE_FRAMES, frames, show, step
+
+
+class _Utf8(io.StringIO):
+    """A text stream with the encoding UTF-8."""
+
+    @property
+    def encoding(self) -> str:  # type: ignore[override]
+        """Return UTF-8."""
+        return "utf-8"
+
+
+def test_the_frames_are_braille_with_utf8_and_ascii_without() -> None:
+    """The braille frames take 80 ms each, the ASCII frames 130 ms each."""
+    assert frames(_Utf8()) == (UNICODE_FRAMES, 0.08)
+    assert frames(io.StringIO()) == (ASCII_FRAMES, 0.13)
+    assert UNICODE_FRAMES == ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+    assert ASCII_FRAMES == ("-", "\\", "|", "/")
+
+
+def test_a_long_step_shows_the_text_and_erases_the_line() -> None:
+    """After 200 ms the line `<frame> <text>` shows, and the end of the step erases it."""
+    stream = _Utf8()
+    show(True)
+    try:
+        with step("fetching example.com/team/rules v1.0", stream):
+            time.sleep(0.45)
+    finally:
+        show(False)
+    written = stream.getvalue()
+    assert written.startswith(f"{ERASE}⠋ fetching example.com/team/rules v1.0")
+    assert f"{ERASE}⠙ fetching" in written
+    assert written.endswith(ERASE)
+
+
+def test_a_short_step_shows_nothing() -> None:
+    """A step shorter than 200 ms writes nothing."""
+    stream = io.StringIO()
+    show(True)
+    try:
+        with step("reading the tags of example.com/team/rules", stream):
+            pass
+    finally:
+        show(False)
+    assert stream.getvalue() == ""
+
+
+def test_a_command_without_the_spinner_writes_nothing() -> None:
+    """With the spinner off, a long step writes nothing."""
+    stream = io.StringIO()
+    with step("fetching example.com/team/rules v1.0", stream):
+        time.sleep(0.3)
+    assert stream.getvalue() == ""
+
+
+@pytest.mark.parametrize(
+    ("argv", "terminal", "on"),
+    [
+        (["check"], True, True),
+        (["check"], False, False),
+        (["check", "--raw"], True, False),
+        (["check", "--json"], True, False),
+        (["update", "-y"], True, True),
+        (["mcp"], True, False),
+    ],
+)
+def test_the_spinner_shows_only_on_a_terminal_without_raw_and_json(
+    argv: list[str], terminal: bool, on: bool
+) -> None:
+    """Only a terminal on stderr without `--raw` and `--json` gets the spinner."""
+    args: argparse.Namespace = cli.parser().parse_args(argv)
+    assert cli.spinning(args, terminal) is on

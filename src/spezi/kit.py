@@ -56,6 +56,7 @@ from spezi.settings import (
     set_repo,
     write_settings,
 )
+from spezi.spinner import step
 from spezi.start import start_command
 from spezi.transitive import kept, offers, wanted
 
@@ -194,7 +195,7 @@ def _kit_history() -> Generator[Path]:
     Yields:
         The folder of the bare clone.
     """
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, step(f"reading the history of {KIT_REPO}"):
         run_command("git", "init", "-q", "--bare", tmp)
         run_command(
             "git",
@@ -297,7 +298,8 @@ def _version_tags(repo: str) -> tuple[str, ...]:
     Returns:
         The names of the tags.
     """
-    tags = run_command("git", "ls-remote", "--tags", "--refs", f"https://{repo}.git")
+    with step(f"reading the tags of {repo}"):
+        tags = run_command("git", "ls-remote", "--tags", "--refs", f"https://{repo}.git")
     names = (line.partition("refs/tags/")[2] for line in tags.splitlines())
     return tuple(
         sorted((n for n in names if VERSION.match(n)), key=lambda n: version(n) or (), reverse=True)
@@ -313,7 +315,8 @@ def _default_branch(repo: str) -> str | None:
     Returns:
         The name of the branch, or None.
     """
-    head = run_command("git", "ls-remote", "--symref", f"https://{repo}.git", "HEAD")
+    with step(f"reading the default branch of {repo}"):
+        head = run_command("git", "ls-remote", "--symref", f"https://{repo}.git", "HEAD")
     return next(
         (
             line.split()[1].removeprefix("refs/heads/")
@@ -399,7 +402,8 @@ def checkout(repo: str, ref: str) -> Generator[Path]:
     """
     with tempfile.TemporaryDirectory() as tmp:
         run_command("git", "init", "-q", tmp)
-        _fetch(tmp, repo, ref, "--depth", "1")
+        with step(f"fetching {repo} {ref}"):
+            _fetch(tmp, repo, ref, "--depth", "1")
         run_command("git", "-C", tmp, "checkout", "-q", "FETCH_HEAD")
         yield Path(tmp)
 
@@ -931,7 +935,8 @@ def _history_of(repo: str, ref: str) -> tuple[str, ...]:
     """
     with tempfile.TemporaryDirectory() as tmp:
         run_command("git", "init", "-q", "--bare", tmp)
-        _fetch(tmp, repo, ref, "--filter=blob:none")
+        with step(f"reading the history of {repo} {ref}"):
+            _fetch(tmp, repo, ref, "--filter=blob:none")
         return tuple(run_command("git", "-C", tmp, "rev-list", "FETCH_HEAD").split())
 
 
