@@ -309,7 +309,7 @@ specs/
 | [F/cli/questions/000312](/specs/requirements/functional/cli/questions/000312_argument-wins.md) | A value of the command line replaces its question | approved |
 | [F/cli/questions/000313](/specs/requirements/functional/cli/questions/000313_no-terminal.md) | Without a terminal, each question takes its proposal | approved |
 | [F/cli/questions/000314](/specs/requirements/functional/cli/questions/000314_risk-stops.md) | A question with a risk stops a command without a terminal | approved |
-| [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C stops the questions with an error | approved |
+| [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | draft |
 | [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
