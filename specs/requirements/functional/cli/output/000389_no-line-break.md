@@ -2,7 +2,7 @@
 id: "000389"
 title: The program does not break a long line
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
