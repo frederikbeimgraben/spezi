@@ -215,3 +215,48 @@ def test_ctrl_c_outside_a_question_gives_interrupted(
     printed = capsys.readouterr()
     assert out in printed.out
     assert printed.err == err
+
+
+@pytest.mark.parametrize(
+    ("error", "args", "out", "err"),
+    [
+        (
+            PermissionError(13, "Permission denied", "/p/spezi.lock"),
+            ("check",),
+            "",
+            "spezi: /p/spezi.lock: Permission denied\n",
+        ),
+        (
+            FileNotFoundError(2, "No such file or directory"),
+            ("check", "--json"),
+            '"No such file or directory"',
+            "",
+        ),
+    ],
+)
+def test_an_error_of_the_system_gives_one_line(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: OSError,
+    args: tuple[str, ...],
+    out: str,
+    err: str,
+) -> None:
+    """An OSError gives one line with the path and the cause, and the code 1 (spec 000366)."""
+
+    def failing(_: object) -> int:
+        """Stop with the error of the system.
+
+        Raises:
+            OSError: Always.
+        """
+        raise error
+
+    monkeypatch.setattr(cli, "dispatch", failing)
+    monkeypatch.setattr(sys, "argv", ["spezi", *args])
+    with pytest.raises(SystemExit) as stop:
+        cli.main()
+    assert stop.value.code == 1
+    printed = capsys.readouterr()
+    assert out in printed.out
+    assert printed.err == err

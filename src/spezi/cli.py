@@ -527,9 +527,7 @@ def _restoring[T](steps: Callable[[], T]) -> T:
     except SpeziError as error:
         raise _RestoredError(f"{error}; no file changed") from error
     except OSError as error:
-        raise _RestoredError(
-            f"{error.filename}: {error.strerror or error}; no file changed"
-        ) from error
+        raise _RestoredError(f"{_os_text(error)}; no file changed") from error
 
 
 def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]:
@@ -695,8 +693,8 @@ def main() -> None:
     """Run the command line and exit with its code.
 
     A command that stops prints `spezi: <error>` to stderr, or with `--json` the object
-    `{"error": "<error>"}` to stdout (spec 000080). The exit code is then 1, or 130 after
-    Ctrl+C (spec 000365).
+    `{"error": "<error>"}` to stdout (spec 000080), also for an error of the system
+    (spec 000366). The exit code is then 1, or 130 after Ctrl+C (spec 000365).
     """
     try:
         args = parser().parse_args()
@@ -707,8 +705,25 @@ def main() -> None:
         sys.exit(dispatch(args))
     except SpeziError as error:
         _stop(args, str(error), 1)
+    except OSError as error:
+        _stop(args, _os_text(error), 1)
     except KeyboardInterrupt:
         _stop(args, "interrupted", 130)
+
+
+def _os_text(error: OSError) -> str:
+    """Return the line of an error of the system: the path, when there is one, and the cause.
+
+    Spec 000366.
+
+    Args:
+        error: The error.
+
+    Returns:
+        `<path>: <cause>`, or only `<cause>` without a path.
+    """
+    cause = error.strerror or str(error)
+    return cause if error.filename is None else f"{error.filename}: {cause}"
 
 
 def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
