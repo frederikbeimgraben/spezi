@@ -4,7 +4,7 @@ title: The summary lists the changed files outside the copies
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
 implementation:
@@ -23,6 +23,6 @@ changes or removes. A file below `specs/.upstream/` is not in the list.
 Each file has one line `<A|M|D> <path>`, sorted by path. `<path>` starts at the root of the
 project.
 
-Reason: The kit files, `flake.lock` and `spezi.lock` can change also without a rule change.
+Reason: The kit files and `spezi.lock` can change also without a rule change.
 
 Test: `tests/test_questions.py`.

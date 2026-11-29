@@ -20,6 +20,7 @@ from spezi.migrations import (
     m0005_spezi_name,
     m0006_clean_settings,
     m0007_spec_references,
+    m0008_no_flake,
 )
 from spezi.project import kit_rev
 
@@ -85,6 +86,12 @@ MIGRATIONS: tuple[Migration, ...] = (
         m0007_spec_references.DESCRIPTION,
         m0007_spec_references.project,
         m0007_spec_references.copy,
+    ),
+    Migration(
+        m0008_no_flake.COMMIT,
+        m0008_no_flake.DESCRIPTION,
+        m0008_no_flake.project,
+        m0008_no_flake.copy,
     ),
 )
 

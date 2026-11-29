@@ -2,15 +2,11 @@
 id: "000286"
 title: The input spezi does not follow nixpkgs
 kind: functional
-status: approved
+status: replaced
 owner: frederikbeimgraben
-updated: 2026-11-28
-implementation:
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/cli.py
-  - src/spezi/install.py
-  - src/spezi/data/
+updated: 2026-11-29
+replaced_by:
+  - "000369"
 scope:
   - src/spezi/
 ---

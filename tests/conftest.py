@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT_URL = "https://github.com/frederikbeimgraben/spezi"
 RULES_REPO = "example.com/team/rules"
 RULES_URL = f"https://{RULES_REPO}"
-FLAKE = "{ outputs = _: { }; }\n"
 RULE = """---
 id: "{number}"
 title: {title}
@@ -274,7 +273,7 @@ def kit(tmp_path_factory: pytest.TempPathFactory) -> Kit:
 
 @pytest.fixture
 def empty(tmp_path: Path, kit: Kit) -> Path:
-    """Return a git repository with a `flake.nix`, so that init runs no nix command.
+    """Return an empty git repository.
 
     Args:
         tmp_path: The temporary folder of the test.
@@ -286,7 +285,6 @@ def empty(tmp_path: Path, kit: Kit) -> Path:
     root = tmp_path / "project"
     root.mkdir()
     git(root, "init", "-q", "-b", "main", env=kit.env)
-    (root / "flake.nix").write_text(FLAKE, encoding="utf-8")
     return root
 
 

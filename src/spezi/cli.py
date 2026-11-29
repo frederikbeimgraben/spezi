@@ -43,7 +43,7 @@ from spezi.ask import Ask, CancelledError, asker
 from spezi.changes import MIGRATED, Mark, lines, recording, repos_first, undoing
 from spezi.check import run, summary
 from spezi.configure import configure, set_value
-from spezi.devshell import init_flake, track_flake, update_flake
+from spezi.devshell import init_hints, update_hint
 from spezi.errors import SpeziError
 from spezi.install import install
 from spezi.kit import (
@@ -430,7 +430,7 @@ type Outcome = tuple[tuple[str, ...], str, tuple[str, ...]]
 
 
 def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
-    """Run `update` in a project, with its flake, its editor folders and `install`.
+    """Run `update` in a project, with its editor folders and `install`.
 
     Args:
         project: The project.
@@ -444,7 +444,7 @@ def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
     hints = (
         *(f"{MIGRATED}{d}" for d in ran),
-        *(update_flake(project.root, kit) if kit and project.config.on("flake") else ()),
+        *(update_hint(project.root, kit) if kit else ()),
         *(ide.refresh(Project.open(project.root)) if kit else ()),
         *install(Project.open(project.root), same=True),
     )
@@ -504,7 +504,13 @@ def _trial(
             run(Project.open(trial.root), write=True)
         changes = differences(project.root, trial)
         if nothing and not changes:
-            return _message(mode, "nothing to update", log, project.root)
+            return _message(
+                mode,
+                "nothing to update",
+                log,
+                project.root,
+                tuple(h for h in hints if h.startswith("hint: ")),
+            )
         ask.show(summary_lines(project, Project.open(trial.root), direct, changes))
         if not ask.confirm("Run?", True):
             raise CancelledError("cancelled; no file changed")
@@ -584,15 +590,15 @@ def _trial_init(root: Path, plan: InitPlan) -> tuple[str, ...]:
         copy = write_init(root, plan)
         hints = (
             *plan.kept,
-            *init_flake(root, plan.commit, copy.config.features),
             *install(copy),
+            *init_hints(root, plan.commit),
         )
         run(Project.open(root), write=True)
     return hints
 
 
 def _take_init(root: Path, trial: Trial, changes: tuple[Change, ...], start: Start) -> None:
-    """Write the changes of the trial run of `init` into the project, and tell git.
+    """Write the changes of the trial run of `init` into the project, and the login to git.
 
     Args:
         root: The root of the project.
@@ -602,7 +608,6 @@ def _take_init(root: Path, trial: Trial, changes: tuple[Change, ...], start: Sta
     """
     apply(root, trial, changes)
     set_owner(root, start)
-    track_flake(root, tuple(rel for mark, rel in changes if mark == Mark.ADDED))
 
 
 def _remove(project: Project, repo: str) -> tuple[str, tuple[str, ...]]:

@@ -32,7 +32,7 @@ scope:
 | `repo`, the full name of the project | The name from the URL of `git remote origin`, else empty. Empty gives no `repo`. |
 | The transitive upstreams of the kit to copy (spec 000092), when `-r` is not given: a checklist of the repositories in the `spezi.lock` of the kit without `repo` | None. With `-r`, all without a question. |
 | The login of the user, only when `git config <forge>.user` has no value. Without a forge, the key is `spezi.user`. | Empty. A login goes to `git config --local` with the same key. |
-| For an `.envrc` without `use flake` and a `CLAUDE.md` without `@AGENTS.md`: add the line? | No |
+| For a `CLAUDE.md` without `@AGENTS.md`: add the line? | No |
 
 Reason: Each setting of a new project gets a proposal that fits most projects. The switches come
 first, because a part that is off needs no question. Only the CI job needs the forge.

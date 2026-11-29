@@ -129,8 +129,8 @@ def test_install_of_a_current_project_needs_no_network(kit: Kit, project: Path) 
     assert not _changes(result.out)
 
 
-def test_install_gives_the_kit_itself_its_mcp_entry_and_envrc(kit: Kit, empty: Path) -> None:
-    """In the kit itself, `spezi install` writes `.mcp.json` and `.envrc` (spec 000083)."""
+def test_install_gives_the_kit_itself_its_mcp_entry(kit: Kit, empty: Path) -> None:
+    """In the kit itself, `spezi install` writes `.mcp.json` and no `.envrc` (spec 000083)."""
     (empty / "spezi.toml").write_text(
         'repo = "github.com/frederikbeimgraben/spezi"\nforge = "github"\n', encoding="utf-8"
     )
@@ -139,7 +139,7 @@ def test_install_gives_the_kit_itself_its_mcp_entry_and_envrc(kit: Kit, empty: P
     assert result.code == 0, result.out + result.err
     servers = json.loads((empty / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
     assert servers["spezi"] == {"command": "nix", "args": ["run", ".", "--", "mcp"]}
-    assert (empty / ".envrc").read_text(encoding="utf-8") == "use flake\n"
+    assert not (empty / ".envrc").exists()
 
 
 def test_install_names_the_replacing_spec_in_a_skill(kit: Kit, project: Path) -> None:

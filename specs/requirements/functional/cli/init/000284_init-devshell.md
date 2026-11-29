@@ -2,17 +2,13 @@
 id: "000284"
 title: spezi init gives the project a devShell
 kind: functional
-status: approved
+status: replaced
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
+replaced_by:
+  - "000369"
 tests:
   - tests/test_kit.py:test_init_keeps_an_existing_flake
-implementation:
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/cli.py
-  - src/spezi/install.py
-  - src/spezi/data/
 scope:
   - src/spezi/
 ---

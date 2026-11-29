@@ -4,7 +4,7 @@ title: Each write of a file goes to the list
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py
@@ -17,8 +17,7 @@ scope:
 # Each write of a file goes to the list
 
 Each place in the code that writes a file must record it for the list of changed files
-(spec 000077). A file that a different program writes for the command must be in the list too,
-for example `flake.lock` from `nix flake lock`.
+(spec 000077). A file that a different program writes for the command must be in the list too.
 
 Reason: The list shows each change, also a change that a tool makes.
 

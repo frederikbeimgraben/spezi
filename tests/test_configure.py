@@ -126,8 +126,8 @@ def test_remove_deletes_the_copy(kit: Kit, project: Path) -> None:
 def test_configure_keeps_an_inline_features_table() -> None:
     """A switch in an inline table or in dotted keys changes only its value (spec 000270)."""
     for text in (
-        "features = { mcp = true, envrc = false }\n",
-        "features.mcp = true\nfeatures.envrc = false\n",
+        "features = { mcp = true, skills = false }\n",
+        "features.mcp = true\nfeatures.skills = false\n",
     ):
         document = tomlkit.parse(text)
         set_key(document, "features.mcp", False)

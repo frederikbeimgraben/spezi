@@ -66,7 +66,6 @@ def test_init_writes_the_kit_files(kit: Kit, project: Path) -> None:
         ".claude/skills/spezi-write/SKILL.md",
         ".github/workflows/spezi.yml",
         ".mcp.json",
-        ".envrc",
         "specs/README.md",
         "spezi.lock",
     ):
@@ -80,13 +79,30 @@ def test_init_ci_runs_on_the_base_branch(kit: Kit, project: Path) -> None:
     )
 
 
-def test_init_keeps_an_existing_flake(kit: Kit, empty: Path) -> None:
-    """`specs init` changes no `flake.nix` that exists and prints the lines to add."""
-    before = (empty / "flake.nix").read_text(encoding="utf-8")
+def test_init_shows_the_flake_hints(kit: Kit, empty: Path) -> None:
+    """`spezi init` writes no flake and no `.envrc`, and shows the lines to add (spec 000370)."""
     result = kit.run(empty, "init", "--forge", "github", "--raw")
     assert result.code == 0, result.out + result.err
-    assert (empty / "flake.nix").read_text(encoding="utf-8") == before
+    assert not any((empty / name).exists() for name in ("flake.nix", "flake.lock", ".envrc"))
     assert f'inputs.spezi.url = "github:frederikbeimgraben/spezi/{kit.rev}";' in result.out
+    assert "hint: add spezi.packages.${system}.default to the packages of your devShell" in (
+        result.out
+    )
+
+
+def test_update_shows_the_flake_hint(kit: Kit, project: Path) -> None:
+    """`spezi update` keeps `flake.nix` and tells the new commit of the input (spec 000300)."""
+    old = 'inputs.spezi.url = "github:frederikbeimgraben/spezi/0000000";\n'
+    (project / "flake.nix").write_text(old, encoding="utf-8")
+    result = kit.run(project, "update", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert (project / "flake.nix").read_text(encoding="utf-8") == old
+    assert f"hint: set the ref of the input spezi in flake.nix to {kit.rev}" in result.out
+    new = f'inputs.spezi.url = "github:frederikbeimgraben/spezi/{kit.rev}";\n'
+    (project / "flake.nix").write_text(new, encoding="utf-8")
+    again = kit.run(project, "update", "--raw")
+    assert again.code == 0, again.out + again.err
+    assert "flake.nix" not in again.out
 
 
 def test_init_keeps_the_files_that_exist(kit: Kit, empty: Path) -> None:
