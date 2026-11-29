@@ -31,7 +31,7 @@ from spezi.kit import (
     suffix_choices,
     tracked,
 )
-from spezi.project import KIT_REPO, Config, ConfigError, Project, read_config
+from spezi.project import KIT_REPO, SELF_ERROR, Config, ConfigError, Project, read_config
 from spezi.settings import (
     FORGES,
     NO_FORGE,
@@ -305,6 +305,9 @@ def _add_repo(document: tomlkit.TOMLDocument, ask: Ask) -> None:
     repo = ask.text("Repository (<host>/<group>/.../<repo>)?", "", repo_error)
     if repo in _repos(document):
         ask.show(f"{repo} is in spezi.toml already")
+        return
+    if repo == _config_of(document.as_string()).repo:
+        ask.show(SELF_ERROR.format(name=repo))
         return
     ref = choose_ref(ask, repo, default_ref(repo))
     set_repo(document, repo, ref, _ask_include(repo, ref, (), ask))

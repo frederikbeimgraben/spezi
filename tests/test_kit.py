@@ -238,6 +238,30 @@ def test_add_stops_for_a_repository_in_the_settings(kit: Kit, project: Path) -> 
     assert "is in spezi.toml" in result.err
 
 
+def test_add_stops_for_the_project_itself(kit: Kit, project: Path) -> None:
+    """`spezi add` stops when the repository is `repo` of `spezi.toml` (spec 000396)."""
+    assert kit.run(project, "configure", "repo", RULES_REPO, "--raw").code == 0
+    before = (project / "spezi.toml").read_text(encoding="utf-8")
+    result = kit.run(project, "add", RULES_REPO, kit.rules_rev, "--raw")
+    assert result.code == 1
+    assert (
+        f"{RULES_REPO} is this project (repo in spezi.toml); a project cannot add itself"
+        in result.err
+    )
+    assert (project / "spezi.toml").read_text(encoding="utf-8") == before
+    assert not (project / "specs" / ".upstream" / RULES_REPO).exists()
+
+
+def test_a_table_for_the_project_itself_stops_each_command(kit: Kit, project: Path) -> None:
+    """A table in `spezi.toml` for `repo` is an error of `spezi check` (spec 000396)."""
+    assert kit.run(project, "add", RULES_REPO, kit.rules_rev, "--raw").code == 0
+    path = project / "spezi.toml"
+    path.write_text(f'repo = "{RULES_REPO}"\n' + path.read_text(encoding="utf-8"), encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "a project cannot add itself" in result.err
+
+
 def test_update_replaces_the_copy_and_keeps_include(kit: Kit, project: Path) -> None:
     """`specs update` replaces the copy, sets the new commit and keeps `include`."""
     assert kit.run(project, "add", RULES_REPO, kit.rules_rev, "--include", "agents/").code == 0

@@ -88,6 +88,19 @@ def test_the_menu_asks_no_checklist_without_choices(kit: Kit, project: Path) -> 
     assert _config(project)["code_dirs"] == []
 
 
+def test_the_menu_does_not_add_the_project_itself(kit: Kit, project: Path) -> None:
+    """The menu shows the error for `repo` of `spezi.toml` and asks no ref (spec 000396)."""
+    assert kit.run(project, "configure", "repo", RULES_REPO, "--raw").code == 0
+    script = Script(["add a repository", RULES_REPO, "save"])
+    with inside(kit.env, project):
+        configure(Project.open(project), script)
+    assert (
+        f"{RULES_REPO} is this project (repo in spezi.toml); a project cannot add itself"
+        in script.shown
+    )
+    assert RULES_REPO not in _config(project).get("upstream", {})  # type: ignore[operator]
+
+
 def test_the_menu_discards_the_changes(kit: Kit, project: Path) -> None:
     """Discard asks once and changes no file."""
     before = (project / "spezi.toml").read_text(encoding="utf-8")
