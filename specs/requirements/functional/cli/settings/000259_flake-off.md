@@ -2,16 +2,9 @@
 id: "000259"
 title: spezi update keeps flake.nix when flake is off
 kind: functional
-status: approved
+status: removed
 owner: frederikbeimgraben
-updated: 2026-11-28
-implementation:
-  - src/spezi/project.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/check.py
-  - src/spezi/data/spezi.toml
+updated: 2026-11-29
 scope:
   - src/spezi/
   - spezi.toml

@@ -2,11 +2,11 @@
 id: "000285"
 title: The flake input spezi names the commit of the lock
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_init_keeps_an_existing_flake
+  - tests/test_kit.py:test_init_shows_the_flake_hints
 implementation:
   - src/spezi/kit.py
   - src/spezi/devshell.py
@@ -19,7 +19,7 @@ scope:
 
 # The flake input spezi names the commit of the lock
 
-The input of the kit in `flake.nix` must be the line
+The input of the kit in the hint of `spezi init` (spec 000284) must be the line
 `inputs.spezi.url = "github:frederikbeimgraben/spezi/<commit>";`, with the commit of
 `spezi.lock`. The line must be below the comment
 `# The spezi command of the kit. The ref must be the commit in spezi.lock.`.

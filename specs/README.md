@@ -238,14 +238,14 @@ specs/
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
 | [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
 | [F/cli/init/000283](/specs/requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
-| [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | approved |
-| [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
-| [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | approved |
+| [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init shows how to add the devShell | draft |
+| [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | draft |
+| [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | removed |
 | [F/cli/init/000287](/specs/requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
 | [F/cli/init/000288](/specs/requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in five cases | approved |
 | [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
 | [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
-| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
+| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | draft |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
@@ -294,7 +294,7 @@ specs/
 | [F/cli/output/000240](/specs/requirements/functional/cli/output/000240_help-plain.md) | The help has color only on a terminal | approved |
 | [F/cli/output/000241](/specs/requirements/functional/cli/output/000241_list-place.md) | The list of files comes before the report of the check | approved |
 | [F/cli/output/000242](/specs/requirements/functional/cli/output/000242_list-sorted-relative.md) | The list of files is sorted by relative path | approved |
-| [F/cli/output/000243](/specs/requirements/functional/cli/output/000243_record-each-write.md) | Each write of a file goes to the list | approved |
+| [F/cli/output/000243](/specs/requirements/functional/cli/output/000243_record-each-write.md) | Each write of a file goes to the list | draft |
 | [F/cli/output/000244](/specs/requirements/functional/cli/output/000244_same-content.md) | A write with the same content is no change | approved |
 | [F/cli/output/000245](/specs/requirements/functional/cli/output/000245_copied-folder.md) | A copied folder lists only its changed files | approved |
 | [F/cli/output/000246](/specs/requirements/functional/cli/output/000246_mcp-changed.md) | The MCP tools return the list of files | approved |
@@ -312,19 +312,19 @@ specs/
 | [F/cli/questions/000313](/specs/requirements/functional/cli/questions/000313_no-terminal.md) | Without a terminal, each question takes its proposal | approved |
 | [F/cli/questions/000314](/specs/requirements/functional/cli/questions/000314_risk-stops.md) | A question with a risk stops a command without a terminal | approved |
 | [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
-| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
+| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | draft |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
 | [F/cli/questions/000321](/specs/requirements/functional/cli/questions/000321_init-no-write-before-run.md) | spezi init writes no file before Run? | approved |
-| [F/cli/questions/000349](/specs/requirements/functional/cli/questions/000349_trial-run.md) | spezi update and spezi add run first in a temporary copy | approved |
+| [F/cli/questions/000349](/specs/requirements/functional/cli/questions/000349_trial-run.md) | spezi update and spezi add run first in a temporary copy | draft |
 | [F/cli/questions/000350](/specs/requirements/functional/cli/questions/000350_one-run-question.md) | spezi update and spezi add ask Run? one time | approved |
 | [F/cli/questions/000351](/specs/requirements/functional/cli/questions/000351_nothing-to-update.md) | spezi update without a change does not ask Run? | approved |
 | [F/cli/questions/000352](/specs/requirements/functional/cli/questions/000352_summary-repositories.md) | The summary gives one part for each repository | approved |
-| [F/cli/questions/000353](/specs/requirements/functional/cli/questions/000353_summary-files.md) | The summary lists the changed files outside the copies | approved |
+| [F/cli/questions/000353](/specs/requirements/functional/cli/questions/000353_summary-files.md) | The summary lists the changed files outside the copies | draft |
 | [F/cli/questions/000361](/specs/requirements/functional/cli/questions/000361_own-folders-unticked.md) | The folder checklist shows the own folders unticked | approved |
-| [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
+| [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | draft |
 | [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
 | [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | approved |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
@@ -337,14 +337,14 @@ specs/
 | [F/cli/search/000231](/specs/requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
 | [F/cli/search/000232](/specs/requirements/functional/cli/search/000232_queries-no-write.md) | A query writes no file | approved |
 | [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | approved |
-| [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | approved |
+| [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | draft |
 | [F/cli/settings/000253](/specs/requirements/functional/cli/settings/000253_template-no-comment.md) | The template of spezi.toml has no comment | approved |
 | [F/cli/settings/000254](/specs/requirements/functional/cli/settings/000254_old-comments.md) | A migration removes the comments of an old template | approved |
 | [F/cli/settings/000255](/specs/requirements/functional/cli/settings/000255_bad-settings.md) | A bad setting stops each command | approved |
 | [F/cli/settings/000256](/specs/requirements/functional/cli/settings/000256_no-switch.md) | The index, the copies and the templates have no switch | approved |
 | [F/cli/settings/000257](/specs/requirements/functional/cli/settings/000257_write-only-on.md) | A command writes only the parts that are on | approved |
 | [F/cli/settings/000258](/specs/requirements/functional/cli/settings/000258_remove-off.md) | spezi install removes the parts that are off | approved |
-| [F/cli/settings/000259](/specs/requirements/functional/cli/settings/000259_flake-off.md) | spezi update keeps flake.nix when flake is off | approved |
+| [F/cli/settings/000259](/specs/requirements/functional/cli/settings/000259_flake-off.md) | spezi update keeps flake.nix when flake is off | removed |
 | [F/cli/settings/000260](/specs/requirements/functional/cli/settings/000260_ci-off.md) | With ci off, a command ignores the GitLab file | approved |
 | [F/cli/settings/000261](/specs/requirements/functional/cli/settings/000261_agents-off.md) | With agents off, spezi check skips the block | approved |
 | [F/cli/settings/000262](/specs/requirements/functional/cli/settings/000262_claude-needs-agents.md) | claude needs agents | approved |
@@ -366,8 +366,8 @@ specs/
 | [F/cli/update/000297](/specs/requirements/functional/cli/update/000297_update-transitive.md) | spezi update follows the new lock of a direct upstream | approved |
 | [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
-| [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update sets the flake input to the new commit | approved |
-| [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | approved |
+| [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | draft |
+| [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | removed |
 | [F/cli/update/000302](/specs/requirements/functional/cli/update/000302_update-stops.md) | spezi update stops in four cases | approved |
 | [F/cli/update/000357](/specs/requirements/functional/cli/update/000357_trial-links.md) | The trial copy holds the content behind a link | approved |
 | [F/cli/update/000358](/specs/requirements/functional/cli/update/000358_write-error-rollback.md) | A write error after Run? restores the project | approved |
