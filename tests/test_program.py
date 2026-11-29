@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import dataclasses
+import os
+import sys
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
 from conftest import Kit, git, write_rule
 
+from spezi import cli
 from spezi.lock import Locked, lock_text, read_lock
 from spezi.project import KIT_REPO
 
@@ -210,3 +214,24 @@ def test_an_older_program_stops_the_update(kit: Kit, project: Path) -> None:
     assert f"this program is the kit at {kit.rev}, older than the kit at {newer}" in result.err
     assert "load a newer program" in result.err
     assert (project / "spezi.lock").read_text(encoding="utf-8") == before
+
+
+def test_git_never_asks_for_a_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each command runs with `GIT_TERMINAL_PROMPT=0`, also over another value (spec 000384)."""
+    seen: list[str | None] = []
+
+    def record(_: object) -> int:
+        """Keep the value of the variable.
+
+        Returns:
+            The exit code 0.
+        """
+        seen.append(os.environ.get("GIT_TERMINAL_PROMPT"))
+        return 0
+
+    monkeypatch.setenv("GIT_TERMINAL_PROMPT", "1")
+    monkeypatch.setattr(cli, "dispatch", record)
+    monkeypatch.setattr(sys, "argv", ["spezi", "check"])
+    with pytest.raises(SystemExit) as stop:
+        cli.main()
+    assert (stop.value.code, seen) == (0, ["0"])

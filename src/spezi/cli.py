@@ -809,8 +809,10 @@ def main() -> None:
     A command that stops prints `spezi: <error>` to stderr, or with `--json` the object
     `{"error": "<error>"}` to stdout (spec 000080), also for an error of the system
     (spec 000366). The exit code is then 1, 2 for `add` without a repository and without a
-    terminal (spec 000317), or 130 after Ctrl+C (spec 000365).
+    terminal (spec 000317), or 130 after Ctrl+C (spec 000365). Git never asks for a user name
+    or a password (spec 000384).
     """
+    os.environ["GIT_TERMINAL_PROMPT"] = "0"
     try:
         args = parser().parse_args()
     except _UsageError as error:

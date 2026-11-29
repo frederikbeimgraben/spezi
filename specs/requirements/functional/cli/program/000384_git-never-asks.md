@@ -2,9 +2,11 @@
 id: "000384"
 title: Git never asks for a user name or a password
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_program.py:test_git_never_asks_for_a_password
 implementation:
   - src/spezi/cli.py
 scope:
