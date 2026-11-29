@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from conftest import Kit, git, write_rule
+from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
 
 def _rule(project: Path, text: str = "A name must be short.") -> Path:
@@ -317,4 +317,17 @@ def test_an_error_of_a_folder_names_only_the_path(kit: Kit, project: Path) -> No
     assert result.code == 1
     assert f"\n{copy.relative_to(project).as_posix()}: the copy does not agree" in (
         f"\n{result.out}"
+    )
+
+
+def test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill(kit: Kit, project: Path) -> None:
+    """The error for a replaced rule in a skill ends with the hint (spec 000356)."""
+    git(project, "add", "-A")
+    replace_spec_first(project)
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert re.search(
+        rf"\.claude/skills/spezi-check/SKILL\.md:\d+: {re.escape(KIT_SPEC_FIRST)} names a rule"
+        r" that a project spec replaces \(000049\); run spezi install",
+        result.out,
     )

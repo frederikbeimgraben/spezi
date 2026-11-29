@@ -45,7 +45,7 @@ from spezi.project import (
     kit_rev,
     kit_source,
 )
-from spezi.refs import for_project
+from spezi.refs import for_project, replacements, resolve_replaced
 
 
 def _files(folder: Path) -> tuple[Path, ...]:
@@ -145,6 +145,31 @@ def _kit_files(project: Project, commit: str) -> None:
         write_mcp(project, commit)
 
 
+def _resolve_skills(project: Project) -> None:
+    """Name the project specs in place of each rule that they replace in each skill (spec 000355).
+
+    Only the references change. The remaining text of a skill stays.
+
+    Args:
+        project: The project.
+    """
+    replaced = replacements(project.load()[0])
+    for path in (
+        sorted(
+            p
+            for folder in sorted((project.root / ".claude" / "skills").glob("spezi-*"))
+            for p in folder.rglob("*.md")
+            if p.is_file()
+        )
+        if replaced and project.config.on("skills")
+        else ()
+    ):
+        text = path.read_text(encoding="utf-8")
+        resolved = resolve_replaced(text, replaced)
+        if resolved != text:
+            write_text(path, resolved)
+
+
 def _own_parts(project: Project) -> tuple[str, ...]:
     """Give the kit itself its MCP entry and `.envrc`, or remove each that is off (spec 000083).
 
@@ -241,6 +266,7 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
     config = fresh.config
     if locked is not None:
         _kit_files(fresh, locked.commit)
+    _resolve_skills(fresh)
     return (
         *(
             line

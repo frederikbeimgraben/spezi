@@ -72,6 +72,7 @@ _REQUIRED = frozenset({"id", "title", "kind", "status", "owner", "updated", "sco
 VERSION = re.compile(r"^[1-9][0-9]*$")
 _MEDIA_TYPE = re.compile(r"^[a-z]+/[a-z0-9.+-]+$")
 _TEST_ENTRY = re.compile(r"^[^:\s]+:[A-Za-z_][A-Za-z0-9_.]*$")
+_SKILLS = ".claude/skills/spezi-"
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _LABEL = re.compile(r"^(Reason|Test):", re.MULTILINE)
 _MUST = re.compile(r"\bmust\b")
@@ -401,6 +402,11 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, Status | None]) -> 
     if ref not in foreign:
         return (f"{rel}: {ref} names no rule in specs/.upstream/ (000047)",)
     match foreign[ref]:
+        case Status.REPLACED if rel.startswith(_SKILLS):
+            return (
+                f"{rel}: {ref} names a rule that a project spec replaces (000049);"
+                " run spezi install",
+            )
         case Status.REPLACED:
             return (f"{rel}: {ref} names a rule that a project spec replaces (000049)",)
         case status if status in IN_FORCE:
