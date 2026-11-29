@@ -2,7 +2,7 @@
 id: "000298"
 title: spezi update of the kit replaces the kit files
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

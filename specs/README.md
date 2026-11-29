@@ -379,7 +379,7 @@ specs/
 | [F/cli/update/000295](/specs/requirements/functional/cli/update/000295_update-message.md) | spezi update gives one line for each repository | approved |
 | [F/cli/update/000296](/specs/requirements/functional/cli/update/000296_update-transitive-lines.md) | spezi update gives one line for each transitive upstream | approved |
 | [F/cli/update/000297](/specs/requirements/functional/cli/update/000297_update-transitive.md) | spezi update follows the new lock of a direct upstream | approved |
-| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | draft |
+| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | approved |
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | replaced |
