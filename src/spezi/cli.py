@@ -445,6 +445,8 @@ type Outcome = tuple[tuple[str, ...], str, tuple[str, ...]]
 def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     """Run `update` in a project, with its editor folders and `install`.
 
+    Each hint comes once, also a migration that runs again in `install` (spec 000282).
+
     Args:
         project: The project.
         args: The parsed command line.
@@ -455,12 +457,16 @@ def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     """
     done, ran, limits = update(project, args.repo, args.ref, ask, args.recursive)
     kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
-    hints = (
-        *(f"{MIGRATED}{d}" for d in ran),
-        *limits,
-        *(update_hint(project.root, kit) if kit else ()),
-        *(ide.refresh(Project.open(project.root)) if kit else ()),
-        *install(Project.open(project.root), same=True),
+    hints = tuple(
+        dict.fromkeys(
+            (
+                *(f"{MIGRATED}{d}" for d in ran),
+                *limits,
+                *(update_hint(project.root, kit) if kit else ()),
+                *(ide.refresh(Project.open(project.root)) if kit else ()),
+                *install(Project.open(project.root), same=True),
+            )
+        )
     )
     text = "\n".join(
         f"updated {repo} to {commit}" if new else f"{repo} is up to date at {commit}"
@@ -483,7 +489,11 @@ def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     name, commit, ran, limits = add(
         project, args.repo, args.ref, tuple(args.include), ask, args.recursive
     )
-    hints = (*(f"{MIGRATED}{d}" for d in ran), *limits, *install(Project.open(project.root)))
+    hints = tuple(
+        dict.fromkeys(
+            (*(f"{MIGRATED}{d}" for d in ran), *limits, *install(Project.open(project.root)))
+        )
+    )
     return (name,), f"added at {commit}", hints
 
 
