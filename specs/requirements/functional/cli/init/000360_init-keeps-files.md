@@ -2,7 +2,7 @@
 id: "000360"
 title: spezi init keeps the files that exist
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

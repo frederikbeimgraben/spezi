@@ -247,7 +247,7 @@ specs/
 | [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | replaced |
 | [F/cli/init/000287](/specs/requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
 | [F/cli/init/000288](/specs/requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in five cases | approved |
-| [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | draft |
+| [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
 | [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
 | [F/cli/init/000370](/specs/requirements/functional/cli/init/000370_init-flake-hints.md) | spezi init shows how to add the devShell | approved |
 | [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | draft |
