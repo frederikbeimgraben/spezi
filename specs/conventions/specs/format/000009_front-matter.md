@@ -2,9 +2,9 @@
 id: "000009"
 title: A spec starts with a YAML front matter
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_check.py:test_a_spec_that_is_not_utf8_is_an_error_and_no_rule
   - tests/test_check.py:test_check_finds_a_day_that_does_not_exist
@@ -38,7 +38,7 @@ The front matter must have these keys, in this order:
 | `implementation` | list of strings or `null` | Only with `status: draft` or `approved`: the paths of the code that implements the rule. `null` while nobody implemented it. |
 | `scope` | list of strings | The paths that the rule applies to. A rule for the code of other projects names `specs/`, because its repository has no such code. |
 
-Reason: One fixed set of keys lets one tool read every spec. The quotes keep the leading zeros,
+Reason: One fixed set of keys lets one tool read every spec. The quotes keep the zeros at the start,
 because YAML reads `000024` as a number. The short form stays the same when a rule moves to a
 different folder (spec 000014).
 

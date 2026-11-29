@@ -67,7 +67,7 @@ specs/
 | [C/specs/decisions/000042](/specs/conventions/specs/decisions/000042_whole-decision.md) | A decision spec has fixed sections | approved |
 | [C/specs/decisions/000109](/specs/conventions/specs/decisions/000109_one-decision.md) | A decision spec records one decision | approved |
 | [C/specs/format/000008](/specs/conventions/specs/format/000008_copy-the-template.md) | A new spec starts as a copy of the template | approved |
-| [C/specs/format/000009](/specs/conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | approved |
+| [C/specs/format/000009](/specs/conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | draft |
 | [C/specs/format/000010](/specs/conventions/specs/format/000010_status.md) | The status shows the approval | approved |
 | [C/specs/format/000011](/specs/conventions/specs/format/000011_one-rule-per-file.md) | One file holds one rule | approved |
 | [C/specs/format/000012](/specs/conventions/specs/format/000012_rule-id.md) | The rule ID has kind, path and number | approved |
@@ -115,7 +115,7 @@ specs/
 | [C/specs/protocols/000027](/specs/conventions/specs/protocols/000027_whole-format.md) | A protocol spec has fixed sections | approved |
 | [C/specs/protocols/000028](/specs/conventions/specs/protocols/000028_schema-file.md) | A JSON format has a JSON Schema file beside its spec | approved |
 | [C/specs/protocols/000029](/specs/conventions/specs/protocols/000029_checked-example.md) | The example of a JSON format matches its schema | approved |
-| [C/specs/protocols/000030](/specs/conventions/specs/protocols/000030_breaking-change.md) | A breaking change of a format is a new protocol spec | approved |
+| [C/specs/protocols/000030](/specs/conventions/specs/protocols/000030_breaking-change.md) | A breaking change of a format is a new protocol spec | draft |
 | [C/specs/protocols/000031](/specs/conventions/specs/protocols/000031_code-against-schema.md) | A test checks the output of the code against the schema | approved |
 | [C/specs/protocols/000032](/specs/conventions/specs/protocols/000032_protocols-key.md) | A rule names the formats that it uses | approved |
 | [C/specs/protocols/000138](/specs/conventions/specs/protocols/000138_one-format.md) | A protocol spec describes one format | approved |
@@ -126,9 +126,9 @@ specs/
 | [C/specs/protocols/000143](/specs/conventions/specs/protocols/000143_schema-table.md) | A format that is not JSON has a table in Schema | approved |
 | [C/specs/protocols/000144](/specs/conventions/specs/protocols/000144_json-is-schema.md) | Each JSON file below protocols is a schema file | approved |
 | [C/specs/protocols/000145](/specs/conventions/specs/protocols/000145_example-matches-schema.md) | A JSON example matches its schema | approved |
-| [C/specs/protocols/000146](/specs/conventions/specs/protocols/000146_version-number.md) | The version of a format is a whole number from 1 | approved |
+| [C/specs/protocols/000146](/specs/conventions/specs/protocols/000146_version-number.md) | The version of a format is a whole number from 1 | draft |
 | [C/specs/protocols/000147](/specs/conventions/specs/protocols/000147_compatible-in-place.md) | A compatible change keeps the spec and its version | approved |
-| [C/specs/protocols/000148](/specs/conventions/specs/protocols/000148_old-format-replaced.md) | The old format is replaced when the product drops it | approved |
+| [C/specs/protocols/000148](/specs/conventions/specs/protocols/000148_old-format-replaced.md) | The old format is replaced when the product drops it | draft |
 | [C/specs/protocols/000149](/specs/conventions/specs/protocols/000149_compatible-changes.md) | Only two changes of a format are compatible | approved |
 | [C/specs/protocols/000150](/specs/conventions/specs/protocols/000150_test-makes-format.md) | The test makes the format with the code | approved |
 | [C/specs/protocols/000151](/specs/conventions/specs/protocols/000151_test-reads-fixture.md) | The test of a read format validates its fixture | approved |
@@ -220,14 +220,14 @@ specs/
 | [F/cli/check/000213](/specs/requirements/functional/cli/check/000213_check-line-order.md) | spezi check prints the errors before the warnings | approved |
 | [F/cli/check/000214](/specs/requirements/functional/cli/check/000214_check-count-line.md) | The last line of spezi check counts the rules and the findings | approved |
 | [F/cli/check/000215](/specs/requirements/functional/cli/check/000215_check-error-line.md) | An error line names the path and the line | approved |
-| [F/cli/check/000216](/specs/requirements/functional/cli/check/000216_check-path-line.md) | An error of a folder names only the path | approved |
+| [F/cli/check/000216](/specs/requirements/functional/cli/check/000216_check-path-line.md) | An error of a folder names only the path | draft |
 | [F/cli/check/000217](/specs/requirements/functional/cli/check/000217_check-exit-code.md) | spezi check exits with 1 for an error | approved |
 | [F/cli/check/000218](/specs/requirements/functional/cli/check/000218_check-no-write.md) | spezi check changes no file | approved |
 | [F/cli/check/000219](/specs/requirements/functional/cli/check/000219_check-offline.md) | spezi check needs no network | approved |
 | [F/cli/check/000338](/specs/requirements/functional/cli/check/000338_ste-not-copies.md) | The check of ASD-STE100 skips the copies | approved |
 | [F/cli/check/000339](/specs/requirements/functional/cli/check/000339_ste-switch.md) | ste = false turns off the check of ASD-STE100 | approved |
 | [F/cli/check/000340](/specs/requirements/functional/cli/check/000340_ste-prose.md) | The check of ASD-STE100 reads only the prose | approved |
-| [F/cli/check/000341](/specs/requirements/functional/cli/check/000341_ste-words.md) | A word and a sentence have fixed limits | approved |
+| [F/cli/check/000341](/specs/requirements/functional/cli/check/000341_ste-words.md) | A word and a sentence have fixed limits | draft |
 | [F/cli/check/000342](/specs/requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
@@ -247,16 +247,16 @@ specs/
 | [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | replaced |
 | [F/cli/init/000287](/specs/requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
 | [F/cli/init/000288](/specs/requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in five cases | approved |
-| [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
+| [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | draft |
 | [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
 | [F/cli/init/000370](/specs/requirements/functional/cli/init/000370_init-flake-hints.md) | spezi init shows how to add the devShell | approved |
-| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
+| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | draft |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
-| [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
+| [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | draft |
 | [F/cli/install/000377](/specs/requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | approved |
 | [F/cli/list/000072](/specs/requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
 | [F/cli/list/000227](/specs/requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
@@ -265,7 +265,7 @@ specs/
 | [F/cli/list/000230](/specs/requirements/functional/cli/list/000230_list-mcp-kind.md) | The MCP tool list takes an optional kind | approved |
 | [F/cli/lsp/000088](/specs/requirements/functional/cli/lsp/000088_language-server.md) | spezi lsp runs the language server | approved |
 | [F/cli/lsp/000322](/specs/requirements/functional/cli/lsp/000322_lsp-diagnostics.md) | The language server shows each finding of the check | approved |
-| [F/cli/lsp/000323](/specs/requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | approved |
+| [F/cli/lsp/000323](/specs/requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | draft |
 | [F/cli/lsp/000324](/specs/requirements/functional/cli/lsp/000324_lsp-check-times.md) | The language server checks at three times | approved |
 | [F/cli/lsp/000325](/specs/requirements/functional/cli/lsp/000325_lsp-reference.md) | A reference in the editor is a rule ID or a spec reference | approved |
 | [F/cli/lsp/000326](/specs/requirements/functional/cli/lsp/000326_lsp-hover.md) | The hover shows the rule | approved |
@@ -352,7 +352,7 @@ specs/
 | [F/cli/search/000231](/specs/requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
 | [F/cli/search/000232](/specs/requirements/functional/cli/search/000232_queries-no-write.md) | A query writes no file | approved |
 | [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | approved |
-| [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | approved |
+| [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | draft |
 | [F/cli/settings/000253](/specs/requirements/functional/cli/settings/000253_template-no-comment.md) | The template of spezi.toml has no comment | approved |
 | [F/cli/settings/000254](/specs/requirements/functional/cli/settings/000254_old-comments.md) | A migration removes the comments of an old template | approved |
 | [F/cli/settings/000255](/specs/requirements/functional/cli/settings/000255_bad-settings.md) | A bad setting stops each command | approved |
@@ -363,7 +363,7 @@ specs/
 | [F/cli/settings/000260](/specs/requirements/functional/cli/settings/000260_ci-off.md) | With ci off, a command ignores the GitLab file | approved |
 | [F/cli/settings/000261](/specs/requirements/functional/cli/settings/000261_agents-off.md) | With agents off, spezi check skips the block | approved |
 | [F/cli/settings/000262](/specs/requirements/functional/cli/settings/000262_claude-needs-agents.md) | claude needs agents | approved |
-| [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | approved |
+| [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | draft |
 | [F/cli/setup-ide/000089](/specs/requirements/functional/cli/setup-ide/000089_setup-ide.md) | spezi setup-ide adds the language server to Zed or VS Code | approved |
 | [F/cli/setup-ide/000330](/specs/requirements/functional/cli/setup-ide/000330_ide-start.md) | The extension starts spezi lsp | approved |
 | [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | approved |
@@ -379,7 +379,7 @@ specs/
 | [F/cli/update/000295](/specs/requirements/functional/cli/update/000295_update-message.md) | spezi update gives one line for each repository | approved |
 | [F/cli/update/000296](/specs/requirements/functional/cli/update/000296_update-transitive-lines.md) | spezi update gives one line for each transitive upstream | approved |
 | [F/cli/update/000297](/specs/requirements/functional/cli/update/000297_update-transitive.md) | spezi update follows the new lock of a direct upstream | approved |
-| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
+| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | draft |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | approved |
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | replaced |
@@ -398,7 +398,7 @@ specs/
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary passes | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |
 | [W/kit/release/000208](/specs/workflow/kit/release/000208_flake-version.md) | The flake sets the version from the commit | approved |
-| [W/kit/release/000376](/specs/workflow/kit/release/000376_own-commit.md) | Each build of the program knows its own commit | approved |
+| [W/kit/release/000376](/specs/workflow/kit/release/000376_own-commit.md) | Each build of the program knows its own commit | draft |
 | [W/kit/tests/000096](/specs/workflow/kit/tests/000096_parallel-tests.md) | The tests of the kit run in parallel | approved |
 | [W/kit/tests/000347](/specs/workflow/kit/tests/000347_xdist-in-shell.md) | The development shell has pytest-xdist | approved |
 | [W/kit/tests/000348](/specs/workflow/kit/tests/000348_test-isolation.md) | A test uses only its own files | approved |
