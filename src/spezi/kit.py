@@ -43,7 +43,7 @@ from spezi.project import (
     kit_source,
     read_config,
 )
-from spezi.refs import for_project
+from spezi.refs import for_project, replacements, resolve_replaced
 from spezi.review import broken_references, rules_in
 from spezi.settings import (
     FORGES,
@@ -453,15 +453,19 @@ def skills(source: Path) -> tuple[Path, ...]:
     return tuple(sorted(p for p in folder.glob("spezi-*") if p.is_dir())) if folder.is_dir() else ()
 
 
-def _stage_skill(skill: Path, staging: Path, project: Project) -> Path:
+def _stage_skill(
+    skill: Path, staging: Path, project: Project, replaced: Mapping[str, tuple[str, ...]]
+) -> Path:
     """Copy a skill of the kit to a staging folder in the form for the project (spec 000017).
 
-    The copy of the project then changes only when the text for the project changes.
+    The copy of the project then changes only when the text for the project changes. A rule
+    that a project spec replaces gives its place to that spec (spec 000355).
 
     Args:
         skill: The skill folder of the kit.
         staging: An empty temporary folder.
         project: The project.
+        replaced: The project specs that replace each rule of a copy.
 
     Returns:
         The copy of the skill.
@@ -470,7 +474,9 @@ def _stage_skill(skill: Path, staging: Path, project: Project) -> Path:
     shutil.copytree(skill, target)
     for path in sorted(target.rglob("*.md")):
         path.write_text(
-            for_project(project.config.upstream, path.read_text(encoding="utf-8")),
+            resolve_replaced(
+                for_project(project.config.upstream, path.read_text(encoding="utf-8")), replaced
+            ),
             encoding="utf-8",
         )
     return target
@@ -603,10 +609,11 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
         gitlab_root_text(project.root) if forge == Forge.GITLAB and config.on("ci") else None
     )
     replace_tree(templates(source), project.templates_dir)
+    replaced = replacements(project.load()[0])
     with tempfile.TemporaryDirectory() as staging:
         for skill in skills(source) if config.on("skills") else ():
             replace_tree(
-                _stage_skill(skill, Path(staging), project),
+                _stage_skill(skill, Path(staging), project, replaced),
                 project.root / ".claude" / "skills" / skill.name,
             )
     branch = config.base_ref.removeprefix("origin/")
@@ -1393,12 +1400,13 @@ def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path
             for rel in _rel_files(project.root / ".claude" / "skills" / skill)
         ),
     )
+    replaced = replacements(project.load()[0])
     differs = tuple(
         (local, new, bases, rel)
         for local, new, bases, rel in pairs
         if local.read_text(encoding="utf-8")
         != (
-            _project_form(project, local, new.read_text(encoding="utf-8"))
+            _project_form(project, local, new.read_text(encoding="utf-8"), replaced)
             if new.is_file()
             else None
         )
@@ -1409,33 +1417,39 @@ def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path
         return {
             local: (
                 local.read_text(encoding="utf-8"),
-                _project_form(project, local, new.read_text(encoding="utf-8"))
+                _project_form(project, local, new.read_text(encoding="utf-8"), replaced)
                 if new.is_file()
                 else "",
             )
             for local, new, bases, rel in differs
             if local.read_text(encoding="utf-8")
             not in tuple(
-                _project_form(project, local, (before / base / rel).read_text(encoding="utf-8"))
+                _project_form(
+                    project, local, (before / base / rel).read_text(encoding="utf-8"), replaced
+                )
                 for base in bases
                 if (before / base / rel).is_file()
             )
         }
 
 
-def _project_form(project: Project, path: Path, text: str) -> str:
+def _project_form(
+    project: Project, path: Path, text: str, replaced: Mapping[str, tuple[str, ...]]
+) -> str:
     """Return a text of the kit as the project holds it.
 
     Args:
         project: The project.
         path: The file of the project.
         text: The text of the kit.
+        replaced: The project specs that replace each rule of a copy.
 
     Returns:
-        The text with the foreign short form for a skill (spec 000017), else the text as it is.
+        The text with the foreign short form and the replacing project specs for a skill
+        (spec 000017, 000355), else the text as it is.
     """
     return (
-        for_project(project.config.upstream, text)
+        resolve_replaced(for_project(project.config.upstream, text), replaced)
         if path.is_relative_to(project.root / ".claude" / "skills") and path.suffix == ".md"
         else text
     )

@@ -226,6 +226,7 @@ specs/
 | [F/cli/check/000342](/specs/requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
+| [F/cli/check/000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
 | [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
@@ -247,6 +248,7 @@ specs/
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
+| [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
 | [F/cli/list/000072](/specs/requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
 | [F/cli/list/000227](/specs/requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
 | [F/cli/list/000228](/specs/requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | approved |

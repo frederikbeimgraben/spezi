@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import re
 import subprocess
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from spezi.project import KIT_REPO, LONG_LOCAL, NUMBER, PREFIXES, REPO
+from spezi.project import IN_FORCE, KIT_REPO, LONG_LOCAL, NUMBER, PREFIXES, REPO, Spec
 
 SPEC_REF = re.compile(r"\(spec ([^()\n]*)\)")
 ITEM = re.compile(rf"(?:{REPO}:)?{NUMBER}")
@@ -201,6 +201,54 @@ def for_project(upstream: Collection[str], text: str) -> str:
         the text as it is, for the kit itself.
     """
     return kit_form(text) if KIT_REPO in upstream else text
+
+
+def replacements(specs: Iterable[Spec]) -> Mapping[str, tuple[str, ...]]:
+    """Return the project specs that replace each rule of a copy (spec 000355).
+
+    Args:
+        specs: The specs of the project.
+
+    Returns:
+        The numbers of the specs in force that name the rule in `replaces`, sorted, by the
+        short form of the rule.
+    """
+    pairs = tuple(
+        (entry, s.number)
+        for s in specs
+        if s.status in IN_FORCE
+        for entry in s.entries("replaces") or ()
+        if ":" in entry
+    )
+    return {
+        rule: tuple(sorted({n for r, n in pairs if r == rule})) for rule in {r for r, _ in pairs}
+    }
+
+
+def resolve_replaced(text: str, replaced: Mapping[str, tuple[str, ...]]) -> str:
+    """Name the project specs in place of each rule of a copy that they replace (spec 000355).
+
+    A reference with such a rule gets its items sorted, without a number two times.
+
+    Args:
+        text: A text, for example a skill.
+        replaced: The project specs that replace each rule, from `replacements`.
+
+    Returns:
+        The text with the changed references.
+    """
+    return SPEC_REF.sub(
+        lambda m: (
+            "(spec "
+            + ", ".join(
+                sorted({n for part, _ in _parts(m[1], 0) for n in replaced.get(part, (part,))})
+            )
+            + ")"
+            if any(part in replaced for part, _ in _parts(m[1], 0))
+            else m[0]
+        ),
+        text,
+    )
 
 
 def markdown_files(root: Path, *, new: bool = False) -> tuple[str, ...]:
