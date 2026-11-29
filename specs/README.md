@@ -304,6 +304,7 @@ specs/
 | [F/cli/output/000250](/specs/requirements/functional/cli/output/000250_changed-object.md) | An object of changed has a mark and a path | approved |
 | [F/cli/output/000251](/specs/requirements/functional/cli/output/000251_json-stop.md) | A stop with --json gives an error object | approved |
 | [F/cli/output/000252](/specs/requirements/functional/cli/output/000252_json-path.md) | A path in JSON is relative | approved |
+| [F/cli/output/000365](/specs/requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | draft |
 | [F/cli/questions/000085](/specs/requirements/functional/cli/questions/000085_questions.md) | init, add and update ask questions on a terminal | approved |
 | [F/cli/questions/000311](/specs/requirements/functional/cli/questions/000311_show-proposal.md) | Each question shows its proposal | approved |
 | [F/cli/questions/000312](/specs/requirements/functional/cli/questions/000312_argument-wins.md) | A value of the command line replaces its question | approved |
