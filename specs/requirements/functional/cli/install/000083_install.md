@@ -53,8 +53,8 @@ only in step 3 and step 4. It must do these steps in this order:
    files (spec 000077) and then the report of the check. End with the exit code 1 when the check
    finds errors.
 
-Reason: One command makes a fresh clone, a changed copy or a missing file current, and writes
-each file that the check needs. Only `spezi update` and `spezi add` change a `ref`, so a
+Reason: One command makes a fresh clone or a changed copy current. It writes each file that is not
+there and each file that the check needs. Only `spezi update` and `spezi add` change a `ref`, so a
 version never changes by accident.
 
 Test: `tests/test_install.py`.
