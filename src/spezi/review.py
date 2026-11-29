@@ -191,8 +191,11 @@ def init_summary(
     width = max(len(name) for name, _ in rows) + 2
     lock = read_lock(after.root)
     copies = (
-        f"{kit}: {after.config.upstream.get(kit) or '-'} ({_short(_commit(lock, kit))}), "
-        f"{_count(after, kit)} rules",
+        *(
+            f"{repo}: {after.config.upstream.get(repo) or '-'} ({_short(_commit(lock, repo))}), "
+            f"{_count(after, repo)} rules"
+            for repo in (kit, *sorted(r for r in after.config.upstream if r != kit))
+        ),
         *(
             f"{repo}: {_short(entry.commit)}, {_count(after, repo)} rules via "
             f"{', '.join(entry.via)}"

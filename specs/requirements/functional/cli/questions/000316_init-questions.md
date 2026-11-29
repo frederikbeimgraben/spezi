@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_known.py:test_init_adds_the_chosen_known_repository
   - tests/test_questions.py:test_init_writes_the_answers
   - tests/test_questions.py:test_init_asks_the_switches_first
   - tests/test_questions.py:test_init_without_ci_asks_no_forge
@@ -32,7 +33,7 @@ scope:
 | `code_dirs`, a checklist of the top folders that git tracks, without hidden folders and `specs/` | The folders with a file of the default `code_suffixes` |
 | `code_suffixes`, a checklist of the default types and the types in the chosen `code_dirs` | The types that the chosen `code_dirs` have. Without `code_dirs`, no question and the default types. |
 | `repo`, the full name of the project | The name from the URL of `git remote origin`, else empty. Empty gives no `repo`. |
-| The transitive upstreams of the kit to copy (spec 000092), when `-r` is not given: a checklist of the repositories in the `spezi.lock` of the kit without `repo` | None. With `-r`, all without a question. |
+| The repositories to add: a checklist of the repositories of `repositories/` (spec 000381) with their `description` | None. Each chosen repository gets the `ref` that `spezi add` proposes (spec 000303), the folders of its `include` and each of its transitive upstreams (spec 000092), without a question. |
 | The login of the user, only when `git config <forge>.user` has no value. Without a forge, the key is `spezi.user`. | Empty. A login goes to `git config --local` with the same key. |
 | For a `CLAUDE.md` without `@AGENTS.md`: add the line? | No |
 

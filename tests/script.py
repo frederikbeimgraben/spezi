@@ -56,19 +56,27 @@ class Script:
         """
         self.shown.append(text)
 
-    def select(self, message: str, choices: tuple[str, ...], default: str | None) -> str:
+    def select(
+        self,
+        message: str,
+        choices: tuple[str, ...],
+        default: str | None,
+        disabled: tuple[str, ...] = (),
+    ) -> str:
         """Return the next answer.
 
         Args:
             message: The question.
             choices: The choices.
             default: The proposal.
+            disabled: The choices that the user cannot take.
 
         Returns:
             The answer.
         """
         answer = self._next(message, default)
         assert answer in choices, (answer, choices)
+        assert answer not in disabled, (answer, disabled)
         return str(answer)
 
     def checkbox(self, message: str, choices: tuple[tuple[str, bool], ...]) -> tuple[str, ...]:
