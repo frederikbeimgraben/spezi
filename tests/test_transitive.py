@@ -263,3 +263,17 @@ def test_check_names_a_lock_that_is_no_toml(kit: Kit, project: Path) -> None:
     assert "no entry for" not in result.out
     fixed = kit.run(project, "install", "--raw")
     assert fixed.code == 0, fixed.out + fixed.err
+
+
+def test_a_conflict_in_the_trial_run_stops_before_run(
+    kit: Kit, project: Path, tmp_path: Path
+) -> None:
+    """Two commits of one upstream in the trial run stop before `Run?`, also with -y (000386)."""
+    more, _, _ = _repos(kit, tmp_path)
+    assert more.run(project, "add", MID, "main", "-r", "--raw").code == 0
+    before = (project / "spezi.toml").read_text(encoding="utf-8")
+    result = more.run(project, "add", OTHER, "main", "-r", "-y", "--raw")
+    assert result.code == 1
+    assert "has different commits" in result.err
+    assert "no file changed" in result.err
+    assert (project / "spezi.toml").read_text(encoding="utf-8") == before
