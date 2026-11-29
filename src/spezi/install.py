@@ -104,11 +104,62 @@ def _kit_text(project: Project, src: Path, dst: Path) -> str:
     return for_project(project.config.upstream, text) if skill else text
 
 
+KIT_FILES = (
+    ".claude/skills/spezi-adopt/SKILL.md",
+    ".claude/skills/spezi-approve/SKILL.md",
+    ".claude/skills/spezi-check/SKILL.md",
+    ".claude/skills/spezi-structure/SKILL.md",
+    ".claude/skills/spezi-write/SKILL.md",
+    "specs/.templates/TEMPLATE-decision.md",
+    "specs/.templates/TEMPLATE-protocol.md",
+    "specs/.templates/TEMPLATE-structure.md",
+    "specs/.templates/TEMPLATE.md",
+)
+"""The templates and the skill files of the kit, for a program that does not hold them.
+
+The package from PyPI and each binary hold no file of the kit (spec 000398). With these names,
+such a program finds a missing file without the network (spec 000291).
+"""
+
+
+def _named_missing(project: Project) -> bool:
+    """Tell if a template, or a skill file when `skills` is on, of `KIT_FILES` is missing.
+
+    Args:
+        project: The project.
+
+    Returns:
+        True when one of these files does not exist in the project.
+    """
+    return any(
+        not (project.root / name).exists()
+        for name in KIT_FILES
+        if project.config.on("skills") or not name.startswith(".claude/")
+    )
+
+
+def _own_source(project: Project, commit: str) -> Path | None:
+    """Return the folder of this program when the files of the kit can come from it.
+
+    Args:
+        project: The project.
+        commit: The commit of the kit in `spezi.lock`.
+
+    Returns:
+        The folder of a program that holds the files of the kit, when it is the kit at `commit`
+        or when no file is missing. Else None: the files come from the kit repository.
+    """
+    own = kit_source()
+    holds = templates(own).is_dir()
+    return own if holds and (kit_rev() == commit or not _missing(own, project)) else None
+
+
 def _kit_files(project: Project, commit: str) -> None:
     """Write each missing template, and each missing skill, CI file and MCP entry that is on.
 
-    The files come from this program when it is the kit at `commit`, else from a checkout of the
-    kit at `commit`, which the command fetches only when a file is missing.
+    The files come from this program when it holds them and is the kit at `commit`. Else they
+    come from a checkout of the kit at `commit`, which the command fetches only when a file is
+    missing (spec 000398).
 
     Args:
         project: The project.
@@ -116,13 +167,11 @@ def _kit_files(project: Project, commit: str) -> None:
     """
     forge = project.config.forge
     check_forge(project.root, forge, project.config.on("ci"))
+    own = _own_source(project, commit)
+    fetch = own is None and (templates(kit_source()).is_dir() or _named_missing(project))
     with ExitStack() as stack:
-        source = (
-            kit_source()
-            if kit_rev() == commit or not _missing(kit_source(), project)
-            else stack.enter_context(checkout(KIT_REPO, commit))
-        )
-        for src, dst in _missing(source, project):
+        source = stack.enter_context(checkout(KIT_REPO, commit)) if fetch else own
+        for src, dst in () if source is None else _missing(source, project):
             write_text(dst, _kit_text(project, src, dst))
     job = ci_file(forge, project.config.on("ci"))
     branch = project.config.base_ref.removeprefix("origin/")

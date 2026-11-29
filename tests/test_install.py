@@ -10,9 +10,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first
+from conftest import KIT_SPEC_FIRST, ROOT, Kit, git, replace_spec_first
 
 from spezi import start
+from spezi.install import KIT_FILES
 from spezi.kit import tracked
 from spezi.start import start_command
 
@@ -288,3 +289,37 @@ def test_tracked_gives_a_folder_with_an_umlaut_as_it_is(tmp_path: Path) -> None:
     subprocess.run(("git", "init", "-q"), cwd=tmp_path, check=True)
     subprocess.run(("git", "add", "-A"), cwd=tmp_path, check=True)
     assert tracked(tmp_path) == ("grün/a.py",)
+
+
+def test_a_program_without_the_kit_files_loads_them_from_the_kit(kit: Kit, empty: Path) -> None:
+    """A program that holds no file of the kit writes the templates and skills (spec 000398)."""
+    bare = replace(kit, env={**kit.env, "SPEZI_KIT_SOURCE": str(empty.parent / "no-kit")})
+    result = bare.run(empty, "init", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert all((empty / name).is_file() for name in KIT_FILES)
+    (empty / "specs/.templates/TEMPLATE.md").unlink()
+    again = bare.run(empty, "install", "--raw")
+    assert again.code == 0, again.out + again.err
+    assert "A specs/.templates/TEMPLATE.md" in _changes(again.out)
+
+
+def test_a_program_without_the_kit_files_installs_without_network(kit: Kit, empty: Path) -> None:
+    """With each file of the kit there, such a program reads no repository (spec 000291)."""
+    bare = replace(kit, env={**kit.env, "SPEZI_KIT_SOURCE": str(empty.parent / "no-kit")})
+    assert bare.run(empty, "init", "--forge", "github", "--raw").code == 0
+    away = empty.parent / "no-repository"
+    offline = replace(bare, env={**bare.env, "GIT_CONFIG_KEY_0": f"url.{away}.insteadOf"})
+    result = offline.run(empty, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert not _changes(result.out)
+
+
+def test_the_names_of_the_kit_files_are_the_files_of_the_kit() -> None:
+    """`KIT_FILES` names each template and each skill file of the kit (spec 000398)."""
+    found = sorted(
+        path.relative_to(ROOT).as_posix()
+        for folder in (ROOT / ".claude/skills", ROOT / "specs/.templates")
+        for path in folder.rglob("*")
+        if path.is_file()
+    )
+    assert list(KIT_FILES) == found
