@@ -35,6 +35,7 @@ from spezi.project import (
     KIT_REPO,
     OLD_KIT_REPO,
     REPO,
+    SELF_ERROR,
     TEMPLATES,
     Config,
     Forge,
@@ -2405,7 +2406,8 @@ def add(
         The repository, the commit of the new copy, the migrations that ran, and the hints.
 
     Raises:
-        KitError: The repository is in `spezi.toml` already, or git fails.
+        KitError: The repository is in `spezi.toml` already, it is the project itself
+            (spec 000396), or git fails.
         NoRepoError: No repository and no terminal (spec 000317).
     """
     questions = ask or Proposals()
@@ -2413,6 +2415,8 @@ def add(
     _check_repo(name)
     if name in project.config.upstream:
         raise KitError(f"{name} is in spezi.toml; run spezi update {name} <ref>")
+    if name == project.config.repo:
+        raise KitError(SELF_ERROR.format(name=name))
     folders = normal_include(include)
     wanted = ref or (
         choose_ref(questions, name, default_ref(name))

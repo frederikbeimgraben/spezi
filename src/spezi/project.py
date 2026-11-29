@@ -119,6 +119,7 @@ FOLDER = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FILE_NAME = re.compile(r"^[0-9]{6}_[a-z0-9]+(-[a-z0-9]+)*\.md$")
 REPO = r"[a-z0-9.-]+\.[a-z]+(?:/[A-Za-z0-9_.-]+){2,}"
 SUFFIX_ERROR = "code_suffixes must start with a dot, for example .rs"
+SELF_ERROR = "{name} is this project (repo in spezi.toml); a project cannot add itself"
 """The error of a file type without a dot (spec 000078, 000267)."""
 _TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
@@ -709,8 +710,8 @@ def _load_toml(path: Path) -> Mapping[str, object]:
 def project_config(path: Path) -> Config:
     """Read `spezi.toml` of the project, and fail on a pair of settings that do not fit.
 
-    The pairs are `claude` without `agents` (spec 000079) and the CI job without a forge
-    (spec 000255).
+    The pairs are `claude` without `agents` (spec 000079), the CI job without a forge
+    (spec 000255) and a table for `repo`, the project itself (spec 000396).
 
     The `spezi.toml` of an upstream has no CI job here, so it does not need a forge.
 
@@ -721,12 +722,14 @@ def project_config(path: Path) -> Config:
         The settings.
 
     Raises:
-        ConfigError: The file has `features.claude` on and `features.agents` off, or
-            `features.ci` on and no `forge`.
+        ConfigError: The file has `features.claude` on and `features.agents` off,
+            `features.ci` on and no `forge`, or a table for `repo`.
     """
     config = read_config(path)
     if config.on("claude") and not config.on("agents"):
         raise ConfigError("spezi.toml: features.claude needs features.agents")
+    if config.repo in config.upstream:
+        raise ConfigError(f"spezi.toml: {SELF_ERROR.format(name=config.repo)}")
     if path.is_file() and config.on("ci") and config.forge is None:
         raise ConfigError("spezi.toml: features.ci needs a forge; set forge or features.ci = false")
     return config
