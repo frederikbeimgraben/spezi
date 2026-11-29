@@ -14,8 +14,8 @@ scope:
 # Git never asks for a user name or a password
 
 Each command of `spezi` must run git with the environment variable `GIT_TERMINAL_PROMPT=0`,
-also when the variable has a different value. When git needs a user name or a password and no
-credential helper gives it, git must fail and the command must stop with the error of git.
+also when the variable has a different value. Git must not wait for input. When git needs a user
+name or a password and no credential helper gives it, the command must stop with the error of git.
 
 Reason: A wrong repository name makes git ask for a user name in the terminal, also with `-y`.
 In the menu of `spezi configure`, git asks at each key, because the check of the repository name
