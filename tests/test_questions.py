@@ -227,6 +227,35 @@ def test_init_without_ci_asks_no_forge(kit: Kit, empty: Path) -> None:
     assert not (empty / ".github").exists()
 
 
+def test_init_in_a_subfolder_turns_ci_off(kit: Kit, empty: Path) -> None:
+    """Below the root of git, init warns, turns ci off and keeps .claude (spec 000397)."""
+    sub = empty / "app"
+    sub.mkdir()
+    result = kit.run(sub, "init", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert (
+        f"warning: {sub.resolve()} is not the root of the git repository {empty.resolve()};"
+        " features.ci is off, because the forge runs only the CI files in the root"
+    ) in result.out
+    config = _config(sub)
+    assert config["features"]["ci"] is False  # type: ignore[index]
+    assert config["forge"] == "github"
+    assert (sub / ".claude").is_dir()
+    assert not (sub / ".github").exists()
+    assert not (empty / ".github").exists()
+
+
+def test_init_in_a_subfolder_does_not_offer_ci(kit: Kit, empty: Path) -> None:
+    """Below the root of git, the checklist of the parts has no ci (spec 000397)."""
+    sub = empty / "app"
+    sub.mkdir()
+    script = Script([PROPOSAL, PROPOSAL, PROPOSAL, PROPOSAL, "", True])
+    with inside(kit.env, sub):
+        cli.init_project(sub, None, script)
+    assert script.asked[:2] == ["Parts of the kit?", "Base branch (base_ref)?"]
+    assert any("is not the root of the git repository" in text for text in script.shown)
+
+
 def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
     """An answer no to Run? stops init before it changes a file."""
     script = Script([PROPOSAL, "github", PROPOSAL, PROPOSAL, PROPOSAL, "", False])

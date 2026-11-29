@@ -1364,20 +1364,45 @@ def suffix_choices(
     return tuple((s, s in found) for s in sorted(default | found))
 
 
-def _features_answer(ask: Ask) -> tuple[str, ...]:
+def _features_answer(ask: Ask, offered: tuple[str, ...] = FEATURES) -> tuple[str, ...]:
     """Ask for the parts of the kit until `claude` comes only with `agents` (spec 000084).
 
     Args:
         ask: The questions.
+        offered: The parts to choose from.
 
     Returns:
         The parts that are on.
     """
-    picked = ask.checkbox("Parts of the kit?", tuple((f, True) for f in FEATURES))
+    picked = ask.checkbox("Parts of the kit?", tuple((f, True) for f in offered))
     if "claude" in picked and "agents" not in picked:
         ask.show("claude needs agents: CLAUDE.md imports AGENTS.md")
-        return _features_answer(ask)
+        return _features_answer(ask, offered)
     return picked
+
+
+def subfolder_warning(root: Path) -> tuple[str, ...]:
+    """Return the warning for a project below the root of its git repository (spec 000397).
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        The warning, or nothing at the root of the git repository or outside git.
+    """
+    try:
+        top = Path(run_command("git", "rev-parse", "--show-toplevel", cwd=root).strip()).resolve()
+    except KitError:
+        return ()
+    here = root.resolve()
+    return (
+        ()
+        if top == here
+        else (
+            f"warning: {here} is not the root of the git repository {top}; features.ci is off,"
+            " because the forge runs only the CI files in the root",
+        )
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -1457,7 +1482,13 @@ def _repo_answer(text: str) -> str | None:
     return None if not text or re.fullmatch(REPO, text) else "type <host>/<group>/.../<repo>"
 
 
-def _ask_start(root: Path, forge: Forge | None, ask: Ask, known: tuple[Known, ...] = ()) -> Start:
+def _ask_start(
+    root: Path,
+    forge: Forge | None,
+    ask: Ask,
+    known: tuple[Known, ...] = (),
+    warnings: tuple[str, ...] = (),
+) -> Start:
     """Ask the questions of `init`, or take their proposals (spec 000085, 000316).
 
     Args:
@@ -1465,6 +1496,8 @@ def _ask_start(root: Path, forge: Forge | None, ask: Ask, known: tuple[Known, ..
         forge: The forge of `--forge`, or None.
         ask: The questions.
         known: The known repositories (spec 000381).
+        warnings: The warning for a project below the root of its git repository, which turns
+            `ci` off (spec 000397).
 
     Returns:
         The answers.
@@ -1472,7 +1505,9 @@ def _ask_start(root: Path, forge: Forge | None, ask: Ask, known: tuple[Known, ..
     Raises:
         KitError: The forge is unknown without a terminal.
     """
-    features = _features_answer(ask)
+    for warning in warnings:
+        ask.show(warning)
+    features = _features_answer(ask, tuple(f for f in FEATURES if not (warnings and f == "ci")))
     found = forge or (_forge_answer(root, ask) if "ci" in features else None)
     base = ask.text(
         "Base branch (base_ref)?", _remote_base(root), lambda t: None if t else "type a branch"
@@ -1655,7 +1690,8 @@ class InitPlan:
         ref: The ref of the kit.
         commit: The commit of the kit.
         start: The answers.
-        kept: The hint for each file of the kit that exists before `init` (spec 000360).
+        kept: The warning for a folder below the root of git (spec 000397), and the hint for
+            each file of the kit that exists before `init` (spec 000360).
     """
 
     source: Path
@@ -1690,9 +1726,10 @@ def planned_init(root: Path, forge: Forge | None, ask: Ask | None = None) -> Gen
         check_program(history, commit)
         if not templates(source).is_dir():
             raise KitError(f"the kit at {commit} has no templates; it is too old")
-        start = _ask_start(root, forge, ask or Proposals(), known_repositories())
+        warnings = subfolder_warning(root)
+        start = _ask_start(root, forge, ask or Proposals(), known_repositories(), warnings)
         check_forge(root, start.forge, "ci" in start.features)
-        yield InitPlan(source, ref, commit, start, _kept(root, source, start))
+        yield InitPlan(source, ref, commit, start, (*warnings, *_kept(root, source, start)))
 
 
 def write_init(root: Path, plan: InitPlan) -> Project:
