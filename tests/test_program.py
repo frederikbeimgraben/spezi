@@ -235,3 +235,20 @@ def test_git_never_asks_for_a_password(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SystemExit) as stop:
         cli.main()
     assert (stop.value.code, seen) == (0, ["0"])
+
+
+@pytest.mark.parametrize(
+    "args",
+    [("check",), ("install",), ("list",), ("add", "example.com/team/rules"), ("setup-ide", "zed")],
+)
+def test_a_command_outside_a_project_stops(kit: Kit, empty: Path, args: tuple[str, ...]) -> None:
+    """Outside a project a command stops with one line and writes no file (spec 000383)."""
+    result = (
+        kit.run(empty, *args, "--raw")
+        if args[0] in ("check", "install", "list")
+        else kit.run(empty, *args)
+    )
+    assert result.code == 1
+    assert "no spezi.toml here or above; run spezi init" in result.err
+    assert "Traceback" not in result.err
+    assert sorted(p.name for p in empty.iterdir()) == [".git"]
