@@ -1,0 +1,24 @@
+---
+id: "000389"
+title: The program does not break a long line
+kind: functional
+status: draft
+owner: frederikbeimgraben
+updated: 2026-11-29
+implementation:
+  - src/spezi/view.py
+  - src/spezi/cli.py
+scope:
+  - src/spezi
+---
+
+# The program does not break a long line
+
+In the formatted output (spec 000076), the program must write each line in one piece. This
+applies also to a line that is wider than the terminal. The terminal breaks the line.
+
+Reason: A line of an error or of a warning starts with `<path>:<line>:` (spec 000077). When the program breaks
+the line, the second part has no path. An editor or a terminal then does not find the place,
+and a copy of the line gives two lines.
+
+Test: `tests/test_output.py`.

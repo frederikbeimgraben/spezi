@@ -195,12 +195,13 @@ specs/
 | [D/cli/devshell/000369](/specs/decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
 | [F/cli/add/000068](/specs/requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [F/cli/add/000303](/specs/requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |
-| [F/cli/add/000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | approved |
+| [F/cli/add/000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | draft |
 | [F/cli/add/000305](/specs/requirements/functional/cli/add/000305_add-include.md) | spezi add copies only the chosen folders | approved |
 | [F/cli/add/000306](/specs/requirements/functional/cli/add/000306_include-no-nested.md) | include holds no folder below a different folder of include | approved |
 | [F/cli/add/000307](/specs/requirements/functional/cli/add/000307_add-stops.md) | spezi add stops for a known repository or a missing folder | approved |
 | [F/cli/add/000308](/specs/requirements/functional/cli/add/000308_add-transitive.md) | spezi add copies the chosen transitive upstreams | approved |
 | [F/cli/add/000381](/specs/requirements/functional/cli/add/000381_known-repositories.md) | The kit lists the known repositories in repositories/ | approved |
+| [F/cli/add/000387](/specs/requirements/functional/cli/add/000387_add-message.md) | spezi add names the repository in its message | draft |
 | [F/cli/agents/000079](/specs/requirements/functional/cli/agents/000079_agents-file.md) | spezi writes the rules for agents to AGENTS.md | approved |
 | [F/cli/agents/000271](/specs/requirements/functional/cli/agents/000271_block-markers.md) | The block starts and ends with a marker line | approved |
 | [F/cli/agents/000272](/specs/requirements/functional/cli/agents/000272_block-content.md) | The block holds the approved A and W rules | approved |
@@ -316,6 +317,8 @@ specs/
 | [F/cli/output/000378](/specs/requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
 | [F/cli/output/000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
 | [F/cli/output/000382](/specs/requirements/functional/cli/output/000382_traceback-errors.md) | Errors and warnings on a terminal look like a Python traceback | approved |
+| [F/cli/output/000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | draft |
+| [F/cli/output/000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | draft |
 | [F/cli/program/000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [F/cli/program/000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [F/cli/program/000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
@@ -347,7 +350,7 @@ specs/
 | [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | approved |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
-| [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |
+| [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | draft |
 | [F/cli/remove/000364](/specs/requirements/functional/cli/remove/000364_remove-error-restores.md) | An error of spezi remove restores the project | approved |
 | [F/cli/resolve/000070](/specs/requirements/functional/cli/resolve/000070_resolve-id.md) | spezi resolve prints the long form of an ID | approved |
 | [F/cli/resolve/000226](/specs/requirements/functional/cli/resolve/000226_unknown-id.md) | resolve and show stop for an unknown ID | approved |
@@ -376,6 +379,7 @@ specs/
 | [F/cli/setup-ide/000335](/specs/requirements/functional/cli/setup-ide/000335_code-install.md) | spezi setup-ide code offers to install the extension | approved |
 | [F/cli/setup-ide/000336](/specs/requirements/functional/cli/setup-ide/000336_zed-install.md) | spezi setup-ide zed tells how to install the extension | approved |
 | [F/cli/setup-ide/000337](/specs/requirements/functional/cli/setup-ide/000337_no-vsix.md) | spezi setup-ide code stops without spezi.vsix | approved |
+| [F/cli/setup-ide/000388](/specs/requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | draft |
 | [F/cli/show/000071](/specs/requirements/functional/cli/show/000071_show-spec.md) | spezi show prints the full text of a spec | approved |
 | [F/cli/update/000067](/specs/requirements/functional/cli/update/000067_update-copy.md) | spezi update resolves the refs again and replaces the copies | approved |
 | [F/cli/update/000294](/specs/requirements/functional/cli/update/000294_update-include.md) | spezi update keeps include | approved |
