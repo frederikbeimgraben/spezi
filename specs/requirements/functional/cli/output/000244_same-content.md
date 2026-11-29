@@ -20,7 +20,7 @@ scope:
 # A write with the same content is no change
 
 A write with the same content must not go to the list of changed files (spec 000077). The
-file must then stay as it is: the command must not write it again.
+command must not write the file again.
 
 Reason: A second run of a command that changes nothing shows an empty list. A file that is not
 written keeps its time of change, and a command that changes nothing works on a read-only file.
