@@ -433,3 +433,41 @@ def test_init_asks_for_the_line_before_run(kit: Kit, empty: Path) -> None:
         init(empty, Forge.GITHUB, script)
     assert any("add the line @AGENTS.md to CLAUDE.md" in s for s in script.shown)
     assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n@AGENTS.md\n"
+
+
+class _EndOfInput:
+    """A questionary question that gets Ctrl+D."""
+
+    def ask(self) -> object:
+        """Stop as questionary does after Ctrl+D.
+
+        Raises:
+            EOFError: Always.
+        """
+        raise EOFError
+
+
+def test_ctrl_d_stops_like_ctrl_c(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ctrl+D at each kind of question stops the command with an error (spec 000315)."""
+    monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+
+    def prompt(*_: object, **__: object) -> _EndOfInput:
+        """Return a question that gets Ctrl+D.
+
+        Returns:
+            The question.
+        """
+        return _EndOfInput()
+
+    for name in ("text", "select", "confirm", "checkbox"):
+        monkeypatch.setattr(ask.questionary, name, prompt)
+    questions = ask.asker(yes=False, json=False)
+    for question in (
+        lambda: questions.text("Name?", ""),
+        lambda: questions.select("Forge?", ("github",), None),
+        lambda: questions.confirm("Run?", True),
+        lambda: questions.checkbox("Folders?", (("a", True),)),
+    ):
+        with pytest.raises(CancelledError, match="no file changed"):
+            question()
