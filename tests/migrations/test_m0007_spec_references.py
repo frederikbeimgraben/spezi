@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from spezi.migrations.m0007_spec_references import code_references, markdown_references
+from spezi.migrations.m0007_spec_references import (
+    code_references,
+    markdown_references,
+    skill_references,
+)
 
 
 def test_the_migration_writes_the_code() -> None:
@@ -30,3 +34,13 @@ def test_the_migration_changes_nothing_twice() -> None:
     once = markdown_references(text, "README.md")
     assert markdown_references(once, "README.md") == once
     assert code_references(code_references("# §000017")) == "# (spec 000017)"
+
+
+def test_the_migration_keeps_a_skill_with_a_replacing_spec() -> None:
+    """A skill in the form for the project keeps the spec that replaces a rule (spec 000355)."""
+    kit = "github.com/frederikbeimgraben/spezi"
+    raw = "See (spec 000001) and (spec 000009).\n"
+    once = skill_references((kit,), raw)
+    assert once == f"See (spec {kit}:000001) and (spec {kit}:000009).\n"
+    resolved = f"See (spec 000001) and (spec {kit}:000009).\n"
+    assert skill_references((kit,), resolved) == resolved

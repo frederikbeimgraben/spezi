@@ -9,10 +9,12 @@ tests:
   - tests/test_install.py:test_install_names_the_replacing_spec_in_a_skill
   - tests/test_install.py:test_install_keeps_the_other_text_of_a_skill
   - tests/test_install.py:test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill
+  - tests/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_skill_with_a_replacing_spec
 implementation:
   - src/spezi/refs.py
   - src/spezi/install.py
   - src/spezi/kit.py
+  - src/spezi/migrations/m0007_spec_references.py
 scope:
   - src/spezi/
 ---

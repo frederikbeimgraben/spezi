@@ -12,12 +12,12 @@ the kit in a project get the foreign short form of the rules of the kit.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from functools import reduce
 from pathlib import Path
 
 from spezi.changes import write_text
-from spezi.project import CONFIG_NAME, NUMBER, PREFIXES, REPO, hidden, read_config
+from spezi.project import CONFIG_NAME, KIT_REPO, NUMBER, PREFIXES, REPO, hidden, read_config
 from spezi.refs import SPEC_REF, for_project, markdown_files, prose
 
 COMMIT = "6bbce6f83d3451c3d3b34ecb35296eb43aeaea1a"
@@ -134,6 +134,22 @@ def markdown_references(text: str, rel: str) -> str:
     return reduce(lambda done, step: _step(done, rel, *step), steps, text)
 
 
+def skill_references(upstream: Collection[str], text: str) -> str:
+    """Give a skill of the kit the foreign short form of the rules of the kit, one time.
+
+    A skill that already names a rule of the kit in the foreign short form stays. Its local short
+    forms name the project specs that replace a rule of the kit (spec 000355, 000278).
+
+    Args:
+        upstream: The repositories of `[upstream]` in `spezi.toml` of the project.
+        text: The text of the skill.
+
+    Returns:
+        The new text.
+    """
+    return text if f"{KIT_REPO}:" in text else for_project(upstream, text)
+
+
 def _rewrite(path: Path, change: Callable[[str], str]) -> None:
     """Change a text file when the change gives a different text.
 
@@ -183,7 +199,7 @@ def project(root: Path) -> None:
     for rel in texts:
         _rewrite(root / rel, lambda text, rel=rel: markdown_references(text, rel))
     for path in sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")):
-        _rewrite(path, lambda text: for_project(config.upstream, text))
+        _rewrite(path, lambda text: skill_references(config.upstream, text))
 
 
 def copy(folder: Path) -> None:
