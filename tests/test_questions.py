@@ -181,6 +181,7 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
     _code(empty, kit)
     script = Script(
         [
+            ("agents", "ci", "flake"),
             "gitlab",
             "origin/develop",
             ("src", "docs"),
@@ -188,7 +189,6 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
             "example.com/group/project",
             (),
             "someone",
-            ("agents", "ci", "flake"),
             True,
         ]
     )
@@ -206,9 +206,30 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
     assert not (empty / ".mcp.json").exists()
 
 
+def test_init_asks_the_switches_first(kit: Kit, empty: Path) -> None:
+    """Init asks for the switches first, and for the forge next when ci is on (spec 000316)."""
+    script = Script([PROPOSAL, "github", PROPOSAL, PROPOSAL, PROPOSAL, "", True])
+    with inside(kit.env, empty):
+        cli.init_project(empty, None, script)
+    assert script.asked[:3] == ["Parts of the kit?", "Forge?", "Base branch (base_ref)?"]
+    assert _config(empty)["forge"] == "github"
+
+
+def test_init_without_ci_asks_no_forge(kit: Kit, empty: Path) -> None:
+    """Without ci, init asks no forge, writes no forge, and keeps the login in spezi.user."""
+    script = Script([("agents",), PROPOSAL, PROPOSAL, PROPOSAL, "someone", True])
+    with inside(kit.env, empty):
+        cli.init_project(empty, None, script)
+    assert "Forge?" not in script.asked
+    assert "Your login, the owner of new specs (empty: none)?" in script.asked
+    assert "forge" not in _config(empty)
+    assert git(empty, "config", "--local", "spezi.user", env=kit.env).strip() == "someone"
+    assert not (empty / ".github").exists()
+
+
 def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
     """An answer no to Run? stops init before it changes a file."""
-    script = Script(["github", PROPOSAL, PROPOSAL, PROPOSAL, "", PROPOSAL, False])
+    script = Script([PROPOSAL, "github", PROPOSAL, PROPOSAL, PROPOSAL, "", False])
     with inside(kit.env, empty), pytest.raises(CancelledError):
         cli.init_project(empty, None, script)
     assert not (empty / "spezi.toml").exists()

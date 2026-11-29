@@ -273,7 +273,8 @@ def test_update_reads_a_ref_without_spaces(kit: Kit, project: Path) -> None:
 def test_update_writes_include_once(tmp_path: Path) -> None:
     """A new `include` replaces the `include` of the table and does not add a second key."""
     (tmp_path / "spezi.toml").write_text(
-        f'[upstream."{RULES_REPO}"]\nref = "v1"\ninclude = ["style/"]\n', encoding="utf-8"
+        f'forge = "github"\n[upstream."{RULES_REPO}"]\nref = "v1"\ninclude = ["style/"]\n',
+        encoding="utf-8",
     )
     write_repo(Project.open(tmp_path), RULES_REPO, "v2", ("agents", "style"))
     assert _upstream(tmp_path)[RULES_REPO] == {"ref": "v2", "include": ["agents/", "style/"]}

@@ -4,11 +4,12 @@ title: spezi.toml holds the settings of the spezi command
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_settings.py:test_a_bad_setting_stops_each_command
   - tests/test_settings.py:test_init_writes_the_settings_without_comments
   - tests/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
+  - tests/test_settings.py:test_a_missing_forge_is_no_forge
 implementation:
   - src/spezi/project.py
   - src/spezi/data/spezi.toml
@@ -25,7 +26,7 @@ optional and must have this type and default:
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `repo` | string | none | The full name of the project, `<host>/<group>/.../<repo>` (spec 000047). A transitive upstream of this name gets no copy (spec 000092). |
-| `forge` | string | `github` | `github`, `gitlab` or `codeberg` (spec 000066). |
+| `forge` | string | none | `github`, `gitlab` or `codeberg` (spec 000066). Without `forge`, the project has no forge, and `features.ci` must be `false` (spec 000255). |
 | `base_ref` | string | `origin/main` | The base branch (spec 000013). |
 | `code_dirs` | list of strings | `[]` | The folders with code that refers to rules (spec 000017). |
 | `code_suffixes` | list of strings | `.py`, `.ts`, `.js`, `.go`, `.rs`, `.java`, `.kt`, `.nix`, `.sh` | The file types in `code_dirs`. |

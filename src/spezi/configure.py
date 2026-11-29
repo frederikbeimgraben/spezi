@@ -8,7 +8,7 @@ memory until `save`. `save` writes `spezi.toml` with its comments, and the comma
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from enum import StrEnum
 from pathlib import Path
 from typing import cast
@@ -25,6 +25,7 @@ from spezi.kit import (
     chosen_include,
     code_dir_choices,
     default_ref,
+    detected_forge,
     folder_choices,
     repo_error,
     suffix_choices,
@@ -33,6 +34,7 @@ from spezi.kit import (
 from spezi.project import KIT_REPO, Config, ConfigError, Project, read_config
 from spezi.settings import (
     FORGES,
+    NO_FORGE,
     SIMPLE,
     SettingError,
     Value,
@@ -157,8 +159,6 @@ def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Va
     match SIMPLE[key], key:
         case "switch", _:
             return not now
-        case _, "forge":
-            return ask.select("Forge?", FORGES, str(now))
         case _, "code_dirs":
             tops = dict(code_dir_choices(files, config.code_suffixes))
             names = sorted({*tops, *config.code_dirs})
@@ -172,6 +172,36 @@ def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Va
             )
         case _:
             return parse_value(key, ask.text(f"{key}?", plain(now), lambda t: _error(key, t)))
+
+
+def _change_key(
+    root: Path, document: tomlkit.TOMLDocument, key: str, config: Config, ask: Ask
+) -> None:
+    """Ask for the new value of one key and set it (spec 000086).
+
+    `none` for `forge` removes `forge` and sets `features.ci` to `false`. To set `features.ci`
+    to `true` without `forge`, the forge comes first.
+
+    Args:
+        root: The root of the project.
+        document: The document of `spezi.toml`.
+        key: The key.
+        config: The settings now.
+        ask: The questions.
+    """
+    match key, current(config, key):
+        case "forge", now:
+            match ask.select("Forge?", (*FORGES, NO_FORGE), str(now)):
+                case str(forge) if forge == NO_FORGE:
+                    cast("MutableMapping[str, object]", document).pop("forge", None)
+                    set_key(document, "features.ci", False)
+                case forge:
+                    set_key(document, "forge", forge)
+        case "features.ci", False if config.forge is None:
+            set_key(document, "forge", ask.select("Forge?", FORGES, detected_forge(root)))
+            set_key(document, key, True)
+        case _, now:
+            set_key(document, key, _ask_value(root, key, now, config, ask))
 
 
 def _error(key: str, text: str) -> str | None:
@@ -285,7 +315,4 @@ def configure(project: Project, ask: Ask) -> bool:
             case line if line in repos:
                 _edit_repo(document, repos[line], ask)
             case line:
-                key = keys[line]
-                set_key(
-                    document, key, _ask_value(project.root, key, current(config, key), config, ask)
-                )
+                _change_key(project.root, document, keys[line], config, ask)

@@ -132,7 +132,7 @@ def test_install_of_a_current_project_needs_no_network(kit: Kit, project: Path) 
 def test_install_gives_the_kit_itself_its_mcp_entry_and_envrc(kit: Kit, empty: Path) -> None:
     """In the kit itself, `spezi install` writes `.mcp.json` and `.envrc` (spec 000083)."""
     (empty / "spezi.toml").write_text(
-        'repo = "github.com/frederikbeimgraben/spezi"\n', encoding="utf-8"
+        'repo = "github.com/frederikbeimgraben/spezi"\nforge = "github"\n', encoding="utf-8"
     )
     (empty / "specs").mkdir()
     result = kit.run(empty, "install", "--raw")

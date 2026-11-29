@@ -85,6 +85,22 @@ def test_new_takes_the_owner_from_git(kit: Kit, project: Path) -> None:
     assert "owner: octo\n" in path.read_text(encoding="utf-8")
 
 
+def test_new_takes_spezi_user_without_forge(kit: Kit, project: Path) -> None:
+    """Without `forge`, `spezi new` takes the login of `git config spezi.user` (spec 000223)."""
+    (project / "src").mkdir()
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace('forge = "github"\n', "").replace("ci = true", "ci = false"), encoding="utf-8"
+    )
+    git(project, "config", "--local", "github.user", "other", env=kit.env)
+    git(project, "config", "--local", "spezi.user", "octo", env=kit.env)
+    result = kit.run(project, "new", "F", "app/login", "sign-in", "Sign in", "--scope", "src")
+    path = project / "specs/requirements/functional/app/login/000001_sign-in.md"
+    assert result.code == 0, result.out + result.err
+    assert "owner: octo\n" in path.read_text(encoding="utf-8")
+
+
 def test_new_stops_without_an_owner(kit: Kit, project: Path) -> None:
     """Without `--owner` and without a login in git, `spezi new` stops and writes no file."""
     (project / "src").mkdir()

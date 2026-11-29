@@ -77,6 +77,20 @@ FOLDER_BY_KIND: Mapping[Kind, str] = {kind: folder for folder, (_, kind) in KIND
 PREFIXES = "|".join(prefix for prefix, _ in KINDS.values())
 IN_FORCE = frozenset({Status.DRAFT, Status.APPROVED})
 FORGES = tuple(Forge)
+
+
+def user_key(forge: Forge | None) -> str:
+    """Return the git config key of the login of the user (spec 000223).
+
+    Args:
+        forge: The forge, or None for no forge.
+
+    Returns:
+        `<forge>.user`, or `spezi.user` without a forge.
+    """
+    return "spezi.user" if forge is None else f"{forge}.user"
+
+
 _TOP_KEYS = frozenset(
     {
         "repo",
@@ -153,7 +167,7 @@ class Config:
 
     Attributes:
         base_ref: The base branch for the check of the numbers (spec 000013).
-        forge: `github`, `gitlab` or `codeberg`.
+        forge: `github`, `gitlab`, `codeberg`, or None for no forge (spec 000078).
         code_dirs: The folders with code that refers to rules (spec 000017).
         code_suffixes: The file types of the code.
         max_elements: The highest count of elements in one structure diagram.
@@ -168,7 +182,7 @@ class Config:
     """
 
     base_ref: str = "origin/main"
-    forge: Forge = Forge.GITHUB
+    forge: Forge | None = None
     code_dirs: tuple[str, ...] = ()
     code_suffixes: frozenset[str] = frozenset(
         {".py", ".ts", ".js", ".go", ".rs", ".java", ".kt", ".nix", ".sh"}
@@ -464,20 +478,21 @@ def _text(data: Mapping[str, object], key: str, default: str) -> str:
     return value
 
 
-def _forge(data: Mapping[str, object], default: Forge) -> Forge:
-    """Return the key `forge` of `spezi.toml` (spec 000078).
+def _forge(data: Mapping[str, object]) -> Forge | None:
+    """Return the key `forge` of `spezi.toml`, or None without the key (spec 000078).
 
     Args:
         data: The table.
-        default: The value without the key.
 
     Returns:
-        `github`, `gitlab` or `codeberg`.
+        `github`, `gitlab`, `codeberg`, or None.
 
     Raises:
         ConfigError: The value is not one of the forges.
     """
-    match _text(data, "forge", default):
+    match data.get("forge"):
+        case None:
+            return None
         case str(forge) if forge in FORGES:
             return Forge(forge)
         case _:
@@ -640,6 +655,26 @@ def _load_toml(path: Path) -> Mapping[str, object]:
         raise ConfigError(f"spezi.toml: no valid TOML: {error}") from error
 
 
+def project_config(path: Path) -> Config:
+    """Read `spezi.toml` of the project, and fail on the CI job without a forge (spec 000255).
+
+    The `spezi.toml` of an upstream has no CI job here, so it does not need a forge.
+
+    Args:
+        path: The path of `spezi.toml`.
+
+    Returns:
+        The settings.
+
+    Raises:
+        ConfigError: The file has `features.ci` on and no `forge`.
+    """
+    config = read_config(path)
+    if path.is_file() and config.on("ci") and config.forge is None:
+        raise ConfigError("spezi.toml: features.ci needs a forge; set forge or features.ci = false")
+    return config
+
+
 def read_config(path: Path) -> Config:
     """Read `spezi.toml`. A missing file or key gets the default.
 
@@ -654,7 +689,7 @@ def read_config(path: Path) -> Config:
     upstream = _upstream(data)
     return Config(
         base_ref=_text(data, "base_ref", default.base_ref),
-        forge=_forge(data, default.forge),
+        forge=_forge(data),
         code_dirs=_texts(data, "code_dirs", default.code_dirs),
         code_suffixes=frozenset(
             _texts(data, "code_suffixes", tuple(sorted(default.code_suffixes)))
@@ -693,7 +728,7 @@ class Project:
             The project.
         """
         found = root.resolve() if root else _find_root(Path.cwd())
-        return cls(found, read_config(config_file(found)))
+        return cls(found, project_config(config_file(found)))
 
     @property
     def specs_dir(self) -> Path:

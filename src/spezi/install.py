@@ -23,6 +23,7 @@ from spezi.kit import (
     check_forge,
     check_program,
     checkout,
+    ci_file,
     gitlab_root_text,
     lazy_history,
     own_ref,
@@ -124,12 +125,12 @@ def _kit_files(project: Project, commit: str) -> None:
         )
         for src, dst in _missing(source, project):
             write_text(dst, _kit_text(project, src, dst))
-    data_name, target = CI_FILES[forge]
+    job = ci_file(forge, project.config.on("ci"))
     branch = project.config.base_ref.removeprefix("origin/")
-    if project.config.on("ci") and not (project.root / target).exists():
+    if job is not None and not (project.root / job[1]).exists():
         write_text(
-            project.root / target,
-            package_data(data_name).replace("{ref}", commit).replace("{branch}", branch),
+            project.root / job[1],
+            package_data(job[0]).replace("{ref}", commit).replace("{branch}", branch),
         )
     root_text = (
         gitlab_root_text(project.root)
