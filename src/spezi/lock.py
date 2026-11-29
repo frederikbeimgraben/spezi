@@ -125,6 +125,38 @@ def _entry(table: Mapping[str, object]) -> Locked | None:
             return None
 
 
+def _lock_path(root: Path) -> Path:
+    """Return `spezi.lock`, or `specs.lock` before the migration of the name.
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        The file that exists, else `spezi.lock`.
+    """
+    return next(
+        (root / n for n in (LOCK_NAME, OLD_LOCK_NAME) if (root / n).is_file()), root / LOCK_NAME
+    )
+
+
+def lock_error(root: Path) -> str | None:
+    """Return the TOML error of `spezi.lock`, or None for a valid or a missing file (spec 000082).
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        The error, or None.
+    """
+    path = _lock_path(root)
+    try:
+        if path.is_file():
+            tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as error:
+        return str(error)
+    return None
+
+
 def read_lock(root: Path) -> Mapping[str, Locked]:
     """Read `spezi.lock`. A missing or broken file or entry gives no entry.
 
@@ -136,9 +168,7 @@ def read_lock(root: Path) -> Mapping[str, Locked]:
     Returns:
         The entry of each repository.
     """
-    path = next(
-        (root / n for n in (LOCK_NAME, OLD_LOCK_NAME) if (root / n).is_file()), root / LOCK_NAME
-    )
+    path = _lock_path(root)
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     except tomllib.TOMLDecodeError:
