@@ -2,7 +2,7 @@
 id: "000244"
 title: A write with the same content is no change
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

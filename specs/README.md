@@ -301,7 +301,7 @@ specs/
 | [F/cli/output/000241](/specs/requirements/functional/cli/output/000241_list-place.md) | The list of files comes before the report of the check | approved |
 | [F/cli/output/000242](/specs/requirements/functional/cli/output/000242_list-sorted-relative.md) | The list of files is sorted by relative path | approved |
 | [F/cli/output/000243](/specs/requirements/functional/cli/output/000243_record-each-write.md) | Each write of a file goes to the list | approved |
-| [F/cli/output/000244](/specs/requirements/functional/cli/output/000244_same-content.md) | A write with the same content is no change | draft |
+| [F/cli/output/000244](/specs/requirements/functional/cli/output/000244_same-content.md) | A write with the same content is no change | approved |
 | [F/cli/output/000245](/specs/requirements/functional/cli/output/000245_copied-folder.md) | A copied folder lists only its changed files | approved |
 | [F/cli/output/000246](/specs/requirements/functional/cli/output/000246_mcp-changed.md) | The MCP tools return the list of files | approved |
 | [F/cli/output/000247](/specs/requirements/functional/cli/output/000247_raw-json.md) | --json and --raw do not go together | approved |
