@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -155,8 +156,20 @@ def read_lock(root: Path) -> Mapping[str, Locked]:
     return {repo: entry for repo, entry in found.items() if entry is not None}
 
 
+def _quoted(text: str) -> str:
+    """Return a text as a TOML basic string, with each quote and backslash escaped.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The string in double quotes.
+    """
+    return json.dumps(text, ensure_ascii=False)
+
+
 def lock_text(entries: Mapping[str, Locked]) -> str:
-    """Return the text of `spezi.lock`.
+    """Return the text of `spezi.lock`, valid TOML for each name and ref (spec 000082).
 
     Args:
         entries: The entry of each repository.
@@ -165,11 +178,15 @@ def lock_text(entries: Mapping[str, Locked]) -> str:
         The text, with the repositories sorted.
     """
     return HEAD + "".join(
-        f'\n[upstream."{repo}"]\n'
-        + (f"via = [{', '.join(f'"{v}"' for v in e.via)}]\n" if e.via else f'ref = "{e.ref}"\n')
-        + f'commit = "{e.commit}"\n'
-        f"include = [{', '.join(f'"{f}/"' for f in e.include)}]\n"
-        f'hash = "{e.hash}"\n'
+        f"\n[upstream.{_quoted(repo)}]\n"
+        + (
+            f"via = [{', '.join(_quoted(v) for v in e.via)}]\n"
+            if e.via
+            else f"ref = {_quoted(e.ref)}\n"
+        )
+        + f"commit = {_quoted(e.commit)}\n"
+        f"include = [{', '.join(_quoted(f'{f}/') for f in e.include)}]\n"
+        f"hash = {_quoted(e.hash)}\n"
         for repo, e in sorted(entries.items())
     )
 
