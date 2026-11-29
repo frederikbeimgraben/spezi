@@ -242,6 +242,25 @@ def test_start_command_is_the_path_of_a_different_program(
     assert start_command("c" * 40) == (str(path),)
 
 
+def test_start_command_is_the_path_of_a_program_with_a_different_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A program with the name of a release file gives its absolute path (spec 000377)."""
+    path = _program(tmp_path / "opt").rename(tmp_path / "opt" / "spezi-linux-x86_64")
+    monkeypatch.setattr(sys, "argv", [str(path)])
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    assert start_command("c" * 40) == (str(path),)
+
+
+def test_start_command_is_spezi_for_a_module_of_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run as a module of Python gives the command `spezi` (spec 000377)."""
+    monkeypatch.setattr(sys, "argv", [str(tmp_path / "spezi" / "__main__.py")])
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    assert start_command("d" * 40) == ("spezi",)
+
+
 def test_update_sets_the_commit_of_a_nix_run_entry(kit: Kit, project: Path) -> None:
     """`spezi update` sets the new kit commit in a `nix run` entry of the kit (spec 000298)."""
     path = project / ".mcp.json"

@@ -2,9 +2,9 @@
 id: "000168"
 title: A project rule replaces a rule of a copy that must not apply
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 implementation:
   - src/spezi/check.py
 scope:
