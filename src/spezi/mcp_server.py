@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 
 from mcp.server.mcpserver import MCPServer
@@ -15,6 +16,8 @@ from spezi.new import new as new_spec
 from spezi.project import Project
 
 server = MCPServer("spezi")
+_WRITE = threading.Lock()
+"""Lets one writing tool run at a time (spec 000359)."""
 
 
 @server.tool()
@@ -33,7 +36,7 @@ def _installed(project: Project, head: Callable[[], tuple[str, ...]]) -> str:
     Returns:
         The text, with the report of the check at the end (spec 000077).
     """
-    with recording() as log:
+    with _WRITE, recording() as log:
         messages = head()
         hints = install_project(Project.open(project.root))
         _, report = queries.check(Project.open(project.root), write=True)
@@ -128,7 +131,7 @@ def new(
         owner: The login of the owner. Without it, git config <forge>.user.
     """
     project = Project.open()
-    with recording() as log:
+    with _WRITE, recording() as log:
         new_spec(project, kind, path, name, title, owner, tuple(scope))
         return "".join(f"{mark} {file}\n" for mark, file in lines(log, project.root))
 

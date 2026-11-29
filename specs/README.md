@@ -269,6 +269,7 @@ specs/
 | [F/cli/mcp/000234](/specs/requirements/functional/cli/mcp/000234_mcp-configure.md) | The MCP tool configure takes a key and a value | approved |
 | [F/cli/mcp/000235](/specs/requirements/functional/cli/mcp/000235_mcp-read-only-tools.md) | Five MCP tools write no file | approved |
 | [F/cli/mcp/000236](/specs/requirements/functional/cli/mcp/000236_mcp-plain.md) | The MCP server returns plain text | approved |
+| [F/cli/mcp/000359](/specs/requirements/functional/cli/mcp/000359_mcp-one-write.md) | The MCP server runs one writing tool at a time | approved |
 | [F/cli/migrate/000081](/specs/requirements/functional/cli/migrate/000081_migrations.md) | spezi migrates a project and its copies to a new kit | approved |
 | [F/cli/migrate/000278](/specs/requirements/functional/cli/migrate/000278_migration-once.md) | A migration changes only the old format | approved |
 | [F/cli/migrate/000279](/specs/requirements/functional/cli/migrate/000279_migration-order.md) | A command runs each migration that a ref does not hold | approved |
