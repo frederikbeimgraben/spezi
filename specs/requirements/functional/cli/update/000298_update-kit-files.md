@@ -23,8 +23,8 @@ For the kit, `spezi update` must also replace the templates, the skills and the 
 (spec 000066). A template or a skill that the user keeps (spec 000085) stays.
 
 When the entry `spezi` in `.mcp.json` is `nix run github:frederikbeimgraben/spezi/<commit>`
-(spec 000377), `spezi update` must set `<commit>` to the new kit commit. A missing entry gets the
-command that starts the program (spec 000377). A different entry stays.
+(spec 000377), `spezi update` must set `<commit>` to the new kit commit. Without the entry, it must
+write the command that starts the program (spec 000377). A different entry stays.
 
 Reason: The project gets the new templates and skills with the new rules.
 

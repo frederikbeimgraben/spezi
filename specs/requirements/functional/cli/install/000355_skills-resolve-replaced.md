@@ -32,7 +32,7 @@ remove a number that is in the reference two times. For example,
 `(spec github.com/frederikbeimgraben/spezi:000002)` becomes `(spec 000001)`.
 
 `spezi install` must also do this in a skill file that exists. It must change only these items.
-The remaining text of the file must stay.
+The other text of the file must stay.
 
 Reason: The project rule is the rule in force. A skill that names the replaced rule sends an
 agent to the wrong rule, and `spezi check` finds an error in it. The change by the command keeps
