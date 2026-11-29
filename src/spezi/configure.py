@@ -22,13 +22,13 @@ from spezi.kit import (
     KitError,
     checkout,
     choose_ref,
+    chosen_include,
     code_dir_choices,
     default_ref,
-    normal_include,
+    folder_choices,
     repo_error,
     suffix_choices,
     tracked,
-    two_levels,
 )
 from spezi.project import KIT_REPO, Config, ConfigError, Project, read_config
 from spezi.settings import (
@@ -204,12 +204,8 @@ def _ask_include(repo: str, ref: str, now: tuple[str, ...], ask: Ask) -> tuple[s
         The folders, or empty for all.
     """
     with checkout(repo, ref) as source:
-        folders = two_levels(source / "specs")
-    picked = ask.checkbox(
-        f"Folders of {repo} to copy?",
-        tuple((f, not now or any(f == n or f.startswith(f"{n}/") for n in now)) for f in folders),
-    )
-    return () if set(picked) == set(folders) else normal_include(picked)
+        choices, plain = folder_choices(source, now)
+    return chosen_include(ask.checkbox(f"Folders of {repo} to copy?", choices), plain)
 
 
 def _edit_repo(document: tomlkit.TOMLDocument, repo: str, ask: Ask) -> None:

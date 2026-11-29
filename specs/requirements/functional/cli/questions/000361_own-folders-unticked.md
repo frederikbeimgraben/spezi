@@ -2,7 +2,7 @@
 id: "000361"
 title: The folder checklist shows the own folders unticked
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
