@@ -2,7 +2,7 @@
 id: "000148"
 title: The old format is replaced when the product drops it
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
