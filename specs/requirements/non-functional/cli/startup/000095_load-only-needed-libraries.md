@@ -2,9 +2,9 @@
 id: "000095"
 title: A command loads only the libraries that it needs
 kind: non-functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_startup.py:test_a_command_loads_no_server_library
 implementation:
@@ -15,8 +15,8 @@ scope:
 
 # A command loads only the libraries that it needs
 
-A command other than `spezi mcp` must not load the Python packages `mcp`, `lsprotocol` and
-`pygls`. Only `spezi mcp` must load `mcp`. Only `spezi lsp` must load `lsprotocol` and `pygls`.
+Only `spezi mcp` must load the Python package `mcp`. Only `spezi lsp` must load the Python
+packages `lsprotocol` and `pygls`. Each other command must load none of these packages.
 
 Reason: These packages need more than 1 second to load. Each command, `spezi --help` too, then
 starts slowly, and the tests start the command many times.
