@@ -263,7 +263,7 @@ specs/
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
 | [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
 | [F/cli/install/000377](/specs/requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | approved |
-| [F/cli/install/000398](/specs/requirements/functional/cli/install/000398_kit-files-from-git.md) | A program without the kit files loads them from the kit repository | draft |
+| [F/cli/install/000398](/specs/requirements/functional/cli/install/000398_kit-files-from-git.md) | A program without the kit files loads them from the kit repository | approved |
 | [F/cli/list/000072](/specs/requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
 | [F/cli/list/000227](/specs/requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
 | [F/cli/list/000228](/specs/requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | approved |
