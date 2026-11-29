@@ -2,7 +2,7 @@
 id: "000387"
 title: spezi add names the repository in its message
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

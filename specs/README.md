@@ -201,7 +201,7 @@ specs/
 | [F/cli/add/000307](/specs/requirements/functional/cli/add/000307_add-stops.md) | spezi add stops for a known repository or a missing folder | approved |
 | [F/cli/add/000308](/specs/requirements/functional/cli/add/000308_add-transitive.md) | spezi add copies the chosen transitive upstreams | approved |
 | [F/cli/add/000381](/specs/requirements/functional/cli/add/000381_known-repositories.md) | The kit lists the known repositories in repositories/ | approved |
-| [F/cli/add/000387](/specs/requirements/functional/cli/add/000387_add-message.md) | spezi add names the repository in its message | draft |
+| [F/cli/add/000387](/specs/requirements/functional/cli/add/000387_add-message.md) | spezi add names the repository in its message | approved |
 | [F/cli/agents/000079](/specs/requirements/functional/cli/agents/000079_agents-file.md) | spezi writes the rules for agents to AGENTS.md | approved |
 | [F/cli/agents/000271](/specs/requirements/functional/cli/agents/000271_block-markers.md) | The block starts and ends with a marker line | approved |
 | [F/cli/agents/000272](/specs/requirements/functional/cli/agents/000272_block-content.md) | The block holds the approved A and W rules | approved |
