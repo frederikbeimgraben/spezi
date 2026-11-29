@@ -14,8 +14,8 @@ scope:
 
 `spezi install` writes each missing template and each missing skill (spec 000083). When the
 program does not hold the templates and the skills of the kit, the command must load them from
-the kit repository at the kit commit of `spezi.lock`. The Nix package holds these files. The
-package from PyPI and each binary (spec 000091) do not hold them.
+the kit repository. It loads them at the kit commit of `spezi.lock`. The Nix package holds these
+files. The package from PyPI and each binary (spec 000091) do not hold them.
 
 Reason: A project gets the same templates and skills from each build of the program. The files
 agree with the kit commit of the project.
