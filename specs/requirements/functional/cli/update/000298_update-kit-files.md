@@ -4,9 +4,11 @@ title: spezi update of the kit replaces the kit files
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_questions.py:test_update_keeps_a_changed_template
+  - tests/test_install.py:test_update_sets_the_commit_of_a_nix_run_entry
+  - tests/test_install.py:test_update_keeps_a_different_mcp_entry
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py
@@ -17,9 +19,12 @@ scope:
 
 # spezi update of the kit replaces the kit files
 
-For the kit, `spezi update` must also replace the templates, the skills, the CI files
-(spec 000066) and the entry `spezi` in `.mcp.json`. A template or a skill that the user keeps
-(spec 000085) stays.
+For the kit, `spezi update` must also replace the templates, the skills and the CI files
+(spec 000066). A template or a skill that the user keeps (spec 000085) stays.
+
+When the entry `spezi` in `.mcp.json` is `nix run github:frederikbeimgraben/spezi/<commit>`
+(spec 000377), `spezi update` must set `<commit>` to the new kit commit. A missing entry gets the
+command that starts the program (spec 000377). A different entry stays.
 
 Reason: The project gets the new templates and skills with the new rules.
 

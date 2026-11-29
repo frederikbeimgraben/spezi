@@ -55,6 +55,7 @@ from spezi.settings import (
     set_repo,
     write_settings,
 )
+from spezi.start import start_command
 from spezi.transitive import kept, offers, wanted
 
 
@@ -511,6 +512,8 @@ def read_mcp(path: Path) -> dict[str, object]:
 def write_mcp(project: Project, ref: str | None) -> None:
     """Write the server `spezi` into `.mcp.json`. Keep the other servers.
 
+    The command starts the program in the way it started (spec 000377).
+
     Args:
         project: The project.
         ref: The commit of the kit, or None for the kit itself, which runs its own folder
@@ -519,8 +522,8 @@ def write_mcp(project: Project, ref: str | None) -> None:
     path = project.root / ".mcp.json"
     data = read_mcp(path)
     servers = cast("dict[str, object]", data.get("mcpServers", {}))
-    flake = f"github:{KIT_REPO.split('/', 1)[1]}/{ref}" if ref else "."
-    server = {"command": "nix", "args": ["run", flake, "--", "mcp"]}
+    command = (*start_command(ref), "mcp") if ref else ("nix", "run", ".", "--", "mcp")
+    server = {"command": command[0], "args": list(command[1:])}
     write_text(
         path, json.dumps({**data, "mcpServers": {**servers, MCP_NAME: server}}, indent=2) + "\n"
     )
@@ -639,7 +642,37 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
     if root_text is not None:
         write_text(project.root / GITLAB_ROOT, root_text)
     if config.on("mcp"):
-        write_mcp(project, ref)
+        _refresh_mcp(project, ref)
+
+
+def _refresh_mcp(project: Project, ref: str) -> None:
+    """Write a missing entry `spezi`, or set the commit of its `nix run` of the kit (spec 000298).
+
+    Args:
+        project: The project.
+        ref: The new commit of the kit.
+    """
+    path = project.root / ".mcp.json"
+    data = read_mcp(path)
+    servers = cast("dict[str, object]", data.get("mcpServers", {}))
+    entry: object = servers.get(MCP_NAME)
+    flake = f"github:{KIT_REPO.split('/', 1)[1]}/"
+    args = cast("dict[str, object]", entry).get("args") if isinstance(entry, dict) else None
+    words = tuple(str(w) for w in cast("list[object]", args)) if isinstance(args, list) else ()
+    command = cast("dict[str, object]", entry).get("command") if isinstance(entry, dict) else None
+    match entry is None, command, words:
+        case True, _, _:
+            write_mcp(project, ref)
+        case False, "nix", ("run", str(old), *rest) if old.startswith(flake):
+            server = {"command": "nix", "args": ["run", f"{flake}{ref}", *rest]}
+            if server != entry:
+                write_text(
+                    path,
+                    json.dumps({**data, "mcpServers": {**servers, MCP_NAME: server}}, indent=2)
+                    + "\n",
+                )
+        case _:
+            pass
 
 
 def _detect_forge(root: Path) -> Forge:
