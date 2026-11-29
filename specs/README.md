@@ -159,7 +159,7 @@ specs/
 | [C/specs/references/000170](/specs/conventions/specs/references/000170_no-reference-to-replaced.md) | A reference does not point to a replaced rule | approved |
 | [C/specs/references/000171](/specs/conventions/specs/references/000171_report-contradiction.md) | An agent reports a contradiction to the owner | approved |
 | [C/specs/references/000172](/specs/conventions/specs/references/000172_ref-form.md) | ref names a tag, a branch or a commit | approved |
-| [C/specs/references/000173](/specs/conventions/specs/references/000173_lock-writers.md) | Only five commands write spezi.lock | approved |
+| [C/specs/references/000173](/specs/conventions/specs/references/000173_lock-writers.md) | Only six commands write spezi.lock | draft |
 | [C/specs/references/000174](/specs/conventions/specs/references/000174_lock-not-by-hand.md) | Nobody changes spezi.lock by hand | approved |
 | [C/specs/references/000175](/specs/conventions/specs/references/000175_lock-check.md) | spezi check finds a lock that does not agree | approved |
 | [C/specs/references/000176](/specs/conventions/specs/references/000176_transitive-cases.md) | Each repository of transitive gets a copy or a skip | approved |
