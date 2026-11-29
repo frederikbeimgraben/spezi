@@ -12,7 +12,7 @@ from conftest import RULES_REPO, Kit
 from script import Script, inside
 
 from spezi.ask import CancelledError
-from spezi.configure import configure
+from spezi.configure import NO_CHOICES, configure
 from spezi.project import Project
 from spezi.settings import SettingError, drop_repo, parse_value, set_key
 
@@ -77,6 +77,15 @@ def test_the_menu_saves_the_changes(kit: Kit, project: Path) -> None:
     config = _config(project)
     assert config["max_elements"] == 40
     assert config["features"]["mcp"] is False  # type: ignore[index]
+
+
+def test_the_menu_asks_no_checklist_without_choices(kit: Kit, project: Path) -> None:
+    """Without a folder to choose, the menu shows a note and keeps the value."""
+    script = Script(["code_dirs = ", "save"])
+    with inside(kit.env, project):
+        configure(Project.open(project), script)
+    assert f"Folders with code: {NO_CHOICES}" in script.shown
+    assert _config(project)["code_dirs"] == []
 
 
 def test_the_menu_discards_the_changes(kit: Kit, project: Path) -> None:

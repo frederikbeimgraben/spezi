@@ -47,6 +47,8 @@ from spezi.settings import (
     set_repo,
 )
 
+NO_CHOICES = "nothing to choose; the value stays"
+
 
 class _Menu(StrEnum):
     """The fixed lines of the menu of `spezi configure`."""
@@ -142,6 +144,28 @@ def _repo_line(repo: str, table: Table) -> str:
     )
 
 
+def _checklist[T](
+    ask: Ask, message: str, choices: tuple[tuple[str, bool], ...], now: T
+) -> tuple[str, ...] | T:
+    """Ask a checklist, or keep the value when the checklist has no choices.
+
+    Args:
+        ask: The questions.
+        message: The question.
+        choices: Each choice and True when it is checked at the start.
+        now: The value now.
+
+    Returns:
+        The checked choices, or the value now.
+    """
+    match choices:
+        case ():
+            ask.show(f"{message.rstrip('?')}: {NO_CHOICES}")
+            return now
+        case _:
+            return ask.checkbox(message, choices)
+
+
 def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Value:
     """Ask for the new value of one key.
 
@@ -162,13 +186,19 @@ def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Va
         case _, "code_dirs":
             tops = dict(code_dir_choices(files, config.code_suffixes))
             names = sorted({*tops, *config.code_dirs})
-            return ask.checkbox(
-                "Folders with code?", tuple((n, n in config.code_dirs) for n in names)
+            return _checklist(
+                ask,
+                "Folders with code?",
+                tuple((n, n in config.code_dirs) for n in names),
+                now,
             )
         case _, "code_suffixes":
             found = dict(suffix_choices(files, config.code_dirs, config.code_suffixes))
-            return ask.checkbox(
-                "File types of the code?", tuple((s, s in config.code_suffixes) for s in found)
+            return _checklist(
+                ask,
+                "File types of the code?",
+                tuple((s, s in config.code_suffixes) for s in found),
+                now,
             )
         case _:
             return parse_value(key, ask.text(f"{key}?", plain(now), lambda t: _error(key, t)))
@@ -235,7 +265,11 @@ def _ask_include(repo: str, ref: str, now: tuple[str, ...], ask: Ask) -> tuple[s
     """
     with checkout(repo, ref) as source:
         choices, plain = folder_choices(source, now)
-    return chosen_include(ask.checkbox(f"Folders of {repo} to copy?", choices), plain)
+    match choices:
+        case ():
+            return _checklist(ask, f"Folders of {repo} to copy?", choices, now)
+        case _:
+            return chosen_include(ask.checkbox(f"Folders of {repo} to copy?", choices), plain)
 
 
 def _edit_repo(document: tomlkit.TOMLDocument, repo: str, ask: Ask) -> None:
