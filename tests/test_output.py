@@ -139,6 +139,22 @@ def test_a_write_with_the_same_content_is_no_change(kit: Kit, project: Path) -> 
     assert not [line for line in out.splitlines() if re.match(r"^[AMD] ", line)]
 
 
+def test_install_does_not_write_a_file_with_the_same_content(kit: Kit, project: Path) -> None:
+    """A second `spezi install` writes no file again: a read-only index stays (spec 000244)."""
+    index = project / "specs/README.md"
+    agents = project / "AGENTS.md"
+    for path in (index, agents):
+        path.chmod(0o444)
+    try:
+        before = {p: p.stat().st_mtime_ns for p in (index, agents)}
+        result = kit.run(project, "install", "--raw")
+        assert result.code == 0, result.out + result.err
+        assert {p: p.stat().st_mtime_ns for p in (index, agents)} == before
+    finally:
+        for path in (index, agents):
+            path.chmod(0o644)
+
+
 def test_mcp_tools_give_the_plain_results(
     kit: Kit, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
