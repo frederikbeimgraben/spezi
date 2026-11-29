@@ -37,6 +37,8 @@ SIMPLE: Mapping[str, str] = {
     "code_dirs": "list",
     "code_suffixes": "list",
     "max_elements": "number",
+    "ste": "switch",
+    "own": "list",
     **{f"features.{name}": "switch" for name in FEATURES},
 }
 
@@ -132,6 +134,10 @@ def current(config: Config, key: str) -> Value:
             return config.code_dirs
         case "max_elements", _, _:
             return config.max_elements
+        case "ste", _, _:
+            return config.ste
+        case "own", _, _:
+            return config.own
         case "forge", _, _:
             return config.forge or NO_FORGE
         case "repo", _, _:

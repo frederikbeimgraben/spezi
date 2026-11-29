@@ -11,6 +11,7 @@ tests:
   - tests/test_configure.py:test_configure_asks_the_forge_for_ci
   - tests/test_configure.py:test_configure_none_turns_ci_off
   - tests/test_configure.py:test_the_menu_shows_the_values_of_settings_that_do_not_fit
+  - tests/test_configure.py:test_the_menu_changes_ste_and_own
 implementation:
   - src/spezi/configure.py
   - src/spezi/settings.py
@@ -31,6 +32,8 @@ and its `include`, and the items `add a repository`, `save` and `discard`.
 | `forge` | One of `github`, `gitlab`, `codeberg` and `none`. `none` removes `forge` and sets `features.ci` to `false`. |
 | `base_ref`, `max_elements` | A text, with a check of its type (spec 000078) |
 | `code_dirs`, `code_suffixes` | The checklists (spec 000085), with the values of `spezi.toml` checked |
+| `own` | A checklist of the folders directly below `specs/` that are not hidden and of the values of `spezi.toml`, with the values of `spezi.toml` checked |
+| `ste` | None. The item changes the value from `true` to `false` or back. |
 | `features.<switch>` | None. The item changes the switch from `true` to `false` or back. To set `features.ci` to `true` without `forge`, the item first asks for the forge, with the forge of `git remote origin` as proposal. |
 | A repository | `ref` with the choices of `spezi add`, the folders with the checklist of `spezi add`, or `remove`. The kit has no `remove`. |
 | `add a repository` | The questions of `spezi add` for `<repo>`, `<ref>` and the folders |

@@ -166,6 +166,27 @@ def _checklist[T](
             return ask.checkbox(message, choices)
 
 
+def _own_choices(root: Path, own: tuple[str, ...]) -> tuple[tuple[str, bool], ...]:
+    """Return the choices of the checklist for `own` (spec 000086).
+
+    Args:
+        root: The root of the project.
+        own: The values of `spezi.toml`.
+
+    Returns:
+        Each folder directly below `specs/` that is not hidden and each value of `spezi.toml`,
+        with True for a value of `spezi.toml`.
+    """
+    specs = root / "specs"
+    found = (
+        {f"{p.name}/" for p in specs.iterdir() if p.is_dir() and not p.name.startswith(".")}
+        if specs.is_dir()
+        else set[str]()
+    )
+    checked = {f"{o.strip('/')}/" for o in own}
+    return tuple((name, name in checked) for name in sorted(found | checked))
+
+
 def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Value:
     """Ask for the new value of one key.
 
@@ -190,6 +211,13 @@ def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Va
                 ask,
                 "Folders with code?",
                 tuple((n, n in config.code_dirs) for n in names),
+                now,
+            )
+        case _, "own":
+            return _checklist(
+                ask,
+                "Folders with the rules of this repository only?",
+                _own_choices(root, config.own),
                 now,
             )
         case _, "code_suffixes":

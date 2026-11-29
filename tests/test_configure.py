@@ -38,6 +38,18 @@ def test_configure_sets_a_switch(kit: Kit, project: Path) -> None:
     assert "D .mcp.json" in result.out
 
 
+def test_configure_sets_ste_and_own(kit: Kit, project: Path) -> None:
+    """Configure with a key and a value sets `ste` and `own` (spec 000267)."""
+    assert kit.run(project, "configure", "ste", "false", "--raw").code == 0
+    assert kit.run(project, "configure", "own", "requirements/,later/", "--raw").code == 0
+    config = _config(project)
+    assert config["ste"] is False
+    assert config["own"] == ["requirements/", "later/"]
+    result = kit.run(project, "configure", "ste", "no", "--raw")
+    assert result.code == 1
+    assert "ste must be true or false" in result.err
+
+
 def test_configure_keeps_the_comments(kit: Kit, project: Path) -> None:
     """Configure changes only the value and keeps the comments of spezi.toml."""
     before = (project / "spezi.toml").read_text(encoding="utf-8")
@@ -77,6 +89,18 @@ def test_the_menu_saves_the_changes(kit: Kit, project: Path) -> None:
     config = _config(project)
     assert config["max_elements"] == 40
     assert config["features"]["mcp"] is False  # type: ignore[index]
+
+
+def test_the_menu_changes_ste_and_own(kit: Kit, project: Path) -> None:
+    """The menu changes `ste` without a question and asks a checklist for `own` (spec 000086)."""
+    (project / "specs" / "requirements").mkdir(parents=True, exist_ok=True)
+    script = Script(["ste = true", "own = ", ("requirements/",), "save"])
+    with inside(kit.env, project):
+        assert configure(Project.open(project), script)
+    config = _config(project)
+    assert config["ste"] is False
+    assert config["own"] == ["requirements/"]
+    assert "Folders with the rules of this repository only?" in script.asked
 
 
 def test_the_menu_asks_no_checklist_without_choices(kit: Kit, project: Path) -> None:

@@ -156,7 +156,8 @@ def configure(key: str, value: str) -> str:
     """Set one key of spezi.toml, then run install. Returns the changed files and the report.
 
     Args:
-        key: forge, base_ref, code_dirs, code_suffixes, max_elements or features.<switch>.
+        key: repo, forge, base_ref, code_dirs, code_suffixes, max_elements, ste, own or
+            features.<switch>.
         value: The plain value, for example false, 25, origin/main or src,lib.
     """
     project = Project.open()
