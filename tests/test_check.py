@@ -51,6 +51,19 @@ def test_install_writes_the_index(kit: Kit, project: Path) -> None:
     assert "S/code/names/000100" in index
 
 
+def test_a_pipe_in_a_title_keeps_the_columns_of_the_index(kit: Kit, project: Path) -> None:
+    """A `|` in a title gets a backslash in the table of the index (spec 000007)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("Names are short", "Names | are short"),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out
+    index = (project / "specs" / "README.md").read_text(encoding="utf-8")
+    assert "| Names \\| are short | approved |" in index
+
+
 def test_check_finds_a_rule_without_must(kit: Kit, project: Path) -> None:
     """A rule text without `must` is an error with exit code 1."""
     _rule(project, "A name is short.")
