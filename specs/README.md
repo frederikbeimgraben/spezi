@@ -341,7 +341,7 @@ specs/
 | [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
 | [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
 | [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | approved |
-| [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | draft |
+| [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | approved |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |

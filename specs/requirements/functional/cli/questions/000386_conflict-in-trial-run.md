@@ -2,9 +2,11 @@
 id: "000386"
 title: A conflict in the trial run stops before Run?
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_transitive.py:test_a_conflict_in_the_trial_run_stops_before_run
 implementation:
   - src/spezi/cli.py
 scope:

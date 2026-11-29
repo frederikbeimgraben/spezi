@@ -68,10 +68,12 @@ from spezi.kit import (
     write_init,
 )
 from spezi.known import NoRepoError
+from spezi.lock import LOCK_NAME
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import init_summary, summary_lines
 from spezi.spinner import show
+from spezi.transitive import conflicts
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
@@ -500,6 +502,27 @@ def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     return (name,), f"added at {commit}", hints
 
 
+def _stop_on_conflict(trial: Project) -> None:
+    """Stop before `Run?` when the trial run gives two commits of one upstream (spec 000386).
+
+    Args:
+        trial: The project in the trial copy.
+
+    Raises:
+        KitError: Two direct upstreams name different commits of a transitive upstream.
+    """
+    found = conflicts(trial)
+    if found:
+        raise KitError(
+            "; ".join(
+                f"{name!r} has different commits in the {LOCK_NAME} of"
+                f" {' and '.join(map(repr, directs))}"
+                for name, directs in found.items()
+            )
+            + "; add a table for it to spezi.toml (000092); no file changed"
+        )
+
+
 def _trial(
     mode: _Mode,
     log: Mapping[Path, Mark],
@@ -534,6 +557,7 @@ def _trial(
             changes = differences(project.root, trial)
             changed = {(trial.root / rel).resolve() for _, rel in changes}
             hints = quiet_migrations(ran, lambda p: p in changed)
+        _stop_on_conflict(Project.open(trial.root))
         if nothing and not changes:
             return _message(
                 mode,
