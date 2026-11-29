@@ -1254,9 +1254,42 @@ def _write_start(root: Path, start: Start) -> None:
             run_command("git", "config", "--local", f"{start.forge}.user", start.owner, cwd=root)
 
 
+def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
+    """Return the hint for each file of the kit that exists before `init` (spec 000360).
+
+    Args:
+        root: The root of the project.
+        source: The root of the kit.
+        start: The answers of the questions.
+
+    Returns:
+        The line `hint: <path> exists; spezi init keeps it` for each such file.
+    """
+    files = (
+        *(
+            f"specs/{TEMPLATES}/{p.relative_to(templates(source)).as_posix()}"
+            for p in sorted(templates(source).rglob("*"))
+            if p.is_file()
+        ),
+        *(
+            f".claude/skills/{skill.name}/{p.relative_to(skill).as_posix()}"
+            for skill in (skills(source) if "skills" in start.features else ())
+            for p in sorted(skill.rglob("*"))
+            if p.is_file()
+        ),
+        *((CI_FILES[start.forge][1],) if "ci" in start.features else ()),
+    )
+    servers = cast("dict[str, object]", read_mcp(root / ".mcp.json").get("mcpServers", {}))
+    mcp = (".mcp.json",) if "mcp" in start.features and MCP_NAME in servers else ()
+    return tuple(
+        f"hint: {rel} exists; spezi init keeps it"
+        for rel in (*(f for f in files if (root / f).exists()), *mcp)
+    )
+
+
 def init(
     root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
-) -> tuple[Project, str]:
+) -> tuple[Project, str, tuple[str, ...]]:
     """Ask the questions, write `spezi.toml` and copy the kit at its highest tag (spec 000066).
 
     The transitive upstreams of the kit come with the steps of `spezi install` (spec 000092).
@@ -1268,7 +1301,8 @@ def init(
         recursive: True for `-r`: copy each transitive upstream of the kit without a question.
 
     Returns:
-        The project and the commit of the kit.
+        The project, the commit of the kit and the hint for each file that it keeps. The files
+        of the kit come with `spezi install`, which writes only the missing files (spec 000360).
 
     Raises:
         KitError: The project has the kit already, or is the kit.
@@ -1285,15 +1319,15 @@ def init(
             raise KitError(f"the kit at {commit} has no templates; it is too old")
         start = _ask_start(root, forge, ask or Proposals(), read_lock(source), recursive)
         check_forge(root, start.forge, "ci" in start.features)
+        kept = _kept(root, source, start)
         write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
         _write_start(root, start)
         (root / "specs").mkdir(exist_ok=True)
         project = Project.open(root)
         copy_rules(source, project, KIT_REPO)
         write_repo(project, KIT_REPO, ref, None, start.transitive or None)
-        _install_kit_files(source, Project.open(root), commit)
         _lock(project, KIT_REPO, ref, commit, ())
-    return Project.open(root), commit
+    return Project.open(root), commit, kept
 
 
 def offer_lines(root: Path, features: Mapping[str, bool], ask: Ask) -> None:
