@@ -10,8 +10,10 @@ from pathlib import Path
 
 import pytest
 from conftest import Kit, Result, git
+from script import Script
 
 from spezi import ide
+from spezi.ask import CancelledError
 from spezi.project import Project
 
 
@@ -134,3 +136,27 @@ def test_setup_ide_writes_the_whole_folder_again(kit: Kit, project: Path) -> Non
     assert result.code == 0, result.out + result.err
     assert not (folder / "old.txt").exists()
     assert json.loads((folder / "server.json").read_text(encoding="utf-8"))["command"]
+
+
+class _Cancel(Script):
+    """Cancel each yes or no question."""
+
+    def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
+        """Cancel the question.
+
+        Args:
+            message: The question.
+            default: The proposal.
+            risk: The risk.
+
+        Raises:
+            CancelledError: Always.
+        """
+        raise CancelledError("cancelled; no file changed")
+
+
+def test_code_asks_before_it_writes(project: Path) -> None:
+    """A cancel at the question about code --install-extension changes no file (spec 000363)."""
+    with pytest.raises(CancelledError):
+        ide.setup(Project.open(project), ide.Editor.CODE, _Cancel([]))
+    assert not (project / ".vscode").exists()

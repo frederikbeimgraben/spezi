@@ -46,7 +46,7 @@ from spezi.configure import configure, set_value
 from spezi.devshell import init_flake, update_flake
 from spezi.errors import SpeziError
 from spezi.install import install
-from spezi.kit import KitError, add, init, offer_lines, remove, update
+from spezi.kit import KitError, add, init, remove, update
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import summary_lines
@@ -526,7 +526,6 @@ def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]
                 ask,
                 args.recursive,
             )
-            offer_lines(project.root, project.config.features, ask)
             return project, (
                 *kept,
                 *init_flake(project.root, commit, project.config.features),
