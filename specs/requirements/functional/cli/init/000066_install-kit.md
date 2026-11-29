@@ -2,7 +2,7 @@
 id: "000066"
 title: spezi init adds the kit to a project
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
@@ -19,7 +19,7 @@ scope:
 
 # spezi init adds the kit to a project
 
-`spezi init [<dir>] [--forge github|gitlab|codeberg] [-y] [-r]` must add the kit to the project
+`spezi init [<dir>] [--forge github|gitlab|codeberg] [-y]` must add the kit to the project
 in `<dir>`, or in the current folder. It must write the answers to the questions (spec 000085) to
 `spezi.toml`. It must write these files:
 
@@ -29,7 +29,7 @@ in `<dir>`, or in the current folder. It must write the answers to the questions
 | `spezi.lock` | The commit that this `ref` names, the hash of the copy of the kit, and the entry of each copy of a transitive upstream (spec 000082). |
 | `specs/` | An empty folder for the rules of the project. |
 | `specs/.upstream/github.com/frederikbeimgraben/spezi/` | The rules of the kit at this commit, with its `spezi.lock` (spec 000048). |
-| `specs/.upstream/<repo>/` | The transitive upstreams of the kit that the user chooses, or each with `-r` (spec 000092, 000085). The command writes them as `transitive` to the table of the kit. |
+| `specs/.upstream/<repo>/` | The repositories that the user chooses (spec 000316) and their transitive upstreams. Each chosen repository gets a table `[upstream."<repo>"]` with `ref`, `include` and `transitive`, as `spezi add` writes it (spec 000068, 000092). The kit gets no transitive upstream. |
 | `specs/.templates/` | The templates of the kit at this commit. |
 | `.claude/skills/spezi-*` | The skills of the kit. |
 | `.github/workflows/spezi.yml`, `.gitlab/ci/spezi.yml` or `.forgejo/workflows/spezi.yml` | The CI job for the forge (spec 000283). |
