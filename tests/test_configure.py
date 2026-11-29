@@ -167,6 +167,13 @@ def test_remove_lists_no_unchanged_file(kit: Kit, project: Path) -> None:
     assert all(line.startswith("D ") for line in marked if "example.com" in line), marked
 
 
+def test_the_menu_shows_the_values_of_settings_that_do_not_fit(kit: Kit, project: Path) -> None:
+    """After a switch that breaks a rule, the menu shows the real values, not the defaults."""
+    script = Script(["features.agents = true", "features.agents = false", "save"])
+    with inside(kit.env, project):
+        assert not configure(Project.open(project), script)
+
+
 @pytest.mark.parametrize("text", ["\u00b2", "\u0663", "0", "-1", "1.5", str(2**63)])
 def test_a_number_takes_only_the_digits_0_to_9(text: str) -> None:
     """A whole number of configure has only the digits 0 to 9 (spec 000267, 000078)."""
