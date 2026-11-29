@@ -274,12 +274,16 @@ specs/
 | [F/cli/lsp/000327](/specs/requirements/functional/cli/lsp/000327_lsp-definition.md) | The definition opens the spec | approved |
 | [F/cli/lsp/000328](/specs/requirements/functional/cli/lsp/000328_lsp-range.md) | The hover marks only the rule ID | approved |
 | [F/cli/lsp/000329](/specs/requirements/functional/cli/lsp/000329_lsp-no-write.md) | The language server writes no file | approved |
+| [F/cli/lsp/000392](/specs/requirements/functional/cli/lsp/000392_lsp-not-initialized.md) | The language server answers a request before initialize with -32002 | draft |
+| [F/cli/lsp/000393](/specs/requirements/functional/cli/lsp/000393_lsp-files-only.md) | The language server checks only documents that are files | draft |
 | [F/cli/mcp/000074](/specs/requirements/functional/cli/mcp/000074_mcp-server.md) | spezi mcp runs the MCP server | approved |
 | [F/cli/mcp/000233](/specs/requirements/functional/cli/mcp/000233_mcp-same-result.md) | An MCP tool gives the result of its command | approved |
 | [F/cli/mcp/000234](/specs/requirements/functional/cli/mcp/000234_mcp-configure.md) | The MCP tool configure takes a key and a value | approved |
 | [F/cli/mcp/000235](/specs/requirements/functional/cli/mcp/000235_mcp-read-only-tools.md) | Five MCP tools write no file | approved |
 | [F/cli/mcp/000236](/specs/requirements/functional/cli/mcp/000236_mcp-plain.md) | The MCP server returns plain text | approved |
 | [F/cli/mcp/000359](/specs/requirements/functional/cli/mcp/000359_mcp-one-write.md) | The MCP server runs one writing tool at a time | approved |
+| [F/cli/mcp/000394](/specs/requirements/functional/cli/mcp/000394_mcp-bad-line.md) | The MCP server answers a line that is not a message | draft |
+| [F/cli/mcp/000395](/specs/requirements/functional/cli/mcp/000395_mcp-version.md) | The MCP server gives the version of the program | draft |
 | [F/cli/migrate/000081](/specs/requirements/functional/cli/migrate/000081_migrations.md) | spezi migrates a project and its copies to a new kit | approved |
 | [F/cli/migrate/000278](/specs/requirements/functional/cli/migrate/000278_migration-once.md) | A migration changes only the old format | approved |
 | [F/cli/migrate/000279](/specs/requirements/functional/cli/migrate/000279_migration-order.md) | A command runs each migration that a ref does not hold | approved |

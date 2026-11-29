@@ -1,0 +1,21 @@
+---
+id: "000395"
+title: The MCP server gives the version of the program
+kind: functional
+status: draft
+owner: frederikbeimgraben
+updated: 2026-11-29
+implementation:
+  - src/spezi/mcp_server.py
+scope:
+  - src/spezi/
+---
+
+# The MCP server gives the version of the program
+
+The MCP server (spec 000074) must give the version of the package in `serverInfo.version` of its
+answer to `initialize`. The version is the same as in `spezi --version` (spec 000207).
+
+Reason: A client shows which version of spezi it uses.
+
+Test: `tests/test_mcp.py`.
