@@ -2,7 +2,7 @@
 id: "000386"
 title: A conflict in the trial run stops before Run?
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
@@ -20,7 +20,7 @@ transitive upstream (spec 000180), the command must stop before `Run?`. This app
 `-y`. The command must not change a file. It shows the conflict, the hint to add a table
 (spec 000092) and `no file changed`, and gives exit code 1.
 
-Reason: The summary did not show the conflict. Only after `Run?` did the check show the error,
-and `spezi update -r -y` wrote the conflict into the project.
+Reason: The summary of the trial run does not show a conflict. Without the stop,
+`spezi update -r -y` writes the conflict into the project.
 
 Test: `tests/test_transitive.py`.

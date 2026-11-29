@@ -234,7 +234,7 @@ specs/
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
 | [F/cli/check/000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
-| [F/cli/check/000385](/specs/requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
+| [F/cli/check/000385](/specs/requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | draft |
 | [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
@@ -355,7 +355,7 @@ specs/
 | [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
 | [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
 | [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | approved |
-| [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | approved |
+| [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | draft |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |
@@ -387,7 +387,7 @@ specs/
 | [F/cli/setup-ide/000335](/specs/requirements/functional/cli/setup-ide/000335_code-install.md) | spezi setup-ide code offers to install the extension | approved |
 | [F/cli/setup-ide/000336](/specs/requirements/functional/cli/setup-ide/000336_zed-install.md) | spezi setup-ide zed tells how to install the extension | approved |
 | [F/cli/setup-ide/000337](/specs/requirements/functional/cli/setup-ide/000337_no-vsix.md) | spezi setup-ide code stops without spezi.vsix | approved |
-| [F/cli/setup-ide/000388](/specs/requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | approved |
+| [F/cli/setup-ide/000388](/specs/requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | draft |
 | [F/cli/show/000071](/specs/requirements/functional/cli/show/000071_show-spec.md) | spezi show prints the full text of a spec | approved |
 | [F/cli/update/000067](/specs/requirements/functional/cli/update/000067_update-copy.md) | spezi update resolves the refs again and replaces the copies | approved |
 | [F/cli/update/000294](/specs/requirements/functional/cli/update/000294_update-include.md) | spezi update keeps include | approved |
