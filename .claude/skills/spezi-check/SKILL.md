@@ -26,10 +26,10 @@ For each changed spec:
 
 - One rule, one thing (spec 000019). A test can decide (spec 000020).
 - ASD-STE100: active voice, short sentences, one word for one thing (spec 000025).
-- No history, no ticket, no pull request number (spec 000024).
+- No history, no ticket, no pull request number (spec 000024, 000101).
 - `Reason:` keeps the cause (spec 000022).
 - `implementation` and `tests` name the real code (spec 000009, 000023).
-- A structure spec shows the code as it is (spec 000038).
+- A structure spec shows the code as it is (spec 000195).
 
 ## Check the code against the specs
 
@@ -40,6 +40,6 @@ For each changed spec:
    grep -rn "(spec " <path>
    ```
 
-2. Read each rule. If the code and a rule do not agree, tell the owner (spec 000001). Do not change
+2. Read each rule. If the code and a rule do not agree, tell the owner (spec 000202). Do not change
    the code or the spec silently.
 3. A pull request with code names the approved spec that it implements (spec 000002).
