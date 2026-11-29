@@ -171,6 +171,62 @@ def summary_lines(
     return "\n".join((*parts, *listed))
 
 
+def init_summary(
+    rows: tuple[tuple[str, str], ...],
+    after: Project,
+    kit: str,
+    files: tuple[tuple[str, str], ...],
+) -> str:
+    """Return the summary of `init` before `Run?` (spec 000368).
+
+    Args:
+        rows: The name and the value of each answer.
+        after: The temporary copy of the project after the trial run.
+        kit: The repository of the kit.
+        files: The mark and the path of each changed file.
+
+    Returns:
+        The text of the summary.
+    """
+    width = max(len(name) for name, _ in rows) + 2
+    lock = read_lock(after.root)
+    copies = (
+        f"{kit}: {after.config.upstream.get(kit) or '-'} ({_short(_commit(lock, kit))}), "
+        f"{_count(after, kit)} rules",
+        *(
+            f"{repo}: {_short(entry.commit)}, {_count(after, repo)} rules via "
+            f"{', '.join(entry.via)}"
+            for repo, entry in sorted(lock.items())
+            if entry.via
+        ),
+    )
+    folder = f"{after.upstream_dir.relative_to(after.root).as_posix()}/"
+    listed = tuple(f"{mark} {path}" for mark, path in files if not path.startswith(folder))
+    return "\n".join(
+        (
+            "Settings:",
+            *(f"  {name.ljust(width)}{value}" for name, value in rows),
+            "",
+            *copies,
+            "",
+            *listed,
+        )
+    )
+
+
+def _count(project: Project, repo: str) -> int:
+    """Return the number of rules in the copy of one repository.
+
+    Args:
+        project: The project.
+        repo: The repository.
+
+    Returns:
+        The number of rules.
+    """
+    return len(rules_in(project.upstream_dir / repo, repo))
+
+
 def _commit(lock: Mapping[str, Locked], repo: str) -> str | None:
     """Return the commit of one repository in `spezi.lock`, or None without an entry.
 

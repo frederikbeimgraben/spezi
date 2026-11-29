@@ -2,7 +2,7 @@
 id: "000367"
 title: spezi init runs first in a temporary copy
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

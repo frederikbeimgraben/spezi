@@ -2,7 +2,7 @@
 id: "000368"
 title: The summary of spezi init shows a table of the answers
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
