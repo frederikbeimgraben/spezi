@@ -2,10 +2,14 @@
 id: "000360"
 title: spezi init keeps the files that exist
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_kit.py:test_init_keeps_the_files_that_exist
+implementation:
+  - src/spezi/kit.py
+  - src/spezi/cli.py
 scope:
   - src/spezi/
 ---

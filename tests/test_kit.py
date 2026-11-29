@@ -89,6 +89,25 @@ def test_init_keeps_an_existing_flake(kit: Kit, empty: Path) -> None:
     assert f'inputs.spezi.url = "github:frederikbeimgraben/spezi/{kit.rev}";' in result.out
 
 
+def test_init_keeps_the_files_that_exist(kit: Kit, empty: Path) -> None:
+    """`spezi init` keeps a template, a skill file and the CI file that exist, with a hint."""
+    mine = {
+        "specs/.templates/TEMPLATE.md": "my template\n",
+        "specs/.templates/MY-TEMPLATE.md": "mine\n",
+        ".claude/skills/spezi-check/notes.md": "notes\n",
+        ".github/workflows/spezi.yml": "name: mine\n",
+    }
+    for name, text in mine.items():
+        (empty / name).parent.mkdir(parents=True, exist_ok=True)
+        (empty / name).write_text(text, encoding="utf-8")
+    result = kit.run(empty, "init", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert {name: (empty / name).read_text(encoding="utf-8") for name in mine} == mine
+    assert (empty / ".claude/skills/spezi-check/SKILL.md").is_file()
+    for name in ("specs/.templates/TEMPLATE.md", ".github/workflows/spezi.yml"):
+        assert f"hint: {name} exists; spezi init keeps it" in result.out
+
+
 def test_init_takes_the_forge_from_the_remote(kit: Kit, empty: Path) -> None:
     """Without `--forge`, init reads the forge from `git remote origin`."""
     git(empty, "remote", "add", "origin", "https://codeberg.org/me/app.git", env=kit.env)
