@@ -25,7 +25,7 @@ read. The own commit is the commit of the kit that this program comes from (spec
 | Upstream | This program can read a commit when |
 | --- | --- |
 | The kit | The commit is the own commit or an ancestor of the own commit. |
-| A different repository | Its `spezi.lock` names no commit of the kit, or names the own commit or an ancestor of the own commit. The same must be true for each transitive upstream that the command copies at the commit in that `spezi.lock` (spec 000092). |
+| A different repository | Its `spezi.lock` names no commit of the kit, or names the own commit or an ancestor of the own commit. The same must be true for each transitive upstream in that `spezi.lock`, at its commit there (spec 000092). |
 
 When the command line gives no `<ref>`, the command must take the newest commit in the history
 of `ref` that this program can read.
