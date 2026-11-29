@@ -2,7 +2,7 @@
 id: "000385"
 title: Without git, spezi check reads all Markdown files
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
