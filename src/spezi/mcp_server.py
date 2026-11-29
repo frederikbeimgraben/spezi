@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import functools
 import threading
 from collections.abc import Callable
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from spezi import queries
 from spezi.changes import lines, recording
 from spezi.configure import set_value
+from spezi.errors import SpeziError
 from spezi.install import install as install_project
 from spezi.kit import remove as remove_repo
 from spezi.new import new as new_spec
@@ -20,7 +23,36 @@ _WRITE = threading.Lock()
 """Lets one writing tool run at a time (spec 000359)."""
 
 
+def _plain[**P](tool: Callable[P, str]) -> Callable[P, str]:
+    """Give the text of an error of the command to the agent (spec 000233).
+
+    Args:
+        tool: The function of the tool.
+
+    Returns:
+        The function, which raises `ToolError` with the text of a `SpeziError` or an `OSError`.
+    """
+
+    @functools.wraps(tool)
+    def run(*args: P.args, **kwargs: P.kwargs) -> str:
+        """Run the tool.
+
+        Returns:
+            The result of the tool.
+
+        Raises:
+            ToolError: The command stops with an error.
+        """
+        try:
+            return tool(*args, **kwargs)
+        except (SpeziError, OSError) as error:
+            raise ToolError(str(error)) from error
+
+    return run
+
+
 @server.tool()
+@_plain
 def check() -> str:
     """Check the specs of the project and return the report. The tool writes nothing."""
     return queries.check(Project.open())[1]
@@ -45,6 +77,7 @@ def _installed(project: Project, head: Callable[[], tuple[str, ...]]) -> str:
 
 
 @server.tool()
+@_plain
 def install() -> str:
     """Load the copies, write each missing file, the index and AGENTS.md, then check.
 
@@ -54,6 +87,7 @@ def install() -> str:
 
 
 @server.tool()
+@_plain
 def configure(key: str, value: str) -> str:
     """Set one key of spezi.toml, then run install. Returns the changed files and the report.
 
@@ -66,6 +100,7 @@ def configure(key: str, value: str) -> str:
 
 
 @server.tool()
+@_plain
 def remove(repo: str) -> str:
     """Remove the copy of a repository from spezi.toml, spezi.lock and specs/.upstream/.
 
@@ -77,6 +112,7 @@ def remove(repo: str) -> str:
 
 
 @server.tool()
+@_plain
 def resolve(ref: str) -> str:
     """Return the long form of a rule ID, for example 000012 or github.com/o/r:000012.
 
@@ -87,6 +123,7 @@ def resolve(ref: str) -> str:
 
 
 @server.tool()
+@_plain
 def show(ref: str) -> str:
     """Return the full text of a spec.
 
@@ -97,6 +134,7 @@ def show(ref: str) -> str:
 
 
 @server.tool(name="list")
+@_plain
 def list_specs(kind: str | None = None) -> str:
     """Return one line per rule of the project and of the copies: kind, ID, status, title.
 
@@ -107,6 +145,7 @@ def list_specs(kind: str | None = None) -> str:
 
 
 @server.tool()
+@_plain
 def search(text: str) -> str:
     """Return the rules whose title or text holds a text, without case.
 
@@ -117,6 +156,7 @@ def search(text: str) -> str:
 
 
 @server.tool()
+@_plain
 def new(
     kind: str, path: str, name: str, title: str, scope: list[str], owner: str | None = None
 ) -> str:
