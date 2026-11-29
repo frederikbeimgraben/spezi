@@ -2,7 +2,7 @@
 id: "000323"
 title: A finding without a line goes to line 1
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

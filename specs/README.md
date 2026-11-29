@@ -265,7 +265,7 @@ specs/
 | [F/cli/list/000230](/specs/requirements/functional/cli/list/000230_list-mcp-kind.md) | The MCP tool list takes an optional kind | approved |
 | [F/cli/lsp/000088](/specs/requirements/functional/cli/lsp/000088_language-server.md) | spezi lsp runs the language server | approved |
 | [F/cli/lsp/000322](/specs/requirements/functional/cli/lsp/000322_lsp-diagnostics.md) | The language server shows each finding of the check | approved |
-| [F/cli/lsp/000323](/specs/requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | draft |
+| [F/cli/lsp/000323](/specs/requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | approved |
 | [F/cli/lsp/000324](/specs/requirements/functional/cli/lsp/000324_lsp-check-times.md) | The language server checks at three times | approved |
 | [F/cli/lsp/000325](/specs/requirements/functional/cli/lsp/000325_lsp-reference.md) | A reference in the editor is a rule ID or a spec reference | approved |
 | [F/cli/lsp/000326](/specs/requirements/functional/cli/lsp/000326_lsp-hover.md) | The hover shows the rule | approved |
