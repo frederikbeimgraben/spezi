@@ -9,7 +9,7 @@ from pathlib import Path
 from spezi.project import KIT_REPO
 
 NIX_STORE = Path("/nix/store")
-_PROGRAMS = frozenset({"spezi", "specs"})
+_MODULE = "__main__.py"
 
 
 def start_command(commit: str | None) -> tuple[str, ...]:
@@ -27,10 +27,10 @@ def start_command(commit: str | None) -> tuple[str, ...]:
     found = shutil.which("spezi")
     same = found is not None and Path(found).resolve() == started.resolve()
     store = started.resolve().is_relative_to(NIX_STORE)
-    match started.name in _PROGRAMS, same, store and commit is not None:
-        case True, False, True:
-            return ("nix", "run", f"github:{KIT_REPO.split('/', 1)[1]}/{commit}", "--")
-        case True, False, False:
-            return (str(started),)
-        case _:
+    match started.name == _MODULE or same, store and commit is not None:
+        case True, _:
             return ("spezi",)
+        case False, True:
+            return ("nix", "run", f"github:{KIT_REPO.split('/', 1)[1]}/{commit}", "--")
+        case False, False:
+            return (str(started),)

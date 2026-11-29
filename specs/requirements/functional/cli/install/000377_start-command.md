@@ -9,6 +9,8 @@ tests:
   - tests/test_install.py:test_start_command_is_spezi_for_the_program_on_path
   - tests/test_install.py:test_start_command_is_nix_run_for_a_program_in_the_store
   - tests/test_install.py:test_start_command_is_the_path_of_a_different_program
+  - tests/test_install.py:test_start_command_is_the_path_of_a_program_with_a_different_name
+  - tests/test_install.py:test_start_command_is_spezi_for_a_module_of_python
 implementation:
   - src/spezi/ide.py
   - src/spezi/kit.py
