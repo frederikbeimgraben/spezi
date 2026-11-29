@@ -2,9 +2,11 @@
 id: "000385"
 title: Without git, spezi check reads all Markdown files
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_check.py:test_check_without_git_reads_all_markdown_files
 implementation:
   - src/spezi/refs.py
   - src/spezi/cli.py

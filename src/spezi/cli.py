@@ -28,6 +28,7 @@ import argparse
 import io
 import os
 import shlex
+import shutil
 import sys
 from collections.abc import Callable, Mapping
 from enum import Enum, StrEnum, auto
@@ -70,6 +71,7 @@ from spezi.kit import (
 from spezi.known import NoRepoError
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
+from spezi.refs import NO_GIT
 from spezi.review import init_summary, summary_lines
 from spezi.spinner import show
 from spezi.trial import Change, Trial, apply, differences, trial_copy
@@ -335,6 +337,11 @@ def _check(
     """
     project = Project.open(root)
     count, errors, warnings = run(project, write=write)
+    match shutil.which("git"):
+        case None:
+            sys.stderr.write(f"{NO_GIT}\n")
+        case _:
+            pass
     changed = lines(log, project.root)
     ends = {p.resolve() for p in log}
     arranged = (
