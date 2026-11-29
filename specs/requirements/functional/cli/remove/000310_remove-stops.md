@@ -2,7 +2,7 @@
 id: "000310"
 title: spezi remove stops for the kit and for an unknown repository
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
