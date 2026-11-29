@@ -2,7 +2,7 @@
 id: "000382"
 title: Errors and warnings on a terminal look like a Python traceback
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
