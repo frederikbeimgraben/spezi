@@ -6,6 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_known.py:test_add_without_a_repository_offers_the_known_ones
+  - tests/test_known.py:test_add_marks_an_added_repository
+  - tests/test_known.py:test_add_without_a_repository_and_a_terminal_prints_the_list
   - tests/test_questions.py:test_add_asks_for_the_folders
 implementation:
   - src/spezi/ask.py

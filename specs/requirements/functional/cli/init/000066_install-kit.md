@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_known.py:test_init_adds_the_chosen_known_repository
   - tests/test_kit.py:test_init_writes_the_kit_files
 implementation:
   - src/spezi/kit.py

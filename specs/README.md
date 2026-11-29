@@ -200,7 +200,7 @@ specs/
 | [F/cli/add/000306](/specs/requirements/functional/cli/add/000306_include-no-nested.md) | include holds no folder below a different folder of include | approved |
 | [F/cli/add/000307](/specs/requirements/functional/cli/add/000307_add-stops.md) | spezi add stops for a known repository or a missing folder | approved |
 | [F/cli/add/000308](/specs/requirements/functional/cli/add/000308_add-transitive.md) | spezi add copies the chosen transitive upstreams | approved |
-| [F/cli/add/000381](/specs/requirements/functional/cli/add/000381_known-repositories.md) | The kit lists the known repositories in repositories/ | draft |
+| [F/cli/add/000381](/specs/requirements/functional/cli/add/000381_known-repositories.md) | The kit lists the known repositories in repositories/ | approved |
 | [F/cli/agents/000079](/specs/requirements/functional/cli/agents/000079_agents-file.md) | spezi writes the rules for agents to AGENTS.md | approved |
 | [F/cli/agents/000271](/specs/requirements/functional/cli/agents/000271_block-markers.md) | The block starts and ends with a marker line | approved |
 | [F/cli/agents/000272](/specs/requirements/functional/cli/agents/000272_block-content.md) | The block holds the approved A and W rules | approved |
@@ -240,7 +240,7 @@ specs/
 | [F/cli/configure/000268](/specs/requirements/functional/cli/configure/000268_configure-bad-value.md) | spezi configure stops for a bad key or value | approved |
 | [F/cli/configure/000269](/specs/requirements/functional/cli/configure/000269_configure-no-terminal.md) | spezi configure needs a terminal or a key | approved |
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
-| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | draft |
+| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
 | [F/cli/init/000283](/specs/requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
 | [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | replaced |
 | [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
@@ -324,8 +324,8 @@ specs/
 | [F/cli/questions/000313](/specs/requirements/functional/cli/questions/000313_no-terminal.md) | Without a terminal, each question takes its proposal | approved |
 | [F/cli/questions/000314](/specs/requirements/functional/cli/questions/000314_risk-stops.md) | A question with a risk stops a command without a terminal | approved |
 | [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
-| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | draft |
-| [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | draft |
+| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
+| [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
@@ -338,7 +338,7 @@ specs/
 | [F/cli/questions/000361](/specs/requirements/functional/cli/questions/000361_own-folders-unticked.md) | The folder checklist shows the own folders unticked | approved |
 | [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
 | [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
-| [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | approved |
+| [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | draft |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |

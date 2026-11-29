@@ -5,7 +5,12 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_known.py:test_read_known_reads_each_file_sorted
+  - tests/test_known.py:test_read_known_names_a_file_without_include
+  - tests/test_known.py:test_the_kit_lists_spezi_python_and_spezi_functional
 implementation:
+  - src/spezi/known.py
   - src/spezi/kit.py
 scope:
   - src/spezi
@@ -37,4 +42,4 @@ include = ["style/python/"]
 Reason: A person finds the known repositories without their names. A new repository comes with
 a pull request of one file to the kit, and two such pull requests do not conflict.
 
-Test: `tests/test_kit.py`.
+Test: `tests/test_known.py`.

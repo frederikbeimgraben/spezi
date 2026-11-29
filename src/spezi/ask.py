@@ -44,13 +44,20 @@ class Ask(Protocol):
         """
         ...
 
-    def select(self, message: str, choices: tuple[str, ...], default: str | None) -> str:
+    def select(
+        self,
+        message: str,
+        choices: tuple[str, ...],
+        default: str | None,
+        disabled: tuple[str, ...] = (),
+    ) -> str:
         """Return one of the choices.
 
         Args:
             message: The question.
             choices: The choices.
             default: The proposal, or None when there is none.
+            disabled: The choices with the mark `(added)` that the user cannot take.
         """
         ...
 
@@ -145,20 +152,32 @@ class _Questions:
         """
         console().print(text, markup=False, highlight=False)
 
-    def select(self, message: str, choices: tuple[str, ...], default: str | None) -> str:
+    def select(
+        self,
+        message: str,
+        choices: tuple[str, ...],
+        default: str | None,
+        disabled: tuple[str, ...] = (),
+    ) -> str:
         """Ask for one of the choices.
 
         Args:
             message: The question.
             choices: The choices.
             default: The proposal, or None.
+            disabled: The choices with the mark `(added)` that the user cannot take.
 
         Returns:
             The choice.
         """
         return _answer(
             questionary.select(
-                message, choices=list(choices), default=default if default in choices else None
+                message,
+                choices=[
+                    questionary.Choice(c, disabled="added" if c in disabled else None)
+                    for c in choices
+                ],
+                default=default if default in choices else None,
             )
         )
 
@@ -230,13 +249,20 @@ class Proposals:
             text: The text.
         """
 
-    def select(self, message: str, choices: tuple[str, ...], default: str | None) -> str:
+    def select(
+        self,
+        message: str,
+        choices: tuple[str, ...],
+        default: str | None,
+        disabled: tuple[str, ...] = (),
+    ) -> str:
         """Return the proposal.
 
         Args:
             message: The question.
             choices: The choices.
             default: The proposal, or None.
+            disabled: The choices that the user cannot take.
 
         Returns:
             The proposal.

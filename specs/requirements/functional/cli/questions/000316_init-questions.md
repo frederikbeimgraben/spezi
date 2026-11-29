@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_known.py:test_init_adds_the_chosen_known_repository
   - tests/test_questions.py:test_init_writes_the_answers
   - tests/test_questions.py:test_init_asks_the_switches_first
   - tests/test_questions.py:test_init_without_ci_asks_no_forge
