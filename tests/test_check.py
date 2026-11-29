@@ -386,3 +386,34 @@ def test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill(kit: Kit, pro
         r" that a project spec replaces \(000049\); run spezi install",
         result.out,
     )
+
+
+def test_a_spec_that_is_not_utf8_is_an_error_and_no_rule(kit: Kit, project: Path) -> None:
+    """A spec that is no UTF-8 gives `<path>:<line>: not UTF-8`; the commands go on."""
+    path = project / "specs/requirements/functional/cli/x/000001_bad.md"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'---\nid: "000001"\ntitle: Gr\xfc\xdfe\n---\n')
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "specs/requirements/functional/cli/x/000001_bad.md:3: not UTF-8 (000009)" in result.out
+    assert "Traceback" not in result.err
+    for args in (
+        ("list",),
+        ("search", "Gr"),
+        ("show", "github.com/frederikbeimgraben/spezi:000025"),
+    ):
+        done = kit.run(project, *args)
+        assert done.code == 0, done.err
+        assert "Traceback" not in done.err
+
+
+def test_a_copy_with_a_rule_that_is_not_utf8_gives_an_error(kit: Kit, project: Path) -> None:
+    """A rule of a copy that is no UTF-8 is an error of the check and no rule (spec 000211)."""
+    kit_copy = project / "specs/.upstream/github.com/frederikbeimgraben/spezi"
+    rule = next(p for p in sorted(kit_copy.rglob("*.md")) if p.parent != kit_copy)
+    rule.write_bytes(rule.read_bytes() + b"\n\xff\n")
+    result = kit.run(project, "check", "--raw")
+    relative = rule.relative_to(project).as_posix()
+    assert f"{relative}:" in result.out
+    assert "not UTF-8 (000009)" in result.out
+    assert "Traceback" not in result.err

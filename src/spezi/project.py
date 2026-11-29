@@ -395,6 +395,31 @@ def _kind_of(rel: Path) -> tuple[str, str, Path] | None:
     )
 
 
+def _bad_line(error: UnicodeDecodeError) -> int:
+    """Return the line of the first byte that is no UTF-8.
+
+    Args:
+        error: The error of the decoder.
+
+    Returns:
+        The number of the line, from 1.
+    """
+    return bytes(error.object[: error.start]).count(b"\n") + 1
+
+
+def at_path(path: str, error: str) -> str:
+    """Return an error of a file as `<path>: <error>`, or `<path>:<line>: <message>`.
+
+    Args:
+        path: The path of the file.
+        error: The error. An error that starts with `<line>: ` names a line.
+
+    Returns:
+        The error with the path.
+    """
+    return f"{path}:{error}" if re.match(r"[0-9]+: ", error) else f"{path}: {error}"
+
+
 def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[str, ...]]:
     """Return the spec of one file below `base`, and the errors of its layout.
 
@@ -420,6 +445,8 @@ def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[st
         parsed = parse_front_matter(source(path))
     except _FrontMatterError as error:
         return None, (*errors, f"front matter: {error} (000009)")
+    except UnicodeDecodeError as error:
+        return None, (*errors, f"{_bad_line(error)}: not UTF-8 (000009)")
     if parsed is None:
         return None, (*errors, "no front matter (000009)")
     meta, keys, body = parsed
@@ -815,7 +842,7 @@ class Project:
                 *top,
                 *loose,
                 *(
-                    f"specs/{p.relative_to(self.specs_dir)}: {e}"
+                    at_path(f"specs/{p.relative_to(self.specs_dir).as_posix()}", e)
                     for p, (_, errors) in parsed
                     for e in errors
                 ),
@@ -839,7 +866,7 @@ class Project:
             One error per problem, as `<path>: <message>`.
         """
         return tuple(
-            f"{path.relative_to(self.root).as_posix()}: {e}"
+            at_path(path.relative_to(self.root).as_posix(), e)
             for path, (_, errors) in self._parse_upstream()
             for e in errors
         )
