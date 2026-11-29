@@ -126,7 +126,7 @@ specs/
 | [C/specs/protocols/000143](/specs/conventions/specs/protocols/000143_schema-table.md) | A format that is not JSON has a table in Schema | approved |
 | [C/specs/protocols/000144](/specs/conventions/specs/protocols/000144_json-is-schema.md) | Each JSON file below protocols is a schema file | approved |
 | [C/specs/protocols/000145](/specs/conventions/specs/protocols/000145_example-matches-schema.md) | A JSON example matches its schema | approved |
-| [C/specs/protocols/000146](/specs/conventions/specs/protocols/000146_version-number.md) | The version of a format is a whole number from 1 | draft |
+| [C/specs/protocols/000146](/specs/conventions/specs/protocols/000146_version-number.md) | The version of a format is a whole number from 1 | approved |
 | [C/specs/protocols/000147](/specs/conventions/specs/protocols/000147_compatible-in-place.md) | A compatible change keeps the spec and its version | approved |
 | [C/specs/protocols/000148](/specs/conventions/specs/protocols/000148_old-format-replaced.md) | The old format is replaced when the product drops it | draft |
 | [C/specs/protocols/000149](/specs/conventions/specs/protocols/000149_compatible-changes.md) | Only two changes of a format are compatible | approved |

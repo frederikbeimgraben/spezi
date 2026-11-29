@@ -2,7 +2,7 @@
 id: "000146"
 title: The version of a format is a whole number from 1
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
