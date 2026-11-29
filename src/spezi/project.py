@@ -951,8 +951,8 @@ def kit_rev() -> str | None:
     The Nix package sets `SPEZI_KIT_REV`. The package on PyPI and each binary hold the file
     `commit` that the release workflow writes (spec 000376).
     """
-    rev = os.environ.get("SPEZI_KIT_REV")
-    if rev is None:
-        built = resources.files("spezi") / "commit"
-        rev = built.read_text(encoding="utf-8").strip() if built.is_file() else ""
+    given = os.environ.get("SPEZI_KIT_REV")
+    built = resources.files("spezi") / "commit"
+    stored = built.read_text(encoding="utf-8").strip() if built.is_file() else ""
+    rev = stored if given is None else given
     return rev if re.fullmatch(r"[0-9a-f]{40}", rev) else None

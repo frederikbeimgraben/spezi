@@ -36,11 +36,11 @@ def _error_of(error: ValidationError) -> types.ErrorData:
     Returns:
         -32700 for a line that is not JSON, else -32600.
     """
-    match any(item["type"] == "json_invalid" for item in error.errors()):
-        case True:
-            return types.ErrorData(code=types.PARSE_ERROR, message="Parse error")
-        case False:
-            return types.ErrorData(code=types.INVALID_REQUEST, message="Invalid Request")
+    return (
+        types.ErrorData(code=types.PARSE_ERROR, message="Parse error")
+        if any(item["type"] == "json_invalid" for item in error.errors())
+        else types.ErrorData(code=types.INVALID_REQUEST, message="Invalid Request")
+    )
 
 
 async def _answer_bad_lines(

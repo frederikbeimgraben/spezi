@@ -165,7 +165,7 @@ def _share_git(root: Path, copy: Path) -> None:
             _copy_one(found, copy / ".git" / name)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Trial:
     """The temporary copy of a project.
 

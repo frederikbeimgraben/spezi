@@ -293,11 +293,11 @@ def _ask_include(repo: str, ref: str, now: tuple[str, ...], ask: Ask) -> tuple[s
     """
     with checkout(repo, ref) as source:
         choices, plain = folder_choices(source, now)
-    match choices:
-        case ():
-            return _checklist(ask, f"Folders of {repo} to copy?", choices, now)
-        case _:
-            return chosen_include(ask.checkbox(f"Folders of {repo} to copy?", choices), plain)
+    return (
+        chosen_include(ask.checkbox(f"Folders of {repo} to copy?", choices), plain)
+        if choices
+        else _checklist(ask, f"Folders of {repo} to copy?", choices, now)
+    )
 
 
 def _edit_repo(document: tomlkit.TOMLDocument, repo: str, ask: Ask) -> None:
