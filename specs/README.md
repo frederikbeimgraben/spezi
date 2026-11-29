@@ -258,7 +258,7 @@ specs/
 | [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
-| [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | draft |
+| [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
 | [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |

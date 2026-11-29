@@ -2,7 +2,7 @@
 id: "000291"
 title: spezi install of a current project needs no network
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
