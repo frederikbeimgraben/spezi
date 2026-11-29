@@ -256,7 +256,7 @@ specs/
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
-| [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | draft |
+| [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
 | [F/cli/install/000377](/specs/requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | approved |
 | [F/cli/list/000072](/specs/requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
 | [F/cli/list/000227](/specs/requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
