@@ -2,7 +2,7 @@
 id: "000078"
 title: spezi.toml holds the settings of the spezi command
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
@@ -29,8 +29,8 @@ optional and must have this type and default:
 | `forge` | string | none | `github`, `gitlab` or `codeberg` (spec 000066). Without `forge`, the project has no forge, and `features.ci` must be `false` (spec 000255). |
 | `base_ref` | string | `origin/main` | The base branch (spec 000013). |
 | `code_dirs` | list of strings | `[]` | The folders with code that refers to rules (spec 000017). |
-| `code_suffixes` | list of strings | `.py`, `.ts`, `.js`, `.go`, `.rs`, `.java`, `.kt`, `.nix`, `.sh` | The file types in `code_dirs`. |
-| `max_elements` | whole number from 1 | `25` | The highest count of elements in one diagram (spec 000037). |
+| `code_suffixes` | list of strings | `.py`, `.ts`, `.js`, `.go`, `.rs`, `.java`, `.kt`, `.nix`, `.sh` | The file types in `code_dirs`. Each file type starts with `.`. |
+| `max_elements` | whole number from 1 to 9223372036854775807 | `25` | The highest count of elements in one diagram (spec 000037). |
 | `ste` | true or false | `true` | `false` turns off the check of the rules of ASD-STE100 (spec 000093). |
 | `own` | list of strings | `[]` | The folders below `specs/` with the rules of this repository only. A copy of the repository leaves them out (spec 000048). |
 | `[features]` | table | each switch `true` | The switches of the optional parts of the kit (spec 000084). |

@@ -237,7 +237,7 @@ specs/
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
 | [F/cli/configure/000266](/specs/requirements/functional/cli/configure/000266_menu-discard.md) | discard and Ctrl+C stop without a change | approved |
-| [F/cli/configure/000267](/specs/requirements/functional/cli/configure/000267_configure-key.md) | spezi configure sets one key without questions | approved |
+| [F/cli/configure/000267](/specs/requirements/functional/cli/configure/000267_configure-key.md) | spezi configure sets one key without questions | draft |
 | [F/cli/configure/000268](/specs/requirements/functional/cli/configure/000268_configure-bad-value.md) | spezi configure stops for a bad key or value | approved |
 | [F/cli/configure/000269](/specs/requirements/functional/cli/configure/000269_configure-no-terminal.md) | spezi configure needs a terminal or a key | approved |
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
@@ -354,7 +354,7 @@ specs/
 | [F/cli/search/000073](/specs/requirements/functional/cli/search/000073_search-specs.md) | spezi search finds rules by a text | approved |
 | [F/cli/search/000231](/specs/requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
 | [F/cli/search/000232](/specs/requirements/functional/cli/search/000232_queries-no-write.md) | A query writes no file | approved |
-| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | approved |
+| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | draft |
 | [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | approved |
 | [F/cli/settings/000253](/specs/requirements/functional/cli/settings/000253_template-no-comment.md) | The template of spezi.toml has no comment | approved |
 | [F/cli/settings/000254](/specs/requirements/functional/cli/settings/000254_old-comments.md) | A migration removes the comments of an old template | approved |
