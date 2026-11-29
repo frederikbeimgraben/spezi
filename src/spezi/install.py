@@ -293,8 +293,8 @@ def _remove_mcp(path: Path) -> None:
         if rest
         else {k: v for k, v in data.items() if k != "mcpServers"}
     )
-    match kept:
-        case {}:
+    match len(kept):
+        case 0:
             delete_file(path)
         case _:
             write_text(path, json.dumps(kept, indent=2) + "\n")
