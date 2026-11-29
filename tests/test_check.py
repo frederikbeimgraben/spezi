@@ -114,6 +114,21 @@ def test_check_gives_the_line(kit: Kit, project: Path) -> None:
     assert "specs/README.md:1: the index is not current" in result.out
 
 
+def test_check_finds_a_path_outside_the_repository(kit: Kit, project: Path) -> None:
+    """An absolute path, a path above the root or an empty path is an error (spec 000114)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "scope:\n  - src/", 'scope:\n  - src/\n  - /etc\n  - ../\n  - ""\n  - src/../src'
+        ),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    for bad in ("/etc", "../", ""):
+        assert f"scope path {bad!r} is not a path in the repository (000114)" in result.out
+    assert "'src/../src'" not in result.out
+
+
 def test_check_finds_a_day_that_does_not_exist(kit: Kit, project: Path) -> None:
     """`updated: 2026-13-45` has the form but is no date of the calendar (spec 000009)."""
     path = _rule(project)
