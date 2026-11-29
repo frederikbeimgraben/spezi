@@ -18,7 +18,7 @@ from pathlib import Path
 
 from spezi.changes import write_text
 from spezi.project import CONFIG_NAME, KIT_REPO, NUMBER, PREFIXES, REPO, hidden, read_config
-from spezi.refs import SPEC_REF, for_project, markdown_files, prose
+from spezi.refs import SPEC_REF, for_project, markdown_files, prose, references
 
 COMMIT = "6bbce6f83d3451c3d3b34ecb35296eb43aeaea1a"
 DESCRIPTION = "write each reference to a rule as (spec <ref>)"
@@ -134,20 +134,36 @@ def markdown_references(text: str, rel: str) -> str:
     return reduce(lambda done, step: _step(done, rel, *step), steps, text)
 
 
-def skill_references(upstream: Collection[str], text: str) -> str:
+def converted(text: str) -> bool:
+    """Return True when a skill already names a rule of the kit in a `(spec ...)` reference.
+
+    A skill before this migration names the rules with `§`, so only a skill in the form for the
+    project holds such a reference.
+
+    Args:
+        text: The text of the skill before the migration.
+
+    Returns:
+        True for a skill in the form for the project.
+    """
+    return any(r.startswith(f"{KIT_REPO}:") for r in references(text))
+
+
+def skill_references(upstream: Collection[str], text: str, *, done: bool) -> str:
     """Give a skill of the kit the foreign short form of the rules of the kit, one time.
 
-    A skill that already names a rule of the kit in the foreign short form stays. Its local short
-    forms name the project specs that replace a rule of the kit (spec 000355, 000278).
+    A skill in the form for the project stays. Its local short forms name the project specs that
+    replace a rule of the kit (spec 000355, 000278).
 
     Args:
         upstream: The repositories of `[upstream]` in `spezi.toml` of the project.
         text: The text of the skill.
+        done: True when the skill was in the form for the project before the migration.
 
     Returns:
         The new text.
     """
-    return text if f"{KIT_REPO}:" in text else for_project(upstream, text)
+    return text if done else for_project(upstream, text)
 
 
 def _rewrite(path: Path, change: Callable[[str], str]) -> None:
@@ -194,12 +210,17 @@ def project(root: Path) -> None:
             )
         )
     )
+    skills = tuple(sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")))
+    done = frozenset(p for p in skills if converted(p.read_text(encoding="utf-8")))
     for path in code:
         _rewrite(path, code_references)
     for rel in texts:
         _rewrite(root / rel, lambda text, rel=rel: markdown_references(text, rel))
-    for path in sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")):
-        _rewrite(path, lambda text: skill_references(config.upstream, text))
+    for path in skills:
+        _rewrite(
+            path,
+            lambda text, path=path: skill_references(config.upstream, text, done=path in done),
+        )
 
 
 def copy(folder: Path) -> None:
