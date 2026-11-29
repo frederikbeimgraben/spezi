@@ -224,6 +224,57 @@ def _compare(path: Path, old: bytes | None) -> None:
     _compare_bytes(path, old, _content(path))
 
 
+def with_endings(old: bytes | None, new: bytes) -> bytes:
+    """Return the new bytes of a text file with the line endings of the old file (spec 000378).
+
+    Args:
+        old: The old bytes, or None without a file.
+        new: The new bytes.
+
+    Returns:
+        The old bytes when the two texts differ only in the line endings, the new text with
+        CRLF when the old text has CRLF, else the new bytes.
+    """
+    lf = new.replace(b"\r\n", b"\n")
+    match old is not None and b"\r\n" in old and _text(old) and _text(new):
+        case True if old is not None and old.replace(b"\r\n", b"\n") == lf:
+            return old
+        case True:
+            return lf.replace(b"\n", b"\r\n")
+        case _:
+            return new
+
+
+def _text(data: bytes) -> bool:
+    """Return True for bytes that are UTF-8 text.
+
+    Args:
+        data: The bytes.
+
+    Returns:
+        True when the bytes decode as UTF-8.
+    """
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def _keep_endings(target: Path, old: Mapping[Path, bytes], new: Mapping[Path, bytes]) -> None:
+    """Give each copied file the line endings of the file that it replaces (spec 000378).
+
+    Args:
+        target: The folder of the copy.
+        old: The old bytes by relative path.
+        new: The new bytes by relative path.
+    """
+    for rel, data in new.items():
+        fixed = with_endings(old.get(rel), data)
+        if fixed != data:
+            (target / rel).write_bytes(fixed)
+
+
 def write_text(path: Path, text: str) -> None:
     """Write a text file, with its folders, and record the change.
 
@@ -234,7 +285,7 @@ def write_text(path: Path, text: str) -> None:
     old = _content(path)
     _keep_file(path, old)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_bytes(with_endings(old, text.encode("utf-8")))
     _compare(path, old)
 
 
@@ -356,6 +407,7 @@ def replace_tree(
     for name, path in files:
         shutil.copyfile(path, target / name)
     _unlock(target)
+    _keep_endings(target, old, _files(target))
     new = _files(target)
     for rel in sorted({*old, *new}):
         _compare_bytes(target / rel, old.get(rel), new.get(rel))
@@ -380,6 +432,7 @@ def copy_file(source: Path, target: Path) -> None:
             target.symlink_to(os.readlink(source))
         case False:
             shutil.copy2(source, target)
+            target.write_bytes(with_endings(old, target.read_bytes()))
     _compare_bytes(target, old, _content(target))
 
 
@@ -426,6 +479,7 @@ def replace_tree_all(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(source, target)
     _unlock(target)
+    _keep_endings(target, old, _files(target))
     new = _files(target)
     for rel in sorted({*old, *new}):
         _compare_bytes(target / rel, old.get(rel), new.get(rel))

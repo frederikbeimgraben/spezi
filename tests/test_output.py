@@ -14,7 +14,7 @@ from conftest import Kit
 from rich.console import Console
 
 from spezi import cli
-from spezi.changes import repos_first
+from spezi.changes import Mark, recording, repos_first, write_text
 from spezi.check import Count
 from spezi.view import outcome, report
 
@@ -260,3 +260,48 @@ def test_an_error_of_the_system_gives_one_line(
     printed = capsys.readouterr()
     assert out in printed.out
     assert printed.err == err
+
+
+def _to_crlf(root: Path) -> None:
+    """Give each text file of a project the line ending CRLF, as `core.autocrlf=true` does.
+
+    The copies below `specs/.upstream/` stay, as `.gitattributes` says `-text` for them.
+
+    Args:
+        root: The root of the project.
+    """
+    for path in root.rglob("*"):
+        rel = path.relative_to(root).as_posix()
+        if path.is_file() and not rel.startswith((".git/", "specs/.upstream/")):
+            data = path.read_bytes()
+            try:
+                data.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            path.write_bytes(data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+
+
+def test_install_in_a_crlf_checkout_lists_no_file(kit: Kit, project: Path) -> None:
+    """`spezi install` keeps CRLF and lists no file when only the line endings differ."""
+    _to_crlf(project)
+    out = kit.run(project, "install", "--raw").out
+    assert not [line for line in out.splitlines() if re.match(r"^[AMD] ", line)]
+    assert b"\r\n" in (project / "AGENTS.md").read_bytes()
+
+
+def test_update_in_a_crlf_checkout_has_nothing_to_update(kit: Kit, project: Path) -> None:
+    """`spezi update` in a CRLF checkout says `nothing to update` (spec 000351)."""
+    _to_crlf(project)
+    result = kit.run(project, "update", "-y", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert result.out.startswith("nothing to update\n"), result.out
+
+
+def test_a_write_keeps_crlf(tmp_path: Path) -> None:
+    """A write into a file with CRLF gives CRLF to the new text."""
+    path = tmp_path / "file.md"
+    path.write_bytes(b"a\r\nb\r\n")
+    with recording() as log:
+        write_text(path, "a\nc\n")
+    assert path.read_bytes() == b"a\r\nc\r\n"
+    assert dict(log) == {path: Mark.MODIFIED}
