@@ -1,6 +1,6 @@
 ---
 id: "000030"
-title: A breaking change of a format is a new protocol spec
+title: A change that breaks a format is a new protocol spec
 kind: convention
 status: draft
 owner: frederikbeimgraben
@@ -11,7 +11,7 @@ scope:
   - specs/
 ---
 
-# A breaking change of a format is a new protocol spec
+# A change that breaks a format is a new protocol spec
 
 A change of a format that breaks its receivers must be a new protocol spec with a new number
 and `version` plus one.
