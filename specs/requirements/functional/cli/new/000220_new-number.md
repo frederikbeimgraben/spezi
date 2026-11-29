@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_new.py:test_new_skips_the_numbers_of_the_copies
+  - tests/test_new.py:test_new_skips_the_number_of_a_file_that_is_no_valid_spec
 implementation:
   - src/spezi/new.py
 scope:

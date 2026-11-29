@@ -108,3 +108,14 @@ def test_new_stops_without_an_owner(kit: Kit, project: Path) -> None:
     assert result.code == 1
     assert "no owner" in result.out + result.err
     assert not (project / "specs/requirements/functional").exists()
+
+
+def test_new_skips_the_number_of_a_file_that_is_no_valid_spec(kit: Kit, project: Path) -> None:
+    """A file with a number but without valid front matter still holds its number (spec 000220)."""
+    (project / "src").mkdir()
+    broken = project / "specs/requirements/functional/app/x/000007_broken.md"
+    broken.parent.mkdir(parents=True)
+    broken.write_text("no front matter\n", encoding="utf-8")
+    code, out, err = _new(kit, project, "F", "app/x", "next", "Next", "--scope", "src")
+    assert code == 0, out + err
+    assert (project / "specs/requirements/functional/app/x/000008_next.md").is_file()
