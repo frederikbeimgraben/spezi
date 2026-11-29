@@ -12,7 +12,7 @@ from conftest import RULES_REPO, Kit
 from script import Script, inside
 
 from spezi.ask import CancelledError
-from spezi.configure import configure
+from spezi.configure import NO_CHOICES, configure
 from spezi.project import Project
 from spezi.settings import SettingError, drop_repo, parse_value, set_key
 
@@ -77,6 +77,15 @@ def test_the_menu_saves_the_changes(kit: Kit, project: Path) -> None:
     config = _config(project)
     assert config["max_elements"] == 40
     assert config["features"]["mcp"] is False  # type: ignore[index]
+
+
+def test_the_menu_asks_no_checklist_without_choices(kit: Kit, project: Path) -> None:
+    """Without a folder to choose, the menu shows a note and keeps the value."""
+    script = Script(["code_dirs = ", "save"])
+    with inside(kit.env, project):
+        configure(Project.open(project), script)
+    assert f"Folders with code: {NO_CHOICES}" in script.shown
+    assert _config(project)["code_dirs"] == []
 
 
 def test_the_menu_discards_the_changes(kit: Kit, project: Path) -> None:
@@ -165,6 +174,13 @@ def test_remove_lists_no_unchanged_file(kit: Kit, project: Path) -> None:
     marked = [line for line in result.out.splitlines() if line[:2] in {"A ", "M ", "D "}]
     assert not [line for line in marked if "github.com/frederikbeimgraben/spezi/" in line], marked
     assert all(line.startswith("D ") for line in marked if "example.com" in line), marked
+
+
+def test_the_menu_shows_the_values_of_settings_that_do_not_fit(kit: Kit, project: Path) -> None:
+    """After a switch that breaks a rule, the menu shows the real values, not the defaults."""
+    script = Script(["features.agents = true", "features.agents = false", "save"])
+    with inside(kit.env, project):
+        assert not configure(Project.open(project), script)
 
 
 @pytest.mark.parametrize("text", ["\u00b2", "\u0663", "0", "-1", "1.5", str(2**63)])

@@ -671,8 +671,7 @@ def _features(data: Mapping[str, object]) -> Mapping[str, bool]:
         The switch of each part. A missing switch is on.
 
     Raises:
-        ConfigError: `features` is no table, a key is unknown or no boolean, or `claude` is on
-            and `agents` is off.
+        ConfigError: `features` is no table, or a key is unknown or no boolean.
     """
     value = data.get("features", {})
     table = cast("Mapping[str, object]", value) if isinstance(value, dict) else None
@@ -686,10 +685,7 @@ def _features(data: Mapping[str, object]) -> Mapping[str, bool]:
         )
     if not all(isinstance(v, bool) for v in table.values()):
         raise ConfigError("spezi.toml: each switch of features must be true or false")
-    found = {name: cast("bool", table.get(name, True)) for name in FEATURES}
-    if found["claude"] and not found["agents"]:
-        raise ConfigError("spezi.toml: features.claude needs features.agents")
-    return found
+    return {name: cast("bool", table.get(name, True)) for name in FEATURES}
 
 
 def _load_toml(path: Path) -> Mapping[str, object]:
@@ -711,7 +707,10 @@ def _load_toml(path: Path) -> Mapping[str, object]:
 
 
 def project_config(path: Path) -> Config:
-    """Read `spezi.toml` of the project, and fail on the CI job without a forge (spec 000255).
+    """Read `spezi.toml` of the project, and fail on a pair of settings that do not fit.
+
+    The pairs are `claude` without `agents` (spec 000079) and the CI job without a forge
+    (spec 000255).
 
     The `spezi.toml` of an upstream has no CI job here, so it does not need a forge.
 
@@ -722,9 +721,12 @@ def project_config(path: Path) -> Config:
         The settings.
 
     Raises:
-        ConfigError: The file has `features.ci` on and no `forge`.
+        ConfigError: The file has `features.claude` on and `features.agents` off, or
+            `features.ci` on and no `forge`.
     """
     config = read_config(path)
+    if config.on("claude") and not config.on("agents"):
+        raise ConfigError("spezi.toml: features.claude needs features.agents")
     if path.is_file() and config.on("ci") and config.forge is None:
         raise ConfigError("spezi.toml: features.ci needs a forge; set forge or features.ci = false")
     return config

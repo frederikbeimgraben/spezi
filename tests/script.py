@@ -89,6 +89,7 @@ class Script:
         Returns:
             The answer.
         """
+        assert choices, f"a checklist without choices: {message!r}"
         answer = self._next(message, tuple(name for name, on in choices if on))
         assert isinstance(answer, tuple)
         return tuple(str(a) for a in cast("tuple[object, ...]", answer))
