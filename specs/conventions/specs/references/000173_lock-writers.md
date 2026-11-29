@@ -2,7 +2,7 @@
 id: "000173"
 title: Only six commands write spezi.lock
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
