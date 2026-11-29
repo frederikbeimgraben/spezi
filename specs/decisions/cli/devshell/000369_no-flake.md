@@ -2,7 +2,7 @@
 id: "000369"
 title: spezi writes no flake
 kind: decision
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 replaces:

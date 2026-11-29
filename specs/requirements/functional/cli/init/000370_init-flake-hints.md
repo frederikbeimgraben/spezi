@@ -2,7 +2,7 @@
 id: "000370"
 title: spezi init shows how to add the devShell
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

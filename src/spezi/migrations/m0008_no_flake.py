@@ -16,7 +16,7 @@ import tomlkit
 from spezi.changes import write_text
 from spezi.project import CONFIG_NAME, OLD_FEATURES
 
-COMMIT = "0000000000000000000000000000000000000000"
+COMMIT = "6ff756906382eaccb5126ca778b2dc3b7822da55"
 DESCRIPTION = "remove the switches flake and envrc from spezi.toml"
 
 
