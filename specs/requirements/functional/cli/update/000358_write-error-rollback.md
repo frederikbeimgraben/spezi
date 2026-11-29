@@ -2,10 +2,13 @@
 id: "000358"
 title: A write error after Run? restores the project
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_rollback.py:test_a_write_error_restores_each_file
+implementation:
+  - src/spezi/trial.py
 scope:
   - src/spezi/
 ---

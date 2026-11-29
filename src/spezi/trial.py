@@ -16,10 +16,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from spezi.changes import Mark, copy_file, delete_file
+from spezi.errors import SpeziError
 from spezi.ide import FOLDERS
 from spezi.kit import KitError, run_command
 
 type Change = tuple[Mark, str]
+type _Saved = tuple[str, bytes | str | None, int | None]
+
+
+class _WriteError(SpeziError):
+    """A change of the trial run could not go into the project (spec 000358)."""
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -233,21 +239,88 @@ def differences(root: Path, trial: Trial) -> tuple[Change, ...]:
     return tuple((mark, rel) for mark, rel in marks if mark is not None)
 
 
+def _save(root: Path, rel: str) -> _Saved:
+    """Return the old state of a file of the project: its bytes, the target of a link, or None.
+
+    Args:
+        root: The root of the project.
+        rel: The path from the root.
+
+    Returns:
+        The path, the bytes or the link target or None, and the mode of a file.
+    """
+    path = root / rel
+    match path.is_symlink(), path.is_file():
+        case True, _:
+            return (rel, os.readlink(path), None)
+        case False, True:
+            return (rel, path.read_bytes(), path.stat().st_mode)
+        case _:
+            return (rel, None, None)
+
+
+def _restore(root: Path, saved: tuple[_Saved, ...]) -> None:
+    """Give each file its old state again, without a record of the change.
+
+    Args:
+        root: The root of the project.
+        saved: The old state of each file.
+    """
+    for rel, old, mode in saved:
+        path = root / rel
+        if path.is_symlink():
+            path.unlink()
+        match old:
+            case None:
+                path.unlink(missing_ok=True)
+                _prune(root, path.parent)
+            case str():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(old)
+            case bytes():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(old)
+                if mode is not None:
+                    path.chmod(mode)
+
+
+def _apply_one(root: Path, trial: Trial, mark: Mark, rel: str) -> None:
+    """Write one change of the trial run into the project.
+
+    Args:
+        root: The root of the project.
+        trial: The copy after the trial run.
+        mark: The mark of the change.
+        rel: The path from the root.
+    """
+    match mark:
+        case Mark.DELETED:
+            delete_file(root / rel)
+            _prune(root, (root / rel).parent)
+        case _:
+            copy_file(trial.root / rel, root / rel)
+
+
 def apply(root: Path, trial: Trial, changes: tuple[Change, ...]) -> None:
     """Write the changes of the trial run into the project, and record each change.
+
+    On a write error, give each file its old state again (spec 000358).
 
     Args:
         root: The root of the project.
         trial: The copy after the trial run.
         changes: The changes.
+
+    Raises:
+        _WriteError: When a change cannot go into the project.
     """
-    for mark, rel in changes:
-        match mark:
-            case Mark.DELETED:
-                delete_file(root / rel)
-                _prune(root, (root / rel).parent)
-            case _:
-                copy_file(trial.root / rel, root / rel)
+    saved = tuple(_save(root, rel) for _, rel in changes)
+    for done, (mark, rel) in enumerate(changes, 1):
+        try:
+            _apply_one(root, trial, mark, rel)
+        except OSError as error:
+            _restore(root, saved[:done])
+            raise _WriteError(f"{rel}: {error.strerror or error}; no file changed") from error
 
 
 def _prune(root: Path, folder: Path) -> None:
