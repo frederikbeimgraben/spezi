@@ -9,7 +9,7 @@ from typing import cast
 
 from conftest import RULES_REPO, Kit, git, write_rule
 
-from spezi.kit import copy_rules, write_repo
+from spezi.kit import chosen_include, copy_rules, folder_choices, write_repo
 from spezi.project import Project
 
 KIT = "specs/.upstream/github.com/frederikbeimgraben/spezi"
@@ -310,3 +310,20 @@ def test_update_of_the_kit_without_a_new_commit_changes_no_skill(kit: Kit, proje
     result = kit.run(project, "update", "kit", "-y", "--raw")
     assert result.code == 0, result.out + result.err
     assert ".claude/skills/" not in result.out
+
+
+def test_the_folder_checklist_unticks_the_own_folders(tmp_path: Path) -> None:
+    """The own folders are unticked, and only a ticked own folder gives `include` (spec 000361)."""
+    for folder in ("style/python", "requirements/cli"):
+        (tmp_path / "specs" / folder).mkdir(parents=True)
+    (tmp_path / "spezi.toml").write_text('own = ["requirements/"]\n', encoding="utf-8")
+    choices, plain = folder_choices(tmp_path, ())
+    assert choices == (
+        ("requirements", False),
+        ("requirements/cli", False),
+        ("style", True),
+        ("style/python", True),
+    )
+    assert chosen_include(("style", "style/python"), plain) == ()
+    assert chosen_include(("requirements", "style"), plain) == ("requirements", "style")
+    assert dict(folder_choices(tmp_path, ("requirements/",))[0])["requirements/cli"] is True

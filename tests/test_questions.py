@@ -372,3 +372,17 @@ def test_a_value_of_the_command_line_replaces_its_question(kit: Kit, project: Pa
     table = _config(project)["upstream"][RULES_REPO]  # type: ignore[index]
     assert table == {"ref": "main", "include": ["agents/"]}
     assert script.asked == []
+
+
+def test_add_shows_the_own_folders_unticked(kit: Kit, project: Path) -> None:
+    """Add shows an own folder unticked, and all other folders give no include (spec 000361)."""
+    (kit.rules / "spezi.toml").write_text('own = ["style/"]\n', encoding="utf-8")
+    rev = kit.commit_rules()
+    script = Script([PROPOSAL])
+    try:
+        with inside(kit.env, project):
+            add(Project.open(project), RULES_REPO, rev, (), script)
+        assert "include" not in _config(project)["upstream"][RULES_REPO]  # type: ignore[index]
+        assert not (project / "specs/.upstream" / RULES_REPO / "style").exists()
+    finally:
+        git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)

@@ -1383,6 +1383,51 @@ def two_levels(folder: Path) -> tuple[str, ...]:
     )
 
 
+def _inside(folder: str, names: tuple[str, ...]) -> bool:
+    """Return True when a name of `names` is the folder or a folder above it.
+
+    Args:
+        folder: The folder below `specs/`.
+        names: The folders, without slashes at the ends.
+
+    Returns:
+        True when a name holds the folder.
+    """
+    return any(folder == n or folder.startswith(f"{n}/") for n in names)
+
+
+def folder_choices(
+    source: Path, now: tuple[str, ...]
+) -> tuple[tuple[tuple[str, bool], ...], frozenset[str]]:
+    """Return the checklist of the folders of a checkout (spec 000361).
+
+    Args:
+        source: The root of the checkout.
+        now: The folders of `include` now, or empty for all.
+
+    Returns:
+        The folders with their ticks, and the folders that are not in `own`.
+    """
+    own = tuple(o.strip("/") for o in read_config(source / CONFIG_NAME).own)
+    folders = two_levels(source / "specs")
+    plain = frozenset(f for f in folders if not _inside(f, own))
+    named = tuple(n.strip("/") for n in now)
+    return tuple((f, _inside(f, named) if named else f in plain) for f in folders), plain
+
+
+def chosen_include(picked: tuple[str, ...], plain: frozenset[str]) -> tuple[str, ...]:
+    """Return `include` for the ticked folders: empty when they are the folders not in `own`.
+
+    Args:
+        picked: The ticked folders.
+        plain: The folders that are not in `own`.
+
+    Returns:
+        The folders of `include`, or empty for all.
+    """
+    return () if frozenset(picked) == plain else normal_include(picked)
+
+
 def _covered(path: str, include: tuple[str, ...]) -> bool:
     """Return True when a folder of `include` holds `path` or is below it.
 
@@ -1845,13 +1890,13 @@ def _add_review(
         Raises:
             CancelledError: The user does not run the command.
         """
-        folders = two_levels(source / "specs")
+        choices, plain = folder_choices(source, ())
         picked = (
-            ask.checkbox(f"Folders of {repo} to copy?", tuple((f, True) for f in folders))
-            if not include and folders
+            ask.checkbox(f"Folders of {repo} to copy?", choices)
+            if not include and choices
             else include
         )
-        chosen = () if not include and set(picked) == set(folders) else normal_include(picked)
+        chosen = () if not include and frozenset(picked) == plain else normal_include(picked)
         transitive = _ask_transitive(ask, repo, offers(project, repo, read_lock(source)), recursive)
         return _Plan(chosen, transitive=transitive)
 
