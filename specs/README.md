@@ -399,7 +399,7 @@ specs/
 | [NF/cli/startup/000095](/specs/requirements/non-functional/cli/startup/000095_load-only-needed-libraries.md) | A command loads only the libraries that it needs | approved |
 | [U/specs/lifecycle/000041](/specs/structures/specs/lifecycle/000041_status-life-cycle.md) | The status of a spec moves from draft to approved, replaced or removed | approved |
 | [U/specs/model/000040](/specs/structures/specs/model/000040_spec-model.md) | A spec has a front matter, a body and links to other specs | approved |
-| [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
+| [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | draft |
 | [W/kit/migrations/000203](/specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
 | [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |

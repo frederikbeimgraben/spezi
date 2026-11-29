@@ -15,6 +15,7 @@ case $demo in
     repo=$(sed -n 's/^KIT_REPO = "\(.*\)"$/\1/p' "$dir"/src/*/project.py)
     config=specs.toml
     if [ -f "$dir/spezi.toml" ]; then config=spezi.toml; fi
+    sed -i '/^repo = /d' "$dir/$config"
     printf '\n[upstream."%s"]\nref = "%s"\n' "$repo" "$start" >> "$dir/$config"
     ;;
   init|replaces)
