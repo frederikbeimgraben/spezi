@@ -16,7 +16,7 @@ from script import PROPOSAL, Script, inside
 from spezi import ask, cli
 from spezi.ask import CancelledError
 from spezi.kit import add, init, update
-from spezi.project import Project
+from spezi.project import Forge, Project
 
 
 def _same(script: Script, *_: object) -> Script:
@@ -386,3 +386,50 @@ def test_add_shows_the_own_folders_unticked(kit: Kit, project: Path) -> None:
         assert not (project / "specs/.upstream" / RULES_REPO / "style").exists()
     finally:
         git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
+
+
+@dataclasses.dataclass
+class _LineAnswer(Script):
+    """Take each proposal, and answer the question about the line of CLAUDE.md.
+
+    Attributes:
+        line: True or False as the answer, or None to cancel.
+    """
+
+    line: bool | None = None
+
+    def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
+        """Answer the question about the line, and take the proposal of each other question.
+
+        Args:
+            message: The question.
+            default: The proposal.
+            risk: The risk.
+
+        Returns:
+            The answer.
+
+        Raises:
+            CancelledError: The question about the line, when `line` is None.
+        """
+        match message.startswith("Add the line"), self.line:
+            case True, None:
+                raise CancelledError("cancelled; no file changed")
+            case True, bool() as answer:
+                return answer
+            case _:
+                return super().confirm(message, default, risk)
+
+
+def test_init_asks_for_the_line_before_run(kit: Kit, empty: Path) -> None:
+    """The question about the line comes before Run?, so a cancel changes no file (spec 000363)."""
+    (empty / "CLAUDE.md").write_text("# Notes\n", encoding="utf-8")
+    with inside(kit.env, empty), pytest.raises(CancelledError):
+        init(empty, Forge.GITHUB, _LineAnswer([PROPOSAL] * 20))
+    assert not (empty / "spezi.toml").exists()
+    assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n"
+    script = _LineAnswer([PROPOSAL] * 20, line=True)
+    with inside(kit.env, empty):
+        init(empty, Forge.GITHUB, script)
+    assert any("add the line @AGENTS.md to CLAUDE.md" in s for s in script.shown)
+    assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n@AGENTS.md\n"

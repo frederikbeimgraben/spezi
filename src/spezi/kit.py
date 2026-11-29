@@ -1099,6 +1099,7 @@ class Start:
         owner: The login to write to `git config --local <forge>.user`, or empty.
         repo: The full name of the project, or empty (spec 000092).
         transitive: The transitive upstreams of the kit to copy (spec 000092).
+        lines: The files that get their missing line (spec 000363).
     """
 
     forge: Forge
@@ -1109,6 +1110,7 @@ class Start:
     owner: str
     repo: str = ""
     transitive: tuple[str, ...] = ()
+    lines: tuple[str, ...] = ()
 
 
 def _owner_known(root: Path, forge: Forge) -> bool:
@@ -1211,8 +1213,17 @@ def _ask_start(
         if _owner_known(root, found)
         else ask.text(f"Your login on {found}, the owner of new specs (empty: none)?", "")
     )
+    features = _features_answer(ask)
     start = Start(
-        found, base, dirs, suffixes, _features_answer(ask), owner.strip(), repo, transitive
+        found,
+        base,
+        dirs,
+        suffixes,
+        features,
+        owner.strip(),
+        repo,
+        transitive,
+        _ask_lines(root, features, ask),
     )
     ask.show(
         "\n".join(
@@ -1225,6 +1236,7 @@ def _ask_start(
                 f"transitive = {', '.join(start.transitive) or '-'}",
                 f"features on = {', '.join(start.features) or '-'}",
                 *((f"git config --local {found}.user {start.owner}",) if start.owner else ()),
+                *(f"add the line {_LINE[name][0]} to {name}" for name in start.lines),
             )
         )
     )
@@ -1322,6 +1334,7 @@ def init(
         kept = _kept(root, source, start)
         write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
         _write_start(root, start)
+        _add_lines(root, start.lines)
         (root / "specs").mkdir(exist_ok=True)
         project = Project.open(root)
         copy_rules(source, project, KIT_REPO)
@@ -1330,27 +1343,45 @@ def init(
     return Project.open(root), commit, kept
 
 
-def offer_lines(root: Path, features: Mapping[str, bool], ask: Ask) -> None:
-    """Offer to add the missing line to an `.envrc` and a `CLAUDE.md` that exist (spec 000085).
+_LINE: Mapping[str, tuple[str, str]] = {
+    ".envrc": ("use flake", "envrc"),
+    "CLAUDE.md": ("@AGENTS.md", "claude"),
+}
+"""The line that `init` offers to add to a file that exists, and its switch (spec 000085)."""
+
+
+def _ask_lines(root: Path, features: tuple[str, ...], ask: Ask) -> tuple[str, ...]:
+    """Ask to add the missing line to an `.envrc` and a `CLAUDE.md` that exist (spec 000363).
 
     Args:
         root: The root of the project.
-        features: The switches of `[features]`.
+        features: The switches that are on.
         ask: The questions.
+
+    Returns:
+        The files that get their line.
     """
-    for name, line, switch in (
-        (".envrc", "use flake", "envrc"),
-        ("CLAUDE.md", "@AGENTS.md", "claude"),
-    ):
-        path = root / name
-        text = path.read_text(encoding="utf-8") if path.is_file() else None
-        if (
-            features.get(switch, True)
-            and text is not None
-            and line not in text.splitlines()
-            and ask.confirm(f"Add the line {line} to {name}?", False)
-        ):
-            write_text(path, f"{text.rstrip()}\n{line}\n" if text.strip() else f"{line}\n")
+    return tuple(
+        name
+        for name, (line, switch) in _LINE.items()
+        if switch in features
+        and (root / name).is_file()
+        and line not in (root / name).read_text(encoding="utf-8").splitlines()
+        and ask.confirm(f"Add the line {line} to {name}?", False)
+    )
+
+
+def _add_lines(root: Path, names: tuple[str, ...]) -> None:
+    """Add the missing line to each file of a list.
+
+    Args:
+        root: The root of the project.
+        names: The files.
+    """
+    for name in names:
+        text = (root / name).read_text(encoding="utf-8")
+        line = _LINE[name][0]
+        write_text(root / name, f"{text.rstrip()}\n{line}\n" if text.strip() else f"{line}\n")
 
 
 def _repo_name(repo: str) -> str:

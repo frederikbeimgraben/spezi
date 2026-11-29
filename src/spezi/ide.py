@@ -228,7 +228,7 @@ def refresh(project: Project) -> tuple[str, ...]:
 
 
 def setup(project: Project, editor: Editor, ask: Ask) -> tuple[str, tuple[str, ...]]:
-    """Write the folder of the extension, then install it in VS Code after a yes (spec 000089).
+    """Ask, write the folder of the extension, then install it in VS Code (spec 000089, 000363).
 
     Args:
         project: The project.
@@ -238,13 +238,13 @@ def setup(project: Project, editor: Editor, ask: Ask) -> tuple[str, tuple[str, .
     Returns:
         The message and the hints.
     """
-    hints = write(project, editor)
     path = project.root / FOLDERS[Editor.CODE] / _VSIX
     run = (
         editor == Editor.CODE
         and ask.interactive
         and ask.confirm(f"Run code --install-extension {FOLDERS[Editor.CODE]}/{_VSIX}?", True)
     )
+    hints = write(project, editor)
     done = (
         run
         and subprocess.run(("code", "--install-extension", str(path)), check=False).returncode == 0
