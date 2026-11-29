@@ -79,6 +79,8 @@ def tree(project: Project) -> str:
 def row(spec: Spec) -> str:
     """Return the index row of one spec, with a link from the root of the repository.
 
+    A `|` in the title gets a backslash, so that the table keeps its columns.
+
     Args:
         spec: The spec.
 
@@ -86,7 +88,8 @@ def row(spec: Spec) -> str:
         The row.
     """
     folder = f"specs/.upstream/{spec.repo}" if spec.repo else "specs"
-    return f"| [{spec.long}](/{folder}/{spec.rel.as_posix()}) | {spec.title} | {spec.status} |"
+    title = spec.title.replace("|", "\\|")
+    return f"| [{spec.long}](/{folder}/{spec.rel.as_posix()}) | {title} | {spec.status} |"
 
 
 def index(
