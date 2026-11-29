@@ -1,4 +1,4 @@
-"""Tests of the restore after a write error of `spezi update` and `spezi add` (spec 000358)."""
+"""Tests of the restore after an error of `update` and `add` (spec 000358) and `init` (000362)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from conftest import Kit
 
 from spezi import trial as trial_module
+from spezi.changes import delete_file, replace_tree_all, undoing, write_text
 from spezi.errors import SpeziError
 from spezi.trial import apply, differences, trial_copy
 
@@ -48,3 +50,37 @@ def test_a_write_error_restores_each_file(tmp_path: Path, monkeypatch: pytest.Mo
         "b.md": "old\n",
         "c.md": "old\n",
     }
+
+
+def test_a_failed_init_restores_the_project(kit: Kit, empty: Path) -> None:
+    """An error after Run? leaves the project as before, and the error says so (spec 000362)."""
+    (empty / ".mcp.json").write_text("[]\n", encoding="utf-8")
+    (empty / ".gitignore").write_text("build/\n", encoding="utf-8")
+    before = {p.relative_to(empty) for p in empty.rglob("*") if ".git" not in p.parts}
+    result = kit.run(empty, "init", "--forge", "github", "--raw")
+    assert result.code == 1
+    assert result.err.strip().endswith("; no file changed"), result.err
+    assert ".mcp.json" in result.err
+    assert {p.relative_to(empty) for p in empty.rglob("*") if ".git" not in p.parts} == before
+    assert (empty / ".gitignore").read_text(encoding="utf-8") == "build/\n"
+
+
+def test_undoing_restores_files_and_folders(tmp_path: Path) -> None:
+    """A block in undoing() restores the changed files and deletes the new files and folders."""
+    (tmp_path / "old.md").write_text("old\n", encoding="utf-8")
+    (tmp_path / "tree").mkdir()
+    (tmp_path / "tree/a.md").write_text("a\n", encoding="utf-8")
+    (tmp_path / "source").mkdir()
+    (tmp_path / "source/b.md").write_text("b\n", encoding="utf-8")
+    with pytest.raises(OSError, match="stop"), undoing():
+        write_text(tmp_path / "old.md", "new\n")
+        write_text(tmp_path / "new/deep/c.md", "c\n")
+        replace_tree_all(tmp_path / "source", tmp_path / "tree")
+        replace_tree_all(tmp_path / "source", tmp_path / "other/tree")
+        delete_file(tmp_path / "source/b.md")
+        raise OSError("stop")
+    assert (tmp_path / "old.md").read_text(encoding="utf-8") == "old\n"
+    assert not (tmp_path / "new").exists()
+    assert not (tmp_path / "other").exists()
+    assert sorted(p.name for p in (tmp_path / "tree").iterdir()) == ["a.md"]
+    assert (tmp_path / "source/b.md").read_text(encoding="utf-8") == "b\n"

@@ -66,6 +66,103 @@ def recording() -> Generator[Mapping[Path, Mark]]:
         _LOG.reset(token)
 
 
+type _Undo = Callable[[], None]
+
+_UNDO: ContextVar[list[_Undo] | None] = ContextVar("undo", default=None)
+
+
+@contextmanager
+def undoing() -> Generator[None]:
+    """Give each file and folder that the block changed its old state again on an error.
+
+    Spec 000362. The block raises its error again after the restore.
+
+    Yields:
+        Nothing.
+    """
+    steps: list[_Undo] = []
+    token = _UNDO.set(steps)
+    try:
+        yield
+    except BaseException:
+        for step in reversed(steps):
+            step()
+        raise
+    finally:
+        _UNDO.reset(token)
+
+
+def _missing(path: Path) -> tuple[Path, ...]:
+    """Return the folders above a path that do not exist, the deepest first.
+
+    Args:
+        path: The file or the folder.
+
+    Returns:
+        The folders.
+    """
+    return tuple(p for p in path.parents if not p.exists())
+
+
+def _drop_folders(folders: tuple[Path, ...]) -> None:
+    """Delete each folder of a list that is empty, in the order of the list.
+
+    Args:
+        folders: The folders, the deepest first.
+    """
+    for folder in folders:
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+
+
+def _keep_file(path: Path, old: bytes | None) -> None:
+    """Note the old state of a file before a write, when a block runs in `undoing()`.
+
+    Args:
+        path: The file.
+        old: The old bytes, or None when the file is not there.
+    """
+    steps = _UNDO.get()
+    if steps is None:
+        return
+    created = _missing(path)
+
+    def undo() -> None:
+        """Give the file its old bytes again, or delete it and the folders of the write."""
+        match old:
+            case None:
+                path.unlink(missing_ok=True)
+            case bytes():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(old)
+        _drop_folders(created)
+
+    steps.append(undo)
+
+
+def _keep_tree(folder: Path, old: Mapping[Path, bytes]) -> None:
+    """Note the old files of a folder before a write, when a block runs in `undoing()`.
+
+    Args:
+        folder: The folder.
+        old: The bytes of each old file, by relative path.
+    """
+    steps = _UNDO.get()
+    if steps is None:
+        return
+    created = (folder, *_missing(folder)) if not folder.exists() else ()
+
+    def undo() -> None:
+        """Give the folder its old files again, or delete it and the folders of the write."""
+        _rmtree(folder)
+        for rel, data in old.items():
+            (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+            (folder / rel).write_bytes(data)
+        _drop_folders(created)
+
+    steps.append(undo)
+
+
 def _merge(before: Mark | None, after: Mark) -> Mark | None:
     """Return the mark of two changes of one file in sequence.
 
@@ -135,6 +232,7 @@ def write_text(path: Path, text: str) -> None:
         text: The new text.
     """
     old = _content(path)
+    _keep_file(path, old)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     _compare(path, old)
@@ -151,6 +249,8 @@ def watching(*paths: Path) -> Generator[None]:
         Nothing.
     """
     old = {p: _content(p) for p in paths}
+    for path, before in old.items():
+        _keep_file(path, before)
     yield
     for path, before in old.items():
         _compare(path, before)
@@ -239,6 +339,7 @@ def replace_tree(
     """
     skip = frozenset(f.strip("/") for f in left_out)
     old = _files(target)
+    _keep_tree(target, old)
     _rmtree(target)
     match tuple(folders):
         case ():
@@ -270,6 +371,7 @@ def copy_file(source: Path, target: Path) -> None:
         target: The file to replace.
     """
     old = _content(target)
+    _keep_file(target, old)
     target.parent.mkdir(parents=True, exist_ok=True)
     if source.is_symlink() or (target.is_symlink() and not target.is_file()):
         target.unlink(missing_ok=True)
@@ -288,6 +390,7 @@ def delete_file(path: Path) -> None:
         path: The file.
     """
     old = _content(path)
+    _keep_file(path, old)
     path.unlink(missing_ok=True)
     _compare_bytes(path, old, None)
 
@@ -302,6 +405,7 @@ def move_tree(source: Path, target: Path) -> None:
     if not source.is_dir():
         return
     old = _files(source)
+    _keep_tree(source, old)
     replace_tree_all(source, target)
     _unlock(source)
     shutil.rmtree(source)
@@ -317,6 +421,7 @@ def replace_tree_all(source: Path, target: Path) -> None:
         target: The folder to replace.
     """
     old = _files(target)
+    _keep_tree(target, old)
     _rmtree(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(source, target)
@@ -371,6 +476,7 @@ def remove_tree(folder: Path) -> None:
         folder: The folder.
     """
     old = _files(folder)
+    _keep_tree(folder, old)
     _rmtree(folder)
     for rel in sorted(old):
         _compare_bytes(folder / rel, old[rel], None)

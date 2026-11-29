@@ -40,7 +40,7 @@ from rich_argparse import RichHelpFormatter
 
 from spezi import data, ide, queries
 from spezi.ask import Ask, CancelledError, asker
-from spezi.changes import MIGRATED, Mark, lines, recording, repos_first
+from spezi.changes import MIGRATED, Mark, lines, recording, repos_first, undoing
 from spezi.check import run, summary
 from spezi.configure import configure, set_value
 from spezi.devshell import init_flake, update_flake
@@ -501,6 +501,45 @@ def _trial(
     return _check(True, mode, log, (text, hints), project.root)
 
 
+class _InitError(SpeziError):
+    """`spezi init` stopped after `Run?` and restored the project (spec 000362)."""
+
+
+def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]:
+    """Run `spezi init` and `spezi install`, and restore the project on an error (spec 000362).
+
+    Args:
+        args: The parsed command line.
+        ask: The questions.
+
+    Returns:
+        The project and the hints.
+
+    Raises:
+        _InitError: A step after `Run?` failed. The project is as before.
+    """
+    try:
+        with undoing():
+            project, commit, kept = init(
+                Path(args.dir),
+                None if args.forge is None else Forge(args.forge),
+                ask,
+                args.recursive,
+            )
+            offer_lines(project.root, project.config.features, ask)
+            return project, (
+                *kept,
+                *init_flake(project.root, commit, project.config.features),
+                *install(project),
+            )
+    except CancelledError:
+        raise
+    except SpeziError as error:
+        raise _InitError(f"{error}; no file changed") from error
+    except OSError as error:
+        raise _InitError(f"{error.filename}: {error.strerror or error}; no file changed") from error
+
+
 def dispatch(args: argparse.Namespace) -> int:
     """Run one command and record the files it changes.
 
@@ -534,19 +573,7 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             hints = install(project)
             return _check(True, mode, log, ("installed", hints), project.root)
         case _Command.INIT:
-            ask = _ask(args, mode)
-            project, commit, kept = init(
-                Path(args.dir),
-                None if args.forge is None else Forge(args.forge),
-                ask,
-                args.recursive,
-            )
-            offer_lines(project.root, project.config.features, ask)
-            hints = (
-                *kept,
-                *init_flake(project.root, commit, project.config.features),
-                *install(project),
-            )
+            project, hints = _init(args, _ask(args, mode))
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.UPDATE:
