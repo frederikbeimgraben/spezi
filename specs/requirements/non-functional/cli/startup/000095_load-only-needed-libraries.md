@@ -2,7 +2,7 @@
 id: "000095"
 title: A command loads only the libraries that it needs
 kind: non-functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
