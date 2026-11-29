@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
+  - tests/test_check.py:test_a_copy_with_a_rule_that_is_not_utf8_gives_an_error
   - tests/test_check.py:test_check_finds_a_rule_of_a_copy_that_it_cannot_read
 implementation:
   - src/spezi/agents.py

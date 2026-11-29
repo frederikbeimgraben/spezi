@@ -327,14 +327,19 @@ def _keep_endings(target: Path, old: Mapping[Path, bytes], new: Mapping[Path, by
 def write_text(path: Path, text: str) -> None:
     """Write a text file, with its folders, and record the change.
 
+    A file with the same content stays as it is (spec 000244).
+
     Args:
         path: The file.
         text: The new text.
     """
     old = _content(path)
+    new = with_endings(old, text.encode("utf-8"))
+    if new == old:
+        return
     _keep_file(path, old)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(with_endings(old, text.encode("utf-8")))
+    path.write_bytes(new)
     _compare(path, old)
 
 
