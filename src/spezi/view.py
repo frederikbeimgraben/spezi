@@ -33,7 +33,7 @@ _MARK_STYLE: Mapping[Mark, str] = {
 
 def console() -> Console:
     """Return the console of stdout."""
-    return Console(highlight=False)
+    return Console(highlight=False, soft_wrap=True)
 
 
 def table(specs: Iterable[Spec]) -> Table:

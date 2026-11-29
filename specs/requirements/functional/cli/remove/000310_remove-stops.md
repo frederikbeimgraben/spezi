@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_transitive.py:test_remove_of_a_transitive_upstream_names_its_direct_upstream
   - tests/test_configure.py:test_remove_stops_for_the_kit
 implementation:
   - src/spezi/kit.py

@@ -1766,7 +1766,7 @@ def _add_lines(root: Path, names: tuple[str, ...]) -> None:
 
 
 def _repo_name(repo: str) -> str:
-    """Return the full name of a repository, with `kit` for the kit.
+    """Return the full name of a repository, with `kit` for the kit and without `.git` (000304).
 
     Args:
         repo: The name, or `kit`.
@@ -1774,7 +1774,7 @@ def _repo_name(repo: str) -> str:
     Returns:
         The full name.
     """
-    return KIT_REPO if repo == "kit" else repo
+    return KIT_REPO if repo == "kit" else repo.removesuffix(".git")
 
 
 def two_levels(folder: Path) -> tuple[str, ...]:
@@ -2341,7 +2341,7 @@ def _chosen_repo(project: Project, ask: Ask) -> tuple[str, tuple[str, ...]]:
     return (
         (labels[choice].repo, labels[choice].include)
         if choice in labels
-        else (ask.text("Repository (<host>/<group>/.../<repo>)?", "", repo_error), ())
+        else (_repo_name(ask.text("Repository (<host>/<group>/.../<repo>)?", "", repo_error)), ())
     )
 
 
@@ -2372,7 +2372,7 @@ def add(
         NoRepoError: No repository and no terminal (spec 000317).
     """
     questions = ask or Proposals()
-    name, proposal = (repo, ()) if repo else _chosen_repo(project, questions)
+    name, proposal = (_repo_name(repo), ()) if repo else _chosen_repo(project, questions)
     _check_repo(name)
     if name in project.config.upstream:
         raise KitError(f"{name} is in spezi.toml; run spezi update {name} <ref>")
@@ -2402,6 +2402,25 @@ def add(
     return name, commit, ran, hints
 
 
+def _not_added(project: Project, name: str) -> str:
+    """Return the error of `spezi remove` for a repository that is not in `spezi.toml` (000310).
+
+    Args:
+        project: The project.
+        name: The repository.
+
+    Returns:
+        The error. It names the direct upstreams of a repository of a list `transitive`.
+    """
+    directs = tuple(d for d, names in sorted(project.config.transitive.items()) if name in names)
+    return (
+        f"{name} is a transitive upstream of {', '.join(directs)};"
+        f" remove {name} from its list transitive"
+        if directs
+        else f"{name} is not in spezi.toml"
+    )
+
+
 def remove(project: Project, repo: str) -> str:
     """Remove the copy of a repository, its table in `spezi.toml` and its entry in `spezi.lock`.
 
@@ -2419,7 +2438,7 @@ def remove(project: Project, repo: str) -> str:
     if name == KIT_REPO:
         raise KitError("the kit cannot be removed; switch its parts off in [features]")
     if name not in project.config.upstream:
-        raise KitError(f"{name} is not in spezi.toml")
+        raise KitError(_not_added(project, name))
     try:
         write_settings(project.root, lambda doc: drop_repo(doc, name))
     except SettingError as error:

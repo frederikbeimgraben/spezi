@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_setup_ide.py:test_the_folder_has_the_mode_of_a_new_folder
 implementation:
   - src/spezi/ide.py
 scope:

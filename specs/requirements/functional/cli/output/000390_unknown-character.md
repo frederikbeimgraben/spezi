@@ -2,9 +2,11 @@
 id: "000390"
 title: A character that the output cannot encode becomes ?
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_output.py:test_a_character_that_stdout_cannot_encode_becomes_a_question_mark
 implementation:
   - src/spezi/cli.py
 scope:

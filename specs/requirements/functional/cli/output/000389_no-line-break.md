@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_output.py:test_the_program_does_not_break_a_long_line
 implementation:
   - src/spezi/view.py
   - src/spezi/cli.py
