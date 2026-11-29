@@ -40,7 +40,15 @@ from rich_argparse import RichHelpFormatter
 
 from spezi import data, ide, queries
 from spezi.ask import Ask, CancelledError, asker
-from spezi.changes import MIGRATED, Mark, lines, recording, repos_first, undoing
+from spezi.changes import (
+    MIGRATED,
+    Mark,
+    lines,
+    quiet_migrations,
+    recording,
+    repos_first,
+    undoing,
+)
 from spezi.check import run, summary
 from spezi.configure import configure, set_value
 from spezi.devshell import init_hints, update_hint
@@ -325,7 +333,12 @@ def _check(
     project = Project.open(root)
     count, errors, warnings = run(project, write=write)
     changed = lines(log, project.root)
-    arranged = None if message is None else (message[0], repos_first(message[1]))
+    ends = {p.resolve() for p in log}
+    arranged = (
+        None
+        if message is None
+        else (message[0], repos_first(quiet_migrations(message[1], lambda p: p in ends)))
+    )
     head = () if arranged is None else (_lines(*arranged),)
     checked = data.report(count, errors, warnings)
     _emit(
@@ -503,9 +516,11 @@ def _trial(
     """
     with trial_copy(project.root) as trial:
         with recording():
-            direct, text, hints = command(Project.open(trial.root))
+            direct, text, ran = command(Project.open(trial.root))
             run(Project.open(trial.root), write=True)
-        changes = differences(project.root, trial)
+            changes = differences(project.root, trial)
+            changed = {(trial.root / rel).resolve() for _, rel in changes}
+            hints = quiet_migrations(ran, lambda p: p in changed)
         if nothing and not changes:
             return _message(
                 mode,

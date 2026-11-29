@@ -14,7 +14,15 @@ from conftest import Kit
 from rich.console import Console
 
 from spezi import cli
-from spezi.changes import Mark, recording, repos_first, write_text
+from spezi.changes import (
+    Mark,
+    delete_file,
+    quiet_migrations,
+    recording,
+    repos_first,
+    touching,
+    write_text,
+)
 from spezi.check import Count
 from spezi.view import outcome, report
 
@@ -305,3 +313,40 @@ def test_a_write_keeps_crlf(tmp_path: Path) -> None:
         write_text(path, "a\nc\n")
     assert path.read_bytes() == b"a\r\nc\r\n"
     assert dict(log) == {path: Mark.MODIFIED}
+
+
+def test_a_file_with_its_first_content_again_is_no_change(tmp_path: Path) -> None:
+    """A file that two writes give its first content again is not in the list (spec 000077)."""
+    path = tmp_path / "file.md"
+    path.write_text("a\n", encoding="utf-8")
+    with recording() as log:
+        write_text(path, "b\n")
+        write_text(path, "a\n")
+    assert dict(log) == {}
+
+
+def test_a_file_deleted_and_written_again_is_no_change(tmp_path: Path) -> None:
+    """A file that a command deletes and writes with the same content is not in the list."""
+    path = tmp_path / "file.md"
+    path.write_text("a\n", encoding="utf-8")
+    with recording() as log:
+        delete_file(path)
+        write_text(path, "a\n")
+    assert dict(log) == {}
+
+
+def test_a_migration_without_a_change_in_the_end_gives_no_line(tmp_path: Path) -> None:
+    """A migration whose file has its first content again gives no line (spec 000282)."""
+    path = tmp_path / "file.md"
+    path.write_text("a\n", encoding="utf-8")
+    with recording() as log:
+        with touching("step one"):
+            write_text(path, "b\n")
+        with touching("step two"):
+            write_text(tmp_path / "new.md", "c\n")
+        write_text(path, "a\n")
+        ends = set(log)
+        hints = quiet_migrations(
+            ("migrated: step one", "migrated: step two", "hint: x"), lambda p: p in ends
+        )
+    assert hints == ("migrated: step two", "hint: x")
