@@ -195,7 +195,7 @@ specs/
 | [D/cli/devshell/000369](/specs/decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
 | [F/cli/add/000068](/specs/requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [F/cli/add/000303](/specs/requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |
-| [F/cli/add/000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | draft |
+| [F/cli/add/000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | approved |
 | [F/cli/add/000305](/specs/requirements/functional/cli/add/000305_add-include.md) | spezi add copies only the chosen folders | approved |
 | [F/cli/add/000306](/specs/requirements/functional/cli/add/000306_include-no-nested.md) | include holds no folder below a different folder of include | approved |
 | [F/cli/add/000307](/specs/requirements/functional/cli/add/000307_add-stops.md) | spezi add stops for a known repository or a missing folder | approved |

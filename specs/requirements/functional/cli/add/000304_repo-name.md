@@ -2,7 +2,7 @@
 id: "000304"
 title: A repository name has a host and one or more groups
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
