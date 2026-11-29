@@ -14,7 +14,7 @@ A new spec starts with
 specs/
   requirements/
     functional/
-      cli/  add, agents, check, configure, init, install, list, lsp, mcp, migrate, new, output, questions, remove, resolve, search, settings, setup-ide, show, update
+      cli/  add, agents, check, configure, init, install, list, lsp, mcp, migrate, new, output, program, questions, remove, resolve, search, settings, setup-ide, show, update
     non-functional/
       cli/  startup
   structures/
@@ -311,6 +311,11 @@ specs/
 | [F/cli/output/000252](/specs/requirements/functional/cli/output/000252_json-path.md) | A path in JSON is relative | approved |
 | [F/cli/output/000365](/specs/requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | approved |
 | [F/cli/output/000366](/specs/requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
+| [F/cli/program/000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
+| [F/cli/program/000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
+| [F/cli/program/000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
+| [F/cli/program/000374](/specs/requirements/functional/cli/program/000374_unknown-own-commit.md) | A program without its own commit has no limit | approved |
+| [F/cli/program/000375](/specs/requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | approved |
 | [F/cli/questions/000085](/specs/requirements/functional/cli/questions/000085_questions.md) | init, add and update ask questions on a terminal | approved |
 | [F/cli/questions/000311](/specs/requirements/functional/cli/questions/000311_show-proposal.md) | Each question shows its proposal | approved |
 | [F/cli/questions/000312](/specs/requirements/functional/cli/questions/000312_argument-wins.md) | A value of the command line replaces its question | approved |
@@ -387,6 +392,7 @@ specs/
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary passes | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |
 | [W/kit/release/000208](/specs/workflow/kit/release/000208_flake-version.md) | The flake sets the version from the commit | approved |
+| [W/kit/release/000376](/specs/workflow/kit/release/000376_own-commit.md) | Each build of the program knows its own commit | approved |
 | [W/kit/tests/000096](/specs/workflow/kit/tests/000096_parallel-tests.md) | The tests of the kit run in parallel | approved |
 | [W/kit/tests/000347](/specs/workflow/kit/tests/000347_xdist-in-shell.md) | The development shell has pytest-xdist | approved |
 | [W/kit/tests/000348](/specs/workflow/kit/tests/000348_test-isolation.md) | A test uses only its own files | approved |

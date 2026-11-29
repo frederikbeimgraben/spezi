@@ -17,7 +17,7 @@ from collections.abc import Callable, Generator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from functools import cache
+from functools import cache, partial
 from importlib import resources
 from pathlib import Path
 from typing import cast
@@ -747,6 +747,8 @@ def own_ref(project: Project) -> str | None:
 def check_program(history: History, own: str | None) -> None:
     """Fail when this program is an older commit of the kit than the kit of the project.
 
+    Spec 000375.
+
     Args:
         history: Returns a clone of the kit with its history.
         own: The kit commit or ref of the project, or None.
@@ -764,8 +766,169 @@ def check_program(history: History, own: str | None) -> None:
     ):
         raise KitError(
             f"this program is the kit at {rev}, older than the kit at {own} in spezi.lock;"
-            " load the new program with nix develop first"
+            " load a newer program"
         )
+
+
+UNKNOWN_COMMIT = (
+    "hint: this program does not know its kit commit; it can take commits that it cannot read"
+)
+
+
+def _locked_kit(source: Path) -> str | None:
+    """Return the kit commit in the `spezi.lock` of a checkout.
+
+    Args:
+        source: The root of the checkout.
+
+    Returns:
+        The commit, or None when `spezi.lock` names no commit of the kit.
+    """
+    lock = read_lock(source)
+    entry = lock.get(KIT_REPO) or lock.get(OLD_KIT_REPO)
+    return entry.commit if entry is not None and entry.commit else None
+
+
+def _fits(history: History, rev: str, commit: str | None) -> bool:
+    """Return True when this program can read a kit commit.
+
+    Args:
+        history: Returns a clone of the kit with its history.
+        rev: The own commit of this program.
+        commit: The kit commit, or None for no commit.
+
+    Returns:
+        True for no commit, the own commit or an ancestor of the own commit.
+    """
+    return commit is None or contains(history(), commit, rev)
+
+
+def _transitive_fits(repo: str, commit: str, history: History, rev: str) -> bool:
+    """Return True when this program can read the kit commit of a transitive upstream.
+
+    Args:
+        repo: The transitive upstream.
+        commit: Its commit.
+        history: Returns a clone of the kit with its history.
+        rev: The own commit of this program.
+
+    Returns:
+        True when its `spezi.lock` names no kit commit or one that this program can read.
+    """
+    with checkout(repo, commit) as source:
+        return _fits(history, rev, _locked_kit(source))
+
+
+def _readable(repo: str, history: History, rev: str, commit: str) -> bool:
+    """Return True when this program can read one commit of a different repository.
+
+    Spec 000371.
+
+    Args:
+        repo: The repository.
+        history: Returns a clone of the kit with its history.
+        rev: The own commit of this program.
+        commit: The commit.
+
+    Returns:
+        True when the kit commit of its `spezi.lock` and of each transitive upstream fits.
+    """
+    with checkout(repo, commit) as source:
+        lock = read_lock(source)
+        own = _locked_kit(source)
+    return _fits(history, rev, own) and all(
+        _transitive_fits(name, entry.commit, history, rev)
+        for name, entry in sorted(lock.items())
+        if name not in (KIT_REPO, OLD_KIT_REPO) and entry.commit
+    )
+
+
+def _history_of(repo: str, ref: str) -> tuple[str, ...]:
+    """Return the commits in the history of one ref of a repository, the newest first.
+
+    Args:
+        repo: The repository.
+        ref: The tag, the branch or the commit.
+
+    Returns:
+        The commits.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        run_command("git", "init", "-q", "--bare", tmp)
+        run_command(
+            "git",
+            "-C",
+            tmp,
+            "fetch",
+            "-q",
+            "--filter=blob:none",
+            "--end-of-options",
+            f"https://{repo}.git",
+            ref,
+        )
+        return tuple(run_command("git", "-C", tmp, "rev-list", "FETCH_HEAD").split())
+
+
+def _kit_history_of(history: History, ref: str) -> tuple[str, ...]:
+    """Return the commits in the history of one ref of the kit, the newest first.
+
+    Args:
+        history: Returns a clone of the kit with its history.
+        ref: The tag, the branch or the commit.
+
+    Returns:
+        The commits, or none when the clone does not know the ref.
+    """
+    try:
+        return tuple(
+            run_command(
+                "git", "-C", str(history()), "rev-list", "--end-of-options", f"{ref}^{{commit}}"
+            ).split()
+        )
+    except KitError:
+        return ()
+
+
+def limited(repo: str, ref: str, history: History, *, given: bool) -> tuple[str, tuple[str, ...]]:
+    """Return the newest commit of a ref that this program can read, and the hints.
+
+    Spec 000371, 000372, 000373, 000374.
+
+    Args:
+        repo: The repository.
+        ref: The tag, the branch or the commit.
+        history: Returns a clone of the kit with its history.
+        given: True when the command line gives the ref.
+
+    Returns:
+        The commit or the ref to fetch, and the hints.
+
+    Raises:
+        KitError: The given ref names a commit that this program cannot read, or the ref has
+            no commit that this program can read.
+    """
+    rev = kit_rev()
+    if rev is None or not contains(history(), rev, rev):
+        return ref, (UNKNOWN_COMMIT,)
+    commits = _kit_history_of(history, ref) if repo == KIT_REPO else _history_of(repo, ref)
+    if not commits:
+        return ref, ()
+    newest = commits[0]
+    fits: Callable[[str], bool] = (
+        partial(_fits, history, rev) if repo == KIT_REPO else partial(_readable, repo, history, rev)
+    )
+    if fits(newest):
+        return newest, ()
+    needs = KitError(f"{repo} at {newest} needs a newer program")
+    if given:
+        raise needs
+    found = next((commit for commit in commits[1:] if fits(commit)), None)
+    if found is None:
+        raise needs
+    return found, (
+        f"hint: {repo} has a newer commit {newest}; this program cannot read it,"
+        " load a newer program",
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -1888,7 +2051,7 @@ def update(
     ref: str | None,
     ask: Ask | None = None,
     recursive: bool = False,
-) -> tuple[tuple[tuple[str, str, bool], ...], tuple[str, ...]]:
+) -> tuple[tuple[tuple[str, str, bool], ...], tuple[str, ...], tuple[str, ...]]:
     """Resolve the ref of one or of each repository again, and replace its copy (spec 000067).
 
     With `ref`, the command first sets `ref` in `spezi.toml`. The kit comes first, so that a
@@ -1903,7 +2066,7 @@ def update(
 
     Returns:
         The repository, its new commit and whether the commit is not the one of `spezi.lock`
-        before, for each update, and the migrations that ran.
+        before, for each update, the migrations that ran, and the hints (spec 000372, 000374).
 
     Raises:
         KitError: The repository is not in `spezi.toml`, or git fails.
@@ -1946,8 +2109,9 @@ def update(
         )
     results = (*kit, *rest)
     return (
-        tuple(line for line, _ in results),
-        tuple(dict.fromkeys((*migrated, *(d for _, copied in results for d in copied)))),
+        tuple(line for line, _, _ in results),
+        tuple(dict.fromkeys((*migrated, *(d for _, copied, _ in results for d in copied)))),
+        tuple(dict.fromkeys(h for _, _, hints in results for h in hints)),
     )
 
 
@@ -1959,7 +2123,7 @@ def _update_copy(
     recursive: bool,
     history: History,
     own: str | None,
-) -> tuple[tuple[str, str, bool], tuple[str, ...]]:
+) -> tuple[tuple[str, str, bool], tuple[str, ...], tuple[str, ...]]:
     """Resolve the ref of one repository again and replace its copy (spec 000067).
 
     Args:
@@ -1973,7 +2137,7 @@ def _update_copy(
 
     Returns:
         The repository, its new commit and whether the commit is not the one of `spezi.lock`
-        before, and the migrations that ran.
+        before, the migrations that ran, and the hints.
     """
     current = Project.open(project.root)
     now = current.config.upstream.get(target)
@@ -1990,10 +2154,11 @@ def _update_copy(
     include = normal_include(current.config.include.get(target, ()))
     fresh = Project.open(project.root)
     before = read_lock(fresh.root).get(target)
+    fetch, hints = limited(target, wanted_ref, history, given=ref is not None)
     commit, copied, plan = _fetch_copy(
         fresh,
         target,
-        wanted_ref,
+        fetch,
         include,
         history,
         own,
@@ -2003,7 +2168,7 @@ def _update_copy(
     chosen = plan.include
     write_repo(fresh, target, wanted_ref, chosen if chosen != include else None, plan.transitive)
     _lock(fresh, target, wanted_ref, commit, chosen)
-    return (target, commit, before is None or before.commit != commit), copied
+    return (target, commit, before is None or before.commit != commit), copied, hints
 
 
 def repo_error(repo: str) -> str | None:
@@ -2079,7 +2244,7 @@ def add(
     include: tuple[str, ...] = (),
     ask: Ask | None = None,
     recursive: bool = False,
-) -> tuple[str, str, tuple[str, ...]]:
+) -> tuple[str, str, tuple[str, ...], tuple[str, ...]]:
     """Add the copy of a new repository (spec 000068).
 
     Args:
@@ -2092,7 +2257,7 @@ def add(
         recursive: True for `-r`: copy each transitive upstream without a question.
 
     Returns:
-        The repository, the commit of the new copy and the migrations that ran.
+        The repository, the commit of the new copy, the migrations that ran, and the hints.
 
     Raises:
         KitError: The repository is in `spezi.toml` already, or git fails.
@@ -2111,10 +2276,11 @@ def add(
     with lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
+        fetch, hints = limited(name, wanted, history, given=ref is not None)
         commit, ran, plan = _fetch_copy(
             project,
             name,
-            wanted,
+            fetch,
             folders,
             history,
             own,
@@ -2123,7 +2289,7 @@ def add(
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
     _lock(project, name, wanted, commit, plan.include)
-    return name, commit, ran
+    return name, commit, ran, hints
 
 
 def remove(project: Project, repo: str) -> str:

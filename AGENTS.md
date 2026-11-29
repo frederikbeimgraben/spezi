@@ -34,6 +34,7 @@ in this file. The ID links to the rule.
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary passes | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |
 | [W/kit/release/000208](/specs/workflow/kit/release/000208_flake-version.md) | The flake sets the version from the commit | approved |
+| [W/kit/release/000376](/specs/workflow/kit/release/000376_own-commit.md) | Each build of the program knows its own commit | approved |
 | [W/kit/tests/000096](/specs/workflow/kit/tests/000096_parallel-tests.md) | The tests of the kit run in parallel | approved |
 | [W/kit/tests/000347](/specs/workflow/kit/tests/000347_xdist-in-shell.md) | The development shell has pytest-xdist | approved |
 | [W/kit/tests/000348](/specs/workflow/kit/tests/000348_test-isolation.md) | A test uses only its own files | approved |
