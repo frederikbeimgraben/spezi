@@ -24,9 +24,10 @@ from spezi.changes import (
     write_text,
 )
 from spezi.check import Count
-from spezi.view import outcome, report
+from spezi.view import outcome, problem, report, stop_block
 
 ANSI = re.compile(r"\x1b\[")
+CODES = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 
 def _on_terminal(kit: Kit, cwd: Path, *args: str, extra: tuple[tuple[str, str], ...] = ()) -> str:
@@ -189,7 +190,7 @@ def test_the_count_line_has_the_color_of_the_result(
 ) -> None:
     """The count line is green without findings, yellow with warnings, else red (spec 000237)."""
     screen = Console(record=True, width=200, force_terminal=True, color_system="standard")
-    screen.print(report(Count(1, 2), errors, warnings))
+    screen.print(report(Count(1, 2), errors, warnings, Path()))
     last = screen.export_text(styles=True).splitlines()[-1]
     assert last.startswith(f"\x1b[1;{color}m")
 
@@ -350,3 +351,83 @@ def test_a_migration_without_a_change_in_the_end_gives_no_line(tmp_path: Path) -
             ("migrated: step one", "migrated: step two", "hint: x"), lambda p: p in ends
         )
     assert hints == ("migrated: step two", "hint: x")
+
+
+def _plain(text: object) -> str:
+    """Return the text that the console prints for a renderable, without styles.
+
+    Args:
+        text: The renderable.
+
+    Returns:
+        The text.
+    """
+    screen = Console(record=True, width=200, force_terminal=True, color_system="standard")
+    screen.print(text)
+    return screen.export_text()
+
+
+def test_an_error_with_a_line_is_a_traceback_block(tmp_path: Path) -> None:
+    """An error with a file and a line shows the line and a mark below it (spec 000382)."""
+    (tmp_path / "a.md").write_text("tests:\n  - tests/x.py  \n", encoding="utf-8")
+    block = problem(
+        "a.md:2: tests entry 'tests/x.py' names no test file (000009)", tmp_path, warning=False
+    )
+    assert _plain(block) == (
+        '  File "a.md", line 2\n'
+        "    - tests/x.py\n"
+        "    ^^^^^^^^^^^^\n"
+        "error: tests entry 'tests/x.py' names no test file (000009)\n"
+    )
+
+
+def test_a_warning_has_a_yellow_warning_line(tmp_path: Path) -> None:
+    """A warning ends with a yellow line `warning: <message>` (spec 000382)."""
+    (tmp_path / "a.md").write_text("A long text.\n", encoding="utf-8")
+    screen = Console(record=True, width=200, force_terminal=True, color_system="standard")
+    screen.print(problem("a.md:1: warning: a sentence has 30 words", tmp_path, warning=True))
+    last = screen.export_text(styles=True).splitlines()[-1]
+    assert last == "\x1b[33mwarning: a sentence has 30 words\x1b[0m"
+
+
+def test_an_error_without_a_line_has_only_the_file_line(tmp_path: Path) -> None:
+    """Without a line, the block has the `File` line and the last line (spec 000382)."""
+    (tmp_path / "s.json").write_text("{}\n", encoding="utf-8")
+    assert _plain(
+        problem("s.json: no protocol spec owns this schema file", tmp_path, warning=False)
+    ) == ('  File "s.json"\nerror: no protocol spec owns this schema file\n')
+    assert _plain(problem("no rule has this number", tmp_path, warning=False)) == (
+        "error: no rule has this number\n"
+    )
+
+
+def test_an_error_that_stops_starts_with_the_command(tmp_path: Path) -> None:
+    """The block of an error that stops a command starts with the command (spec 000382)."""
+    assert _plain(stop_block("spezi add x.org/a/b v9", "x.org/a/b has no ref 'v9'", tmp_path)) == (
+        "  Command \"spezi add x.org/a/b v9\"\nerror: x.org/a/b has no ref 'v9'\n"
+    )
+    (tmp_path / "spezi.toml").write_text("ref = \n", encoding="utf-8")
+    assert _plain(stop_block("spezi check", "spezi.toml:1: no valid TOML", tmp_path)) == (
+        '  Command "spezi check"\n  File "spezi.toml", line 1\n    ref =\n    ^^^^^\n'
+        "error: no valid TOML\n"
+    )
+
+
+def test_check_on_a_terminal_shows_the_block_and_raw_one_line(kit: Kit, project: Path) -> None:
+    """On a terminal the check shows a block; with `--raw` one line (spec 000382, 000238)."""
+    spec = next((project / "specs/.templates").glob("*.md"))
+    target = project / "specs/requirements/functional/x/000001_x.md"
+    target.parent.mkdir(parents=True)
+    target.write_text(spec.read_text(encoding="utf-8"), encoding="utf-8")
+    shown = CODES.sub("", _on_terminal(kit, project, "check")).replace("\r\n", "\n")
+    assert '  File "specs/requirements/functional/x/000001_x.md", line ' in shown
+    assert "\nerror: " in shown
+    raw = kit.run(project, "check", "--raw").out
+    assert "\nerror: " not in raw
+    assert "specs/requirements/functional/x/000001_x.md:" in raw
+
+
+def test_a_stop_on_a_terminal_shows_the_command(kit: Kit, empty: Path) -> None:
+    """An error that stops a command starts with the `Command` line on a terminal (spec 000382)."""
+    shown = CODES.sub("", _on_terminal(kit, empty, "remove", "x.org/a/b")).replace("\r\n", "\n")
+    assert '  Command "spezi remove x.org/a/b"\nerror: ' in shown

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import shlex
 import sys
 from collections.abc import Callable, Mapping
 from enum import Enum, StrEnum, auto
@@ -66,12 +67,13 @@ from spezi.kit import (
     update,
     write_init,
 )
+from spezi.known import NoRepoError
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import init_summary, summary_lines
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
-from spezi.view import console, file_list, outcome, report, spec_text, table
+from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
 
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
@@ -200,7 +202,7 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "setup-ide", help="write the extension of the language server for an editor"
     ).add_argument("editor", choices=tuple(ide.Editor))
-    for name in ("init", "update", "add"):
+    for name in ("update", "add"):
         commands.choices[name].add_argument(
             "-r",
             "--recursive",
@@ -352,7 +354,7 @@ def _check(
         lambda: Group(
             *(() if arranged is None else (outcome(*arranged),)),
             file_list(changed),
-            report(count, errors, warnings),
+            report(count, errors, warnings, project.root),
         ),
         lambda: (
             {**checked, "changed": data.changed(changed)}
@@ -575,9 +577,7 @@ def _restoring[T](steps: Callable[[], T]) -> T:
         raise _RestoredError(f"{_os_text(error)}; no file changed") from error
 
 
-def init_project(
-    root: Path, forge: Forge | None, ask: Ask, recursive: bool = False
-) -> tuple[Project, tuple[str, ...]]:
+def init_project(root: Path, forge: Forge | None, ask: Ask) -> tuple[Project, tuple[str, ...]]:
     """Run `spezi init` and `spezi install` first in a temporary copy (spec 000367).
 
     After `Run?`, the changes go into the project. An error then restores it (spec 000362).
@@ -586,7 +586,6 @@ def init_project(
         root: The root of the project.
         forge: The forge of `--forge`, or None.
         ask: The questions.
-        recursive: True for `-r`.
 
     Returns:
         The project and the hints.
@@ -594,7 +593,7 @@ def init_project(
     Raises:
         CancelledError: The user answers no to `Run?`.
     """
-    with planned_init(root, forge, ask, recursive) as plan, trial_copy(root) as trial:
+    with planned_init(root, forge, ask) as plan, trial_copy(root) as trial:
         hints = _restoring(lambda: _trial_init(trial.root, plan))
         changes = differences(root, trial)
         ask.show(init_summary(answer_rows(plan.start), Project.open(trial.root), KIT_REPO, changes))
@@ -615,10 +614,16 @@ def _trial_init(root: Path, plan: InitPlan) -> tuple[str, ...]:
         The hints.
     """
     with recording():
-        copy = write_init(root, plan)
+        write_init(root, plan)
+        limits = tuple(
+            hint
+            for known in plan.start.added
+            for hint in add(Project.open(root), known.repo, None, known.include, None, True)[3]
+        )
         hints = (
             *plan.kept,
-            *install(copy),
+            *limits,
+            *install(Project.open(root)),
             *init_hints(root, plan.commit),
         )
         run(Project.open(root), write=True)
@@ -689,7 +694,6 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 Path(args.dir),
                 None if args.forge is None else Forge(args.forge),
                 _ask(args, mode),
-                args.recursive,
             )
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
@@ -783,7 +787,8 @@ def main() -> None:
 
     A command that stops prints `spezi: <error>` to stderr, or with `--json` the object
     `{"error": "<error>"}` to stdout (spec 000080), also for an error of the system
-    (spec 000366). The exit code is then 1, or 130 after Ctrl+C (spec 000365).
+    (spec 000366). The exit code is then 1, 2 for `add` without a repository and without a
+    terminal (spec 000317), or 130 after Ctrl+C (spec 000365).
     """
     try:
         args = parser().parse_args()
@@ -792,6 +797,8 @@ def main() -> None:
         sys.exit(1)
     try:
         sys.exit(dispatch(args))
+    except NoRepoError as error:
+        _stop(args, str(error), 2)
     except SpeziError as error:
         _stop(args, str(error), 1)
     except OSError as error:
@@ -816,16 +823,24 @@ def _os_text(error: OSError) -> str:
 
 
 def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
-    """Print the error of a command that stops, and exit (spec 000080, 000365).
+    """Print the error of a command that stops, and exit (spec 000080, 000365, 000382).
+
+    On a terminal, without `--raw` and `--json`, the error is a block like a Python traceback.
 
     Args:
         args: The parsed command line.
         text: The error.
         code: The exit code.
     """
-    match _mode(args):
-        case _Mode.JSON:
+    match _mode(args), sys.stderr.isatty():
+        case _Mode.JSON, _:
             sys.stdout.write(data.dumps({"error": text}))
+        case _Mode.RAW, _ if getattr(args, "raw", False):
+            sys.stderr.write(f"spezi: {text}\n")
+        case _, True:
+            Console(stderr=True, highlight=False).print(
+                stop_block(f"spezi {shlex.join(sys.argv[1:])}", text, Path.cwd()), markup=False
+            )
         case _:
             sys.stderr.write(f"spezi: {text}\n")
     sys.exit(code)

@@ -2,7 +2,7 @@
 id: "000380"
 title: A spinner shows each network step of git
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

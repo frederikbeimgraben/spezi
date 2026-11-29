@@ -17,6 +17,7 @@ from script import PROPOSAL, Script, inside
 from spezi import ask, cli
 from spezi.ask import CancelledError
 from spezi.kit import add, remote_repo, update
+from spezi.known import OTHER_REPO
 from spezi.project import Forge, Project
 
 
@@ -236,7 +237,7 @@ def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
 
 def test_add_asks_for_the_folders(kit: Kit, project: Path) -> None:
     """Add asks for the repository, the ref and the folders, and writes include."""
-    script = Script([RULES_REPO, "main", ("agents", "agents/work")])
+    script = Script([OTHER_REPO, RULES_REPO, "main", ("agents", "agents/work")])
     with inside(kit.env, project):
         add(Project.open(project), None, None, (), script)
     table = _config(project)["upstream"][RULES_REPO]  # type: ignore[index]
@@ -522,7 +523,7 @@ def test_init_summary_shows_the_settings_table(kit: Kit, empty: Path) -> None:
         "  code_dirs      -",
         "  code_suffixes  .go, .java, .js, .kt, .nix, .py, .rs, .sh, .ts",
         "  repo           -",
-        "  transitive     -",
+        "  repositories   -",
         "  features       agents, ci, skills (off: mcp, claude)",
         "  login          someone (git config --local gitlab.user)",
     ]
