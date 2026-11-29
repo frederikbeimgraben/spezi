@@ -51,7 +51,7 @@ from spezi.kit import (
     KitError,
     Start,
     add,
-    answer_lines,
+    answer_rows,
     planned_init,
     remove,
     set_owner,
@@ -60,7 +60,7 @@ from spezi.kit import (
 )
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
-from spezi.review import summary_lines
+from spezi.review import init_summary, summary_lines
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, table
@@ -563,17 +563,7 @@ def init_project(
     with planned_init(root, forge, ask, recursive) as plan, trial_copy(root) as trial:
         hints = _restoring(lambda: _trial_init(trial.root, plan))
         changes = differences(root, trial)
-        ask.show(
-            "\n".join(
-                (
-                    *answer_lines(plan.start),
-                    "",
-                    summary_lines(
-                        Project.open(root), Project.open(trial.root), (KIT_REPO,), changes
-                    ),
-                )
-            )
-        )
+        ask.show(init_summary(answer_rows(plan.start), Project.open(trial.root), KIT_REPO, changes))
         if not ask.confirm("Run?", True):
             raise CancelledError("cancelled; no file changed")
         _restoring(lambda: _take_init(root, trial, changes, plan.start))

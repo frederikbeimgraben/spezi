@@ -1273,25 +1273,33 @@ def detected_forge(root: Path) -> Forge | None:
         return None
 
 
-def answer_lines(start: Start) -> tuple[str, ...]:
-    """Return the answers of the questions of `init` for the summary (spec 000320).
+def answer_rows(start: Start) -> tuple[tuple[str, str], ...]:
+    """Return the name and the value of each answer of `init` for the summary (spec 000368).
 
     Args:
         start: The answers.
 
     Returns:
-        The lines.
+        The rows.
     """
+    off = tuple(f for f in FEATURES if f not in start.features)
     return (
-        f"forge = {start.forge or '-'}",
-        f"base_ref = {start.base_ref}",
-        f"code_dirs = {', '.join(start.code_dirs) or '-'}",
-        f"code_suffixes = {', '.join(start.code_suffixes) or '-'}",
-        f"repo = {start.repo or '-'}",
-        f"transitive = {', '.join(start.transitive) or '-'}",
-        f"features on = {', '.join(start.features) or '-'}",
-        *((f"git config --local {user_key(start.forge)} {start.owner}",) if start.owner else ()),
-        *(f"add the line {_LINE[name][0]} to {name}" for name in start.lines),
+        ("forge", start.forge or "-"),
+        ("base_ref", start.base_ref),
+        ("code_dirs", ", ".join(start.code_dirs) or "-"),
+        ("code_suffixes", ", ".join(start.code_suffixes) or "-"),
+        ("repo", start.repo or "-"),
+        ("transitive", ", ".join(start.transitive) or "-"),
+        (
+            "features",
+            ", ".join(start.features) + (f" (off: {', '.join(off)})" if off else ""),
+        ),
+        *(
+            (("login", f"{start.owner} (git config --local {user_key(start.forge)})"),)
+            if start.owner
+            else ()
+        ),
+        *(("line", f"{_LINE[name][0]} to {name}") for name in start.lines),
     )
 
 

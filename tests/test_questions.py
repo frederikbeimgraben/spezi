@@ -456,7 +456,7 @@ def test_init_asks_for_the_line_before_run(kit: Kit, empty: Path) -> None:
     script = _LineAnswer([PROPOSAL] * 20, line=True)
     with inside(kit.env, empty):
         cli.init_project(empty, Forge.GITHUB, script)
-    assert any("add the line @AGENTS.md to CLAUDE.md" in s for s in script.shown)
+    assert any("  line           @AGENTS.md to CLAUDE.md" in s for s in script.shown)
     assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n@AGENTS.md\n"
 
 
@@ -504,10 +504,35 @@ def test_init_shows_the_files_before_run(kit: Kit, empty: Path) -> None:
     with inside(kit.env, empty), pytest.raises(CancelledError):
         cli.init_project(empty, Forge.GITHUB, script)
     summary = script.shown[-1]
-    assert "forge = github" in summary
+    assert "  forge          github" in summary
     assert "A spezi.toml" in summary
     assert "A specs/.templates/TEMPLATE.md" in summary
     assert not (empty / "spezi.toml").exists()
+
+
+def test_init_summary_shows_the_settings_table(kit: Kit, empty: Path) -> None:
+    """The summary of init has the table of the answers, the copies and the files (spec 000368)."""
+    script = Script([("agents", "ci", "skills"), PROPOSAL, PROPOSAL, PROPOSAL, "someone", False])
+    with inside(kit.env, empty), pytest.raises(CancelledError):
+        cli.init_project(empty, Forge.GITLAB, script)
+    settings, copies, files = script.shown[-1].split("\n\n")
+    assert settings.splitlines() == [
+        "Settings:",
+        "  forge          gitlab",
+        "  base_ref       origin/main",
+        "  code_dirs      -",
+        "  code_suffixes  .go, .java, .js, .kt, .nix, .py, .rs, .sh, .ts",
+        "  repo           -",
+        "  transitive     -",
+        "  features       agents, ci, skills (off: mcp, claude, flake, envrc)",
+        "  login          someone (git config --local gitlab.user)",
+    ]
+    (line,) = copies.splitlines()
+    assert line.startswith("github.com/frederikbeimgraben/spezi: ")
+    assert f" ({kit.rev[:12]}), " in line
+    assert line.endswith(" rules")
+    assert " 000001 " not in script.shown[-1]
+    assert "A spezi.toml" in files.splitlines()
 
 
 def test_init_keeps_a_file_that_git_ignores(kit: Kit, empty: Path) -> None:
