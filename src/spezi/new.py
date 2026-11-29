@@ -20,6 +20,7 @@ from spezi.project import (
     KINDS_BY_PREFIX,
     Kind,
     Project,
+    hidden,
     parse_front_matter,
     user_key,
 )
@@ -29,6 +30,9 @@ from spezi.sections import SCHEMA_DIALECT, is_json, schema_path
 class _NewError(SpeziError):
     """A new spec cannot be created."""
 
+
+_NUMBER = re.compile(r"[0-9]{6}(?![0-9])")
+"""The number at the start of the name of a spec file."""
 
 _MINIMAL_SCHEMA = json.dumps({"$schema": SCHEMA_DIALECT, "type": "object"}, indent=2) + "\n"
 
@@ -82,13 +86,19 @@ def _git_owner(project: Project) -> str | None:
 def _next_number(project: Project) -> str:
     """Return the highest number of the project and the base branch plus one (spec 000013).
 
+    Each file name of `specs/` counts, also of a file that is no valid spec (spec 000220).
+
     Args:
         project: The project.
 
     Returns:
         The six-digit number.
     """
-    local = (s.number for s in project.load()[0])
+    local = (
+        p.name[:6]
+        for p in project.specs_dir.rglob("*")
+        if p.is_file() and _NUMBER.match(p.name) and not hidden(p.relative_to(project.specs_dir))
+    )
     base = git_numbers(project, project.config.base_ref) or {}
     return f"{max((int(n) for n in (*local, *base)), default=0) + 1:06d}"
 

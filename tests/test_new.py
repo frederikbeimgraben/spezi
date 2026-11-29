@@ -112,6 +112,17 @@ def test_new_stops_without_an_owner(kit: Kit, project: Path) -> None:
     assert not (project / "specs/requirements/functional").exists()
 
 
+def test_new_skips_the_number_of_a_file_that_is_no_valid_spec(kit: Kit, project: Path) -> None:
+    """A file with a number but without valid front matter still holds its number (spec 000220)."""
+    (project / "src").mkdir()
+    broken = project / "specs/requirements/functional/app/x/000007_broken.md"
+    broken.parent.mkdir(parents=True)
+    broken.write_text("no front matter\n", encoding="utf-8")
+    code, out, err = _new(kit, project, "F", "app/x", "next", "Next", "--scope", "src")
+    assert code == 0, out + err
+    assert (project / "specs/requirements/functional/app/x/000008_next.md").is_file()
+
+
 def test_new_quotes_a_title_that_yaml_reads_differently(kit: Kit, project: Path) -> None:
     """A title like `Foo: bar`, `- x`, `#x` or `[x]` reads back as the same title (spec 000221)."""
     (project / "src").mkdir()
