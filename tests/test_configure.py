@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from script import Script, inside
 from spezi.ask import CancelledError
 from spezi.configure import NO_CHOICES, configure
 from spezi.project import Project
-from spezi.settings import drop_repo, set_key
+from spezi.settings import SettingError, drop_repo, parse_value, set_key
 
 
 def _config(root: Path) -> dict[str, object]:
@@ -173,3 +174,40 @@ def test_remove_lists_no_unchanged_file(kit: Kit, project: Path) -> None:
     marked = [line for line in result.out.splitlines() if line[:2] in {"A ", "M ", "D "}]
     assert not [line for line in marked if "github.com/frederikbeimgraben/spezi/" in line], marked
     assert all(line.startswith("D ") for line in marked if "example.com" in line), marked
+
+
+@pytest.mark.parametrize("text", ["\u00b2", "\u0663", "0", "-1", "1.5", str(2**63)])
+def test_a_number_takes_only_the_digits_0_to_9(text: str) -> None:
+    """A whole number of configure has only the digits 0 to 9 (spec 000267, 000078)."""
+    with pytest.raises(SettingError, match="whole number"):
+        parse_value("max_elements", text)
+
+
+def test_a_number_can_be_the_highest_number_of_toml() -> None:
+    """The highest whole number of TOML is a valid number (spec 000267)."""
+    assert parse_value("max_elements", str(2**63 - 1)) == 2**63 - 1
+
+
+@pytest.mark.parametrize(
+    ("key", "text", "error"),
+    [
+        ("code_suffixes", ".py,rs", "start with a dot"),
+        ("repo", "x", "<host>/<group>/.../<repo>"),
+    ],
+)
+def test_configure_checks_the_form_of_a_value(key: str, text: str, error: str) -> None:
+    """A file type needs a dot, and `repo` needs the form of a full name (spec 000267)."""
+    with pytest.raises(SettingError, match=re.escape(error)):
+        parse_value(key, text)
+
+
+def test_a_file_type_without_a_dot_stops_each_command(kit: Kit, project: Path) -> None:
+    """A file type without a dot in `spezi.toml` is an error (spec 000078)."""
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        re.sub(r"(?m)^code_suffixes = .*$", 'code_suffixes = ["rs"]', text), encoding="utf-8"
+    )
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "code_suffixes must start with a dot, for example .rs" in result.err

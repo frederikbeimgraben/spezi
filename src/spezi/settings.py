@@ -6,6 +6,7 @@ that only the values change.
 
 from __future__ import annotations
 
+import re
 import tempfile
 from collections.abc import Callable, Mapping, MutableMapping
 from pathlib import Path
@@ -16,7 +17,16 @@ from tomlkit.items import Table
 
 from spezi.changes import write_text
 from spezi.errors import SpeziError
-from spezi.project import FEATURES, FORGES, Config, ConfigError, config_file, project_config
+from spezi.project import (
+    FEATURES,
+    FORGES,
+    REPO,
+    SUFFIX_ERROR,
+    Config,
+    ConfigError,
+    config_file,
+    project_config,
+)
 
 type Value = str | int | bool | tuple[str, ...]
 
@@ -33,6 +43,10 @@ SIMPLE: Mapping[str, str] = {
 
 NO_FORGE = "none"
 """The value of `forge` in the menu of `spezi configure` for no forge (spec 000086)."""
+
+
+TOML_MAX = 2**63 - 1
+"""The highest whole number that TOML can hold."""
 
 
 class SettingError(SpeziError):
@@ -61,16 +75,22 @@ def parse_value(key: str, text: str) -> Value:
             return word == "true"
         case "switch", _:
             raise SettingError(f"{key} must be true or false")
-        case "number", word if word.isdigit() and int(word) >= 1:
+        case "number", word if re.fullmatch("[0-9]+", word) and 1 <= int(word) <= TOML_MAX:
             return int(word)
         case "number", _:
-            raise SettingError(f"{key} must be a whole number from 1")
+            raise SettingError(f"{key} must be a whole number from 1 to {TOML_MAX}")
+        case "list", word if key == "code_suffixes" and not all(
+            part.strip().startswith(".") for part in word.split(",") if part.strip()
+        ):
+            raise SettingError(SUFFIX_ERROR)
         case "list", word:
             return tuple(part.strip() for part in word.split(",") if part.strip())
         case "text", "":
             raise SettingError(f"{key} must not be empty")
         case "text", word if key == "forge" and word not in FORGES:
             raise SettingError(f"forge must be {', '.join(FORGES)}")
+        case "text", word if key == "repo" and not re.fullmatch(REPO, word):
+            raise SettingError("repo must be <host>/<group>/.../<repo>")
         case _, word:
             return word
 
