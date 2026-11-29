@@ -1,11 +1,16 @@
 ---
-id: "000355"
+id: "000357"
 title: The trial copy holds the content behind a link
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_trial.py:test_the_trial_run_changes_no_file_behind_a_link
+  - tests/test_trial.py:test_yes_writes_through_the_link
+implementation:
+  - src/spezi/trial.py
+  - src/spezi/changes.py
 scope:
   - src/spezi/
 ---

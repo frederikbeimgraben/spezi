@@ -56,6 +56,27 @@ def _all_files(root: Path) -> tuple[str, ...]:
     )
 
 
+def _behind_links(root: Path, names: tuple[str, ...]) -> tuple[str, ...]:
+    """Replace each link to a folder with the files behind it (spec 000357).
+
+    Args:
+        root: The root of the project.
+        names: The paths from the root.
+
+    Returns:
+        The paths, with the files below each linked folder in place of the link.
+    """
+    return tuple(
+        rel
+        for name in names
+        for rel in (
+            tuple(f"{name}/{inner}" for inner in _all_files(root / name))
+            if (root / name).is_symlink() and (root / name).is_dir()
+            else (name,)
+        )
+    )
+
+
 def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
     """Return the files of the trial copy, as paths from the root of the project.
 
@@ -66,7 +87,8 @@ def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
     Returns:
         The files that git does not ignore and the files of the editor folders, sorted.
     """
-    listed = (
+    listed = _behind_links(
+        root,
         tuple(
             name
             for name in (
@@ -75,7 +97,7 @@ def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
             if name
         )
         if top is not None
-        else _all_files(root)
+        else _all_files(root),
     )
     editors = tuple(
         f"{rel}/{name}"
@@ -87,18 +109,18 @@ def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
 
 
 def _copy_one(source: Path, target: Path) -> None:
-    """Copy one file or link, with its folders.
+    """Copy one file, with its folders: the content behind a link, or a link without a target.
 
     Args:
         source: The file.
         target: The new file.
     """
     target.parent.mkdir(parents=True, exist_ok=True)
-    match source.is_symlink(), source.is_file():
+    match source.is_file(), source.is_symlink():
         case True, _:
-            target.symlink_to(os.readlink(source))
-        case False, True:
             shutil.copy2(source, target)
+        case False, True:
+            target.symlink_to(os.readlink(source))
         case _:
             pass
 
@@ -176,7 +198,7 @@ def trial_copy(root: Path) -> Generator[Trial]:
 
 
 def _bytes(path: Path) -> bytes | None:
-    """Return the content of a file or the target of a link, or None without a file.
+    """Return the content of a file, also behind a link, or the target of a link without a file.
 
     Args:
         path: The file.
@@ -184,11 +206,11 @@ def _bytes(path: Path) -> bytes | None:
     Returns:
         The bytes or None.
     """
-    match path.is_symlink(), path.is_file():
+    match path.is_file(), path.is_symlink():
         case True, _:
-            return b"link:" + os.readlink(path).encode()
-        case False, True:
             return path.read_bytes()
+        case False, True:
+            return b"link:" + os.readlink(path).encode()
         case _:
             return None
 
