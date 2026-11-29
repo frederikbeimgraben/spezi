@@ -2,9 +2,9 @@
 id: "000048"
 title: The rules of a different repository are an unchanged copy
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_kit.py:test_a_copy_keeps_a_folder_named_upstream
 implementation:

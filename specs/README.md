@@ -135,8 +135,8 @@ specs/
 | [C/specs/protocols/000152](/specs/conventions/specs/protocols/000152_no-empty-protocols.md) | A spec without a format has no key protocols | approved |
 | [C/specs/protocols/000153](/specs/conventions/specs/protocols/000153_protocols-in-force.md) | Each entry of protocols is in force | approved |
 | [C/specs/references/000047](/specs/conventions/specs/references/000047_foreign-reference.md) | A reference to a rule of a different repository names the repository | approved |
-| [C/specs/references/000048](/specs/conventions/specs/references/000048_upstream-copy.md) | The rules of a different repository are an unchanged copy | draft |
-| [C/specs/references/000049](/specs/conventions/specs/references/000049_upstream-applies.md) | Each rule of a different repository applies unless a project rule replaces it | draft |
+| [C/specs/references/000048](/specs/conventions/specs/references/000048_upstream-copy.md) | The rules of a different repository are an unchanged copy | approved |
+| [C/specs/references/000049](/specs/conventions/specs/references/000049_upstream-applies.md) | Each rule of a different repository applies unless a project rule replaces it | approved |
 | [C/specs/references/000050](/specs/conventions/specs/references/000050_no-contradiction.md) | A rule of the project does not contradict a rule of a different repository | approved |
 | [C/specs/references/000082](/specs/conventions/specs/references/000082_lock-file.md) | spezi.lock holds the commit and the hash of each copy | approved |
 | [C/specs/references/000092](/specs/conventions/specs/references/000092_transitive-copy.md) | A copy brings the upstreams of its repository | approved |
@@ -154,7 +154,7 @@ specs/
 | [C/specs/references/000165](/specs/conventions/specs/references/000165_gitattributes-line.md) | gitattributes keeps the line ends of the copies | approved |
 | [C/specs/references/000166](/specs/conventions/specs/references/000166_install-adds-line.md) | spezi install adds the line to gitattributes | approved |
 | [C/specs/references/000167](/specs/conventions/specs/references/000167_keep-line.md) | No command removes the line of gitattributes | approved |
-| [C/specs/references/000168](/specs/conventions/specs/references/000168_replace-upstream-rule.md) | A project rule replaces a rule of a copy that must not apply | draft |
+| [C/specs/references/000168](/specs/conventions/specs/references/000168_replace-upstream-rule.md) | A project rule replaces a rule of a copy that must not apply | approved |
 | [C/specs/references/000169](/specs/conventions/specs/references/000169_drop-with-decision.md) | A decision spec drops a rule of a copy | approved |
 | [C/specs/references/000170](/specs/conventions/specs/references/000170_no-reference-to-replaced.md) | A reference does not point to a replaced rule | approved |
 | [C/specs/references/000171](/specs/conventions/specs/references/000171_report-contradiction.md) | An agent reports a contradiction to the owner | approved |
