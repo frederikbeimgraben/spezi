@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from spezi.migrations.m0007_spec_references import code_references, markdown_references
 
+KNOWN = frozenset({"000004", "000048", "000082", "000100"})
+
 
 def test_the_migration_writes_the_code() -> None:
     """A section sign, a list and a range in the code become `(spec ...)`."""
@@ -18,7 +20,7 @@ def test_the_migration_writes_the_markdown() -> None:
         '---\nid: "000100"\n---\n\n# Rule 000100\n\n'
         "The kind folders of 000004 (000048, 000082). See `000017`.\n"
     )
-    assert markdown_references(text, "specs/a/b/000100_x.md") == (
+    assert markdown_references(text, "specs/a/b/000100_x.md", KNOWN) == (
         '---\nid: "000100"\n---\n\n# Rule 000100\n\n'
         "The kind folders of (spec 000004) (spec 000048, 000082). See `000017`.\n"
     )
@@ -27,6 +29,14 @@ def test_the_migration_writes_the_markdown() -> None:
 def test_the_migration_changes_nothing_twice() -> None:
     """A second run of the migration changes nothing."""
     text = "See 000004 and (000048).\n"
-    once = markdown_references(text, "README.md")
-    assert markdown_references(once, "README.md") == once
+    once = markdown_references(text, "README.md", KNOWN)
+    assert markdown_references(once, "README.md", KNOWN) == once
     assert code_references(code_references("# §000017")) == "# (spec 000017)"
+
+
+def test_the_migration_keeps_a_number_of_no_rule() -> None:
+    """A bare number that names no rule of the project or of a copy stays."""
+    text = "Call 555123. See 000004, (000048, 999999) and (000082).\n"
+    assert markdown_references(text, "README.md", KNOWN) == (
+        "Call 555123. See (spec 000004), (000048, 999999) and (spec 000082).\n"
+    )

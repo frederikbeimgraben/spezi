@@ -5,7 +5,9 @@ reference in a Markdown file as the bare rule number. The migration writes each 
 `(spec <ref>)`. A list of references in one pair of parentheses becomes one list, and a range
 `<a> to <b>` becomes the list of each number from `a` to `b`. In a Markdown file, the migration
 does not change the front matter, a code block, text in backticks or a table that `spezi`
-writes. In a rule, it does not change the `#` heading, which repeats the title. The skills of
+writes. In a rule, it does not change the `#` heading, which repeats the title. A bare number
+without a repository or a kind path changes only when it is the number of a rule of the project
+or of a copy, so that other numbers stay (spec 000278). The skills of
 the kit in a project get the foreign short form of the rules of the kit.
 """
 
@@ -34,6 +36,8 @@ BARE_SINGLE = re.compile(rf"({BARE})")
 type Change = Callable[[re.Match[str]], str]
 
 RANGE = re.compile(rf"({RULE}) to ({RULE})")
+PLAIN = re.compile(rf"{NUMBER}")
+FILE_NUMBER = re.compile(rf"^({NUMBER})_")
 HEADING = re.compile(r"^# .*$", re.MULTILINE)
 
 
@@ -90,6 +94,35 @@ def _rule(rel: str) -> bool:
     return rel == "" or (rel.startswith("specs/") and rel != "specs/README.md")
 
 
+def _known(refs: str, known: frozenset[str]) -> bool:
+    """Return True when each bare number of a reference or a list names a known rule.
+
+    Args:
+        refs: A reference, or the text between the parentheses of a list.
+        known: The numbers of the rules of the project and of its copies.
+
+    Returns:
+        True when each item with no repository and no kind path is in `known`.
+    """
+    return all(
+        item.strip() in known for item in re.split(JOIN, refs) if PLAIN.fullmatch(item.strip())
+    )
+
+
+def _numbers(folder: Path) -> frozenset[str]:
+    """Return the number of each rule file below a folder.
+
+    Args:
+        folder: The folder.
+
+    Returns:
+        The numbers of the file names `<number>_<name>.md`.
+    """
+    return frozenset(
+        m[1] for p in folder.rglob("*.md") if p.is_file() and (m := FILE_NUMBER.match(p.name))
+    )
+
+
 def _step(text: str, rel: str, pattern: re.Pattern[str], change: Change) -> str:
     """Change each match of a pattern that lies in the prose and in no reference.
 
@@ -115,12 +148,39 @@ def _step(text: str, rel: str, pattern: re.Pattern[str], change: Change) -> str:
     )
 
 
-def markdown_references(text: str, rel: str) -> str:
+def _singles(text: str, rel: str, known: frozenset[str]) -> str:
+    """Write each bare number of a known rule as `(spec <ref>)`.
+
+    A number in a list that names a rule that is not known stays, because the list stays.
+
+    Args:
+        text: The text of the file.
+        rel: The path of the file below the root of the project.
+        known: The numbers of the rules of the project and of its copies.
+
+    Returns:
+        The new text.
+    """
+    kept = tuple((m.start(), m.end()) for m in BARE_GROUP.finditer(text) if not _known(m[1], known))
+    return _step(
+        text,
+        rel,
+        BARE_SINGLE,
+        lambda m: (
+            f"(spec {m[1]})"
+            if _known(m[1], known) and not any(s <= m.start() < e for s, e in kept)
+            else m[0]
+        ),
+    )
+
+
+def markdown_references(text: str, rel: str, known: frozenset[str]) -> str:
     """Write each old reference of a Markdown file as `(spec <ref>)`.
 
     Args:
         text: The text of the file.
         rel: The path of the file below the root of the project.
+        known: The numbers of the rules of the project and of its copies.
 
     Returns:
         The new text.
@@ -128,10 +188,9 @@ def markdown_references(text: str, rel: str) -> str:
     steps: tuple[tuple[re.Pattern[str], Change], ...] = (
         (OLD_GROUP, lambda m: _list(m[1])),
         (OLD_SINGLE, lambda m: f"(spec {m[1]})"),
-        (BARE_GROUP, lambda m: _list(m[1])),
-        (BARE_SINGLE, lambda m: f"(spec {m[1]})"),
+        (BARE_GROUP, lambda m: _list(m[1]) if _known(m[1], known) else m[0]),
     )
-    return reduce(lambda done, step: _step(done, rel, *step), steps, text)
+    return _singles(reduce(lambda done, step: _step(done, rel, *step), steps, text), rel, known)
 
 
 def _rewrite(path: Path, change: Callable[[str], str]) -> None:
@@ -180,8 +239,9 @@ def project(root: Path) -> None:
     )
     for path in code:
         _rewrite(path, code_references)
+    known = _numbers(specs)
     for rel in texts:
-        _rewrite(root / rel, lambda text, rel=rel: markdown_references(text, rel))
+        _rewrite(root / rel, lambda text, rel=rel: markdown_references(text, rel, known))
     for path in sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")):
         _rewrite(path, lambda text: for_project(config.upstream, text))
 
@@ -192,6 +252,7 @@ def copy(folder: Path) -> None:
     Args:
         folder: The folder of the copy.
     """
+    known = _numbers(folder)
     for path in sorted(p for p in folder.rglob("*.md") if p.is_file()):
         rel = "specs/README.md" if path == folder / "README.md" else ""
-        _rewrite(path, lambda text, rel=rel: markdown_references(text, rel))
+        _rewrite(path, lambda text, rel=rel: markdown_references(text, rel, known))
