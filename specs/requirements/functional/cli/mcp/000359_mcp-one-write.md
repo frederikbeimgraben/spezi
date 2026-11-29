@@ -2,10 +2,13 @@
 id: "000359"
 title: The MCP server runs one writing tool at a time
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_mcp.py:test_writing_tools_run_one_at_a_time
+implementation:
+  - src/spezi/mcp_server.py
 scope:
   - src/spezi/
 ---
