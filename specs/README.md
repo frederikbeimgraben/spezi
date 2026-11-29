@@ -275,7 +275,7 @@ specs/
 | [F/cli/lsp/000328](/specs/requirements/functional/cli/lsp/000328_lsp-range.md) | The hover marks only the rule ID | approved |
 | [F/cli/lsp/000329](/specs/requirements/functional/cli/lsp/000329_lsp-no-write.md) | The language server writes no file | approved |
 | [F/cli/lsp/000392](/specs/requirements/functional/cli/lsp/000392_lsp-not-initialized.md) | The language server answers a request before initialize with -32002 | approved |
-| [F/cli/lsp/000393](/specs/requirements/functional/cli/lsp/000393_lsp-files-only.md) | The language server checks only documents that are files | draft |
+| [F/cli/lsp/000393](/specs/requirements/functional/cli/lsp/000393_lsp-files-only.md) | The language server checks only documents that are files | approved |
 | [F/cli/mcp/000074](/specs/requirements/functional/cli/mcp/000074_mcp-server.md) | spezi mcp runs the MCP server | approved |
 | [F/cli/mcp/000233](/specs/requirements/functional/cli/mcp/000233_mcp-same-result.md) | An MCP tool gives the result of its command | approved |
 | [F/cli/mcp/000234](/specs/requirements/functional/cli/mcp/000234_mcp-configure.md) | The MCP tool configure takes a key and a value | approved |

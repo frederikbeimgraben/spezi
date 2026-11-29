@@ -2,7 +2,7 @@
 id: "000393"
 title: The language server checks only documents that are files
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
