@@ -318,7 +318,7 @@ specs/
 | [F/cli/output/000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
 | [F/cli/output/000382](/specs/requirements/functional/cli/output/000382_traceback-errors.md) | Errors and warnings on a terminal look like a Python traceback | approved |
 | [F/cli/output/000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
-| [F/cli/output/000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | draft |
+| [F/cli/output/000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
 | [F/cli/program/000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [F/cli/program/000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [F/cli/program/000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
