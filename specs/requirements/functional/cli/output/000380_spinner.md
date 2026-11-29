@@ -35,7 +35,7 @@ The spinner must show these frames in turn:
 | UTF-8 | `⠋` `⠙` `⠹` `⠸` `⠼` `⠴` `⠦` `⠧` `⠇` `⠏` | 80 ms |
 | Not UTF-8 | `-` `\` `\|` `/` | 130 ms |
 
-The line has the form `<frame> <text>`.
+The line has the form `<symbol> <text>`.
 
 The spinner must show its first frame only 200 ms after the start of the step. When the step
 ends, spezi must erase the line of the spinner. Before spezi writes another line to the
