@@ -104,6 +104,15 @@ def test_ste_warns_on_two_instructions() -> None:
     assert not _messages("It must not write.\n")
 
 
+def test_ste_warns_on_an_ing_word_after_an_article() -> None:
+    """An article before an `-ing` word is a warning; a noun of the list is none (spec 000108)."""
+    assert _messages("It shows a missing file.\n") == (
+        "possible -ing form as a noun or an adjective: 'a missing' (000093)",
+    )
+    assert not _messages("It shows a warning for the string.\n")
+    assert not _messages("It is missing.\n")
+
+
 def test_check_shows_the_findings(kit: Kit, project: Path) -> None:
     """`spezi check` shows the warnings with their lines and counts them."""
     _rule(project, f"A name must be short. The name is used by the code.\n\n{LONG}")

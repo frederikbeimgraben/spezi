@@ -120,6 +120,24 @@ def _passive() -> re.Pattern[str]:
     )
 
 
+_ING = re.compile(r"\b(?:a|an|the)\s+([^\W\d_]+ing)\b", re.IGNORECASE)
+"""An article before a word that ends in `-ing`."""
+
+
+def _ing_words(text: str) -> tuple[str, ...]:
+    """Return each article with a following `-ing` form of a text (spec 000108).
+
+    Args:
+        text: The text of a sentence.
+
+    Returns:
+        The places, for example `the following`, without the words of `not-ing.txt`.
+    """
+    return tuple(
+        m.group(0) for m in _ING.finditer(text) if m.group(1).lower() not in _words("not-ing.txt")
+    )
+
+
 def _mask(text: str) -> str:
     """Return a line with inline code, link targets and inline HTML replaced by spaces.
 
@@ -271,7 +289,7 @@ def _sentence_findings(sentence: _Sentence) -> Iterable[_Finding]:
         sentence: The sentence.
 
     Returns:
-        The warnings for its length, for passive voice and for instructions.
+        The warnings for its length, for passive voice, for instructions and for `-ing` forms.
     """
     count = _count(sentence.text)
     signals = len(_SIGNAL.findall(sentence.text))
@@ -289,6 +307,10 @@ def _sentence_findings(sentence: _Sentence) -> Iterable[_Finding]:
             (_Finding(sentence.line, f"a sentence has {signals} instructions (000093)"),)
             if signals > 1
             else ()
+        ),
+        *(
+            _Finding(sentence.line, f"possible -ing form as a noun or an adjective: '{w}' (000093)")
+            for w in _ing_words(sentence.text)
         ),
     )
 
