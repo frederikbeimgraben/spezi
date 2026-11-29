@@ -2,7 +2,7 @@
 id: "000376"
 title: Each build of the program knows its own commit
 kind: workflow
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
