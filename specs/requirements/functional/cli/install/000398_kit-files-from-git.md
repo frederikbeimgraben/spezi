@@ -5,7 +5,11 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_install.py:test_a_program_without_the_kit_files_loads_them_from_the_kit
+  - tests/test_install.py:test_the_names_of_the_kit_files_are_the_files_of_the_kit
+implementation:
+  - src/spezi/install.py
 scope:
   - src/spezi/
 ---
