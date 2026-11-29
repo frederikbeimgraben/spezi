@@ -1,0 +1,28 @@
+---
+id: "000356"
+title: spezi check tells to run spezi install for a replaced rule in a skill
+kind: functional
+status: approved
+owner: frederikbeimgraben
+updated: 2026-11-29
+tests:
+  - tests/test_check.py:test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill
+implementation:
+  - src/spezi/check.py
+scope:
+  - src/spezi/
+---
+
+# spezi check tells to run spezi install for a replaced rule in a skill
+
+When a reference in a file `.claude/skills/spezi-*/*.md` names a rule that a project spec
+replaces, the error line of `spezi check` must end with `; run spezi install`. For example:
+
+```text
+.claude/skills/spezi-check/SKILL.md:45: github.com/frederikbeimgraben/spezi:000002 names a rule that a project spec replaces (000049); run spezi install
+```
+
+Reason: `spezi install` changes the reference in the skill (spec 000355). A change by hand goes
+away at the next `spezi update`.
+
+Test: `tests/test_check.py`.

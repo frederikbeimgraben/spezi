@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         start: ${{ fromJSON(needs.starts.outputs.starts) }}
-        demo: [kit, init]
+        demo: [kit, init, replaces]
     name: ${{ matrix.demo }} from ${{ matrix.start }}
     steps:
       - uses: actions/checkout@v4

@@ -111,6 +111,40 @@ def write_rule(
     return path
 
 
+KIT_SPEC_FIRST = "github.com/frederikbeimgraben/spezi:000002"
+
+
+def replace_spec_first(project: Path) -> None:
+    """Write a project spec that replaces the spec-first rule of the kit, and track it in git.
+
+    Args:
+        project: The root of the project.
+    """
+    path = project / "specs/workflow/specs/process/000001_spec-first.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "---\n"
+        'id: "000001"\n'
+        "title: A change starts as a spec\n"
+        "kind: workflow\n"
+        "status: approved\n"
+        "owner: someone\n"
+        "updated: 2026-11-29\n"
+        "replaces:\n"
+        f'  - "{KIT_SPEC_FIRST}"\n'
+        "implementation: null\n"
+        "scope:\n"
+        "  - specs/\n"
+        "---\n\n"
+        "# A change starts as a spec\n\n"
+        "A change must start as a spec, except an operational action.\n\n"
+        "Reason: A reason.\n\n"
+        "Test: Review.\n",
+        encoding="utf-8",
+    )
+    git(project, "add", "-A")
+
+
 @dataclass(frozen=True)
 class Kit:
     """The local copy of the kit and of a second rules repository.

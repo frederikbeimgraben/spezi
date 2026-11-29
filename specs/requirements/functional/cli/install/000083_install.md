@@ -4,7 +4,7 @@ title: spezi install brings a project to the state of its settings
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_install.py:test_install_changes_nothing_on_a_current_project
   - tests/test_install.py:test_install_restores_a_changed_copy
@@ -45,7 +45,8 @@ only in step 3 and step 4. It must do these steps in this order:
    `.mcp.json`, `.envrc` and `CLAUDE.md`. A file that exists stays, also when it is not the same
    as in the kit. Remove each part whose switch is off (spec 000084). In the kit itself, when
    `repo` is the kit, this step writes only the entry `spezi` in `.mcp.json` with the command
-   `nix run . -- mcp`, and `.envrc`.
+   `nix run . -- mcp`, and `.envrc`. Then change each reference in a skill to a rule that a
+   project spec replaces (spec 000355).
 7. Write the index `specs/README.md` (spec 000007) and the block in `AGENTS.md` (spec 000079).
 8. Run `spezi check` (spec 000065). Print the message of the command, the hints, the changed
    files (spec 000077) and then the report of the check. End with the exit code 1 when the check

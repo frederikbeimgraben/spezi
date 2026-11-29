@@ -7,10 +7,11 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 
-from conftest import Kit
+from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first
 
 COPY = "specs/.upstream/github.com/frederikbeimgraben/spezi"
 RULE = f"{COPY}/workflow/specs/process/000001_precedence.md"
+SKILL = ".claude/skills/spezi-check/SKILL.md"
 
 
 def _changes(out: str) -> list[str]:
@@ -139,3 +140,42 @@ def test_install_gives_the_kit_itself_its_mcp_entry_and_envrc(kit: Kit, empty: P
     servers = json.loads((empty / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
     assert servers["spezi"] == {"command": "nix", "args": ["run", ".", "--", "mcp"]}
     assert (empty / ".envrc").read_text(encoding="utf-8") == "use flake\n"
+
+
+def test_install_names_the_replacing_spec_in_a_skill(kit: Kit, project: Path) -> None:
+    """`spezi install` changes a reference in a skill to the spec that replaces it (spec 000355)."""
+    git(project, "add", "-A")
+    replace_spec_first(project)
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert f"M {SKILL}" in result.out
+    text = (project / SKILL).read_text(encoding="utf-8")
+    assert "(spec 000001)" in text
+    assert KIT_SPEC_FIRST not in text
+    again = kit.run(project, "install", "--raw")
+    assert again.code == 0, again.out + again.err
+    assert not _changes(again.out)
+
+
+def test_install_keeps_the_other_text_of_a_skill(kit: Kit, project: Path) -> None:
+    """`spezi install` changes only the references in a skill that exists (spec 000355)."""
+    path = project / SKILL
+    path.write_text(path.read_text(encoding="utf-8") + "My own line.\n", encoding="utf-8")
+    git(project, "add", "-A")
+    replace_spec_first(project)
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    text = path.read_text(encoding="utf-8")
+    assert text.endswith("My own line.\n")
+    assert "(spec 000001)" in text
+
+
+def test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill(kit: Kit, project: Path) -> None:
+    """`spezi update` writes the skills with the spec that replaces a rule (spec 000355)."""
+    git(project, "add", "-A")
+    replace_spec_first(project)
+    assert kit.run(project, "install", "--raw").code == 0
+    result = kit.run(project, "update", "kit", kit.rev, "--raw")
+    assert result.code == 0, result.out + result.err
+    assert f"M {SKILL}" not in result.out
+    assert "(spec 000001)" in (project / SKILL).read_text(encoding="utf-8")
