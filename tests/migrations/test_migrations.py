@@ -291,3 +291,20 @@ def test_an_older_program_stops_the_command(kit: Kit, project: Path, tmp_path: P
         result = older.run(project, *command, "--raw")
         assert result.code == 1, command
         assert f"older than the kit at {rev} in spezi.lock" in result.err, command
+
+
+def test_update_with_an_old_pinned_kit_prints_each_migration_once(kit: Kit, project: Path) -> None:
+    """A migration that runs in the update and again in its install gives one line (spec 000282)."""
+    note = kit.source / "newer.txt"
+    note.write_text("newer\n", encoding="utf-8")
+    git(kit.source, "add", "newer.txt", env=kit.env)
+    git(kit.source, "commit", "-q", "-m", "newer", env=kit.env)
+    newer = git(kit.source, "rev-parse", "HEAD", env=kit.env).strip()
+    try:
+        program = replace(kit, env={**kit.env, "SPEZI_KIT_REV": newer})
+        _old_layout(project)
+        result = program.run(project, "update", "kit", kit.rev, "-y", "--raw")
+    finally:
+        git(kit.source, "reset", "-q", "--hard", kit.rev, env=kit.env)
+    assert result.code == 0, result.out + result.err
+    assert result.out.count("migrated: move .specs/ below specs/") == 1, result.out

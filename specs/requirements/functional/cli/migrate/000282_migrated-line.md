@@ -10,6 +10,7 @@ tests:
   - tests/migrations/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
   - tests/migrations/test_migrations.py:test_update_changes_the_old_paths_in_the_specs
   - tests/test_output.py:test_a_migration_without_a_change_in_the_end_gives_no_line
+  - tests/migrations/test_migrations.py:test_update_with_an_old_pinned_kit_prints_each_migration_once
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py
