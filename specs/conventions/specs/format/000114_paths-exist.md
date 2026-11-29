@@ -5,6 +5,8 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_check.py:test_check_finds_a_path_outside_the_repository
 implementation:
   - src/spezi/check.py
   - src/spezi/project.py

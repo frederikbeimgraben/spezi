@@ -13,7 +13,8 @@ import re
 import subprocess
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from itertools import accumulate
+from pathlib import Path, PurePosixPath
 
 from spezi.agents import AGENTS, block, marker_error, merge
 from spezi.changes import write_text
@@ -82,6 +83,20 @@ _QUOTED = re.compile(r"'([^'\n]+)'")
 _NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
 
 
+def _inside(path: str) -> bool:
+    """Return True for a path from the repository root that stays in the repository (spec 000114).
+
+    Args:
+        path: The path of the front matter.
+
+    Returns:
+        False for an empty path, an absolute path or a path that leaves the root with `..`.
+    """
+    parts = PurePosixPath(path).parts
+    depth = tuple(accumulate(-1 if p == ".." else 0 if p == "." else 1 for p in parts))
+    return bool(path) and not PurePosixPath(path).is_absolute() and min(depth, default=0) >= 0
+
+
 def _paths(ctx: Context, spec: Spec, key: str) -> Errors:
     """Return an error for each path of a list key that does not exist.
 
@@ -93,10 +108,13 @@ def _paths(ctx: Context, spec: Spec, key: str) -> Errors:
     Returns:
         The errors.
     """
+    rel = where(ctx.project, spec)
     return tuple(
-        f"{where(ctx.project, spec)}: {key} path {p!r} does not exist (000009)"
+        f"{rel}: {key} path {p!r} is not a path in the repository (000114)"
+        if not _inside(p)
+        else f"{rel}: {key} path {p!r} does not exist (000009)"
         for p in spec.entries(key) or ()
-        if not (ctx.project.root / p).exists()
+        if not _inside(p) or not (ctx.project.root / p).exists()
     )
 
 
@@ -174,6 +192,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
             f"{rel}: tests entry {entry!r} names no test file (000009)"
             for entry in tests
             if not _TEST_ENTRY.match(entry)
+            or not _inside(entry.split(":")[0])
             or not (ctx.project.root / entry.split(":")[0]).is_file()
         ),
         *_check_implementation(ctx, spec),
