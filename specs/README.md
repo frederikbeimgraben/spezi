@@ -312,6 +312,7 @@ specs/
 | [F/cli/output/000365](/specs/requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | approved |
 | [F/cli/output/000366](/specs/requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
 | [F/cli/output/000378](/specs/requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
+| [F/cli/output/000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | draft |
 | [F/cli/program/000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [F/cli/program/000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [F/cli/program/000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
