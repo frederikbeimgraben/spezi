@@ -15,7 +15,7 @@ from script import PROPOSAL, Script, inside
 
 from spezi import ask, cli
 from spezi.ask import CancelledError
-from spezi.kit import add, init, update
+from spezi.kit import add, update
 from spezi.project import Forge, Project
 
 
@@ -193,7 +193,7 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
         ]
     )
     with inside(kit.env, empty):
-        init(empty, None, script)
+        cli.init_project(empty, None, script)
     config = _config(empty)
     assert config["forge"] == "gitlab"
     assert config["base_ref"] == "origin/develop"
@@ -210,7 +210,7 @@ def test_init_cancel_changes_no_file(kit: Kit, empty: Path) -> None:
     """An answer no to Run? stops init before it changes a file."""
     script = Script(["github", PROPOSAL, PROPOSAL, PROPOSAL, "", PROPOSAL, False])
     with inside(kit.env, empty), pytest.raises(CancelledError):
-        init(empty, None, script)
+        cli.init_project(empty, None, script)
     assert not (empty / "spezi.toml").exists()
 
 
@@ -390,13 +390,15 @@ def test_add_shows_the_own_folders_unticked(kit: Kit, project: Path) -> None:
 
 @dataclasses.dataclass
 class _LineAnswer(Script):
-    """Take each proposal, and answer the question about the line of CLAUDE.md.
+    """Take each proposal, and answer the question about the line of CLAUDE.md and Run?.
 
     Attributes:
         line: True or False as the answer, or None to cancel.
+        run: The answer to Run?.
     """
 
     line: bool | None = None
+    run: bool = True
 
     def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
         """Answer the question about the line, and take the proposal of each other question.
@@ -412,10 +414,12 @@ class _LineAnswer(Script):
         Raises:
             CancelledError: The question about the line, when `line` is None.
         """
-        match message.startswith("Add the line"), self.line:
-            case True, None:
+        match message, message.startswith("Add the line"), self.line:
+            case "Run?", _, _:
+                return self.run
+            case _, True, None:
                 raise CancelledError("cancelled; no file changed")
-            case True, bool() as answer:
+            case _, True, bool() as answer:
                 return answer
             case _:
                 return super().confirm(message, default, risk)
@@ -425,12 +429,12 @@ def test_init_asks_for_the_line_before_run(kit: Kit, empty: Path) -> None:
     """The question about the line comes before Run?, so a cancel changes no file (spec 000363)."""
     (empty / "CLAUDE.md").write_text("# Notes\n", encoding="utf-8")
     with inside(kit.env, empty), pytest.raises(CancelledError):
-        init(empty, Forge.GITHUB, _LineAnswer([PROPOSAL] * 20))
+        cli.init_project(empty, Forge.GITHUB, _LineAnswer([PROPOSAL] * 20))
     assert not (empty / "spezi.toml").exists()
     assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n"
     script = _LineAnswer([PROPOSAL] * 20, line=True)
     with inside(kit.env, empty):
-        init(empty, Forge.GITHUB, script)
+        cli.init_project(empty, Forge.GITHUB, script)
     assert any("add the line @AGENTS.md to CLAUDE.md" in s for s in script.shown)
     assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# Notes\n@AGENTS.md\n"
 
@@ -471,3 +475,25 @@ def test_ctrl_d_stops_like_ctrl_c(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         with pytest.raises(CancelledError, match="no file changed"):
             question()
+
+
+def test_init_shows_the_files_before_run(kit: Kit, empty: Path) -> None:
+    """Init runs first in a copy and shows the kit and the files before Run? (spec 000367)."""
+    script = _LineAnswer([PROPOSAL] * 20, run=False)
+    with inside(kit.env, empty), pytest.raises(CancelledError):
+        cli.init_project(empty, Forge.GITHUB, script)
+    summary = script.shown[-1]
+    assert "forge = github" in summary
+    assert "A spezi.toml" in summary
+    assert "A specs/.templates/TEMPLATE.md" in summary
+    assert not (empty / "spezi.toml").exists()
+
+
+def test_init_keeps_a_file_that_git_ignores(kit: Kit, empty: Path) -> None:
+    """A file of the project that the copy does not get stays as it is (spec 000367)."""
+    (empty / ".gitignore").write_text("CLAUDE.md\n", encoding="utf-8")
+    (empty / "CLAUDE.md").write_text("# mine\n", encoding="utf-8")
+    with inside(kit.env, empty):
+        cli.init_project(empty, Forge.GITHUB, _LineAnswer([PROPOSAL] * 20, line=False))
+    assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# mine\n"
+    assert (empty / "spezi.toml").is_file()

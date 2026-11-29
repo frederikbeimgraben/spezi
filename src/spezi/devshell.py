@@ -61,6 +61,18 @@ def envrc(root: Path) -> tuple[str, ...]:
             return ()
 
 
+def track_flake(root: Path, added: tuple[str, ...]) -> None:
+    """Add the new `flake.nix`, `.envrc` and `flake.lock` to git, so that nix sees them.
+
+    Args:
+        root: The root of the project.
+        added: The files that a command added, as paths from the root.
+    """
+    files = tuple(f for f in (FLAKE, ENVRC, LOCK) if f in added)
+    if files and _git_repo(root):
+        run_command("git", "add", "--", *files, cwd=root)
+
+
 def init_flake(root: Path, ref: str, features: Mapping[str, bool]) -> tuple[str, ...]:
     """Give the project a devShell with the program `spezi` at the ref of the kit.
 

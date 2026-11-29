@@ -1184,7 +1184,6 @@ def _ask_start(
 
     Raises:
         KitError: The forge is unknown without a terminal.
-        CancelledError: The user does not run the command.
     """
     try:
         detected = forge or _detect_forge(root)
@@ -1218,7 +1217,7 @@ def _ask_start(
         else ask.text(f"Your login on {found}, the owner of new specs (empty: none)?", "")
     )
     features = _features_answer(ask)
-    start = Start(
+    return Start(
         found,
         base,
         dirs,
@@ -1229,28 +1228,32 @@ def _ask_start(
         transitive,
         _ask_lines(root, features, ask),
     )
-    ask.show(
-        "\n".join(
-            (
-                f"forge = {start.forge}",
-                f"base_ref = {start.base_ref}",
-                f"code_dirs = {', '.join(start.code_dirs) or '-'}",
-                f"code_suffixes = {', '.join(start.code_suffixes) or '-'}",
-                f"repo = {start.repo or '-'}",
-                f"transitive = {', '.join(start.transitive) or '-'}",
-                f"features on = {', '.join(start.features) or '-'}",
-                *((f"git config --local {found}.user {start.owner}",) if start.owner else ()),
-                *(f"add the line {_LINE[name][0]} to {name}" for name in start.lines),
-            )
-        )
+
+
+def answer_lines(start: Start) -> tuple[str, ...]:
+    """Return the answers of the questions of `init` for the summary (spec 000320).
+
+    Args:
+        start: The answers.
+
+    Returns:
+        The lines.
+    """
+    return (
+        f"forge = {start.forge}",
+        f"base_ref = {start.base_ref}",
+        f"code_dirs = {', '.join(start.code_dirs) or '-'}",
+        f"code_suffixes = {', '.join(start.code_suffixes) or '-'}",
+        f"repo = {start.repo or '-'}",
+        f"transitive = {', '.join(start.transitive) or '-'}",
+        f"features on = {', '.join(start.features) or '-'}",
+        *((f"git config --local {start.forge}.user {start.owner}",) if start.owner else ()),
+        *(f"add the line {_LINE[name][0]} to {name}" for name in start.lines),
     )
-    if not ask.confirm("Run?", True):
-        raise CancelledError("cancelled; no file changed")
-    return start
 
 
 def _write_start(root: Path, start: Start) -> None:
-    """Write the answers of `init` to `spezi.toml` and to git.
+    """Write the answers of `init` to `spezi.toml`.
 
     Args:
         root: The root of the project.
@@ -1265,6 +1268,15 @@ def _write_start(root: Path, start: Start) -> None:
         *((f"features.{f}", f in start.features) for f in FEATURES),
     )
     write_settings(root, lambda doc: set_keys(doc, values))
+
+
+def set_owner(root: Path, start: Start) -> None:
+    """Write the login of the answers to `git config --local <forge>.user`.
+
+    Args:
+        root: The root of the project.
+        start: The answers.
+    """
     if start.owner:
         with suppress(KitError):
             run_command("git", "config", "--local", f"{start.forge}.user", start.owner, cwd=root)
@@ -1303,12 +1315,30 @@ def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
     )
 
 
-def init(
-    root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
-) -> tuple[Project, str, tuple[str, ...]]:
-    """Ask the questions, write `spezi.toml` and copy the kit at its highest tag (spec 000066).
+@dataclass(frozen=True)
+class InitPlan:
+    """The answers of `init` and the checkout of the kit (spec 000066).
 
-    The transitive upstreams of the kit come with the steps of `spezi install` (spec 000092).
+    Attributes:
+        source: The checkout of the kit.
+        ref: The ref of the kit.
+        commit: The commit of the kit.
+        start: The answers.
+        kept: The hint for each file of the kit that exists before `init` (spec 000360).
+    """
+
+    source: Path
+    ref: str
+    commit: str
+    start: Start
+    kept: tuple[str, ...]
+
+
+@contextmanager
+def planned_init(
+    root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
+) -> Generator[InitPlan]:
+    """Check the project, check out the kit at its highest tag and ask the questions of `init`.
 
     Args:
         root: The root of the project.
@@ -1316,9 +1346,8 @@ def init(
         ask: The questions, or None to take the proposals.
         recursive: True for `-r`: copy each transitive upstream of the kit without a question.
 
-    Returns:
-        The project, the commit of the kit and the hint for each file that it keeps. The files
-        of the kit come with `spezi install`, which writes only the missing files (spec 000360).
+    Yields:
+        The plan, while the checkout of the kit exists.
 
     Raises:
         KitError: The project has the kit already, or is the kit.
@@ -1335,16 +1364,32 @@ def init(
             raise KitError(f"the kit at {commit} has no templates; it is too old")
         start = _ask_start(root, forge, ask or Proposals(), read_lock(source), recursive)
         check_forge(root, start.forge, "ci" in start.features)
-        kept = _kept(root, source, start)
-        write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
-        _write_start(root, start)
-        _add_lines(root, start.lines)
-        (root / "specs").mkdir(exist_ok=True)
-        project = Project.open(root)
-        copy_rules(source, project, KIT_REPO)
-        write_repo(project, KIT_REPO, ref, None, start.transitive or None)
-        _lock(project, KIT_REPO, ref, commit, ())
-    return Project.open(root), commit, kept
+        yield InitPlan(source, ref, commit, start, _kept(root, source, start))
+
+
+def write_init(root: Path, plan: InitPlan) -> Project:
+    """Write `spezi.toml` and the lines of the answers, and copy the kit (spec 000066).
+
+    The transitive upstreams and the files of the kit come with `spezi install`, which writes
+    only the missing files (spec 000092, 000360).
+
+    Args:
+        root: The root of the project, or of its trial copy (spec 000367).
+        plan: The plan of `init`.
+
+    Returns:
+        The project.
+    """
+    start = plan.start
+    write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
+    _write_start(root, start)
+    _add_lines(root, start.lines)
+    (root / "specs").mkdir(exist_ok=True)
+    project = Project.open(root)
+    copy_rules(plan.source, project, KIT_REPO)
+    write_repo(project, KIT_REPO, plan.ref, None, start.transitive or None)
+    _lock(project, KIT_REPO, plan.ref, plan.commit, ())
+    return Project.open(root)
 
 
 _LINE: Mapping[str, tuple[str, str]] = {

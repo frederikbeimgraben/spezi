@@ -325,6 +325,7 @@ specs/
 | [F/cli/questions/000353](/specs/requirements/functional/cli/questions/000353_summary-files.md) | The summary lists the changed files outside the copies | approved |
 | [F/cli/questions/000361](/specs/requirements/functional/cli/questions/000361_own-folders-unticked.md) | The folder checklist shows the own folders unticked | approved |
 | [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
+| [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |

@@ -247,6 +247,9 @@ def _mark(old: bytes | None, new: bytes | None) -> Mark | None:
 def differences(root: Path, trial: Trial) -> tuple[Change, ...]:
     """Return each file that the trial run added, changed or removed.
 
+    A file of the project that the copy did not get, for example a file that git ignores, stays
+    as it is (spec 000367).
+
     Args:
         root: The root of the project.
         trial: The copy after the trial run.
@@ -257,6 +260,7 @@ def differences(root: Path, trial: Trial) -> tuple[Change, ...]:
     marks = (
         (_mark(_bytes(root / rel), _bytes(trial.root / rel)), rel)
         for rel in sorted({*trial.files, *_all_files(trial.root)})
+        if rel in trial.files or _bytes(root / rel) is None
     )
     return tuple((mark, rel) for mark, rel in marks if mark is not None)
 
