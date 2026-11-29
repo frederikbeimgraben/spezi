@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_output.py:test_mcp_tools_give_the_plain_results
+  - tests/test_mcp.py:test_a_tool_gives_the_error_of_the_command
 implementation:
   - src/spezi/mcp_server.py
 scope:
