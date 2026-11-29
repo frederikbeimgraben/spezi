@@ -2,7 +2,7 @@
 id: "000394"
 title: The MCP server answers a line that is not a message
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
