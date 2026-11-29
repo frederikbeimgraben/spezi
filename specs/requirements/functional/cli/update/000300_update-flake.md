@@ -2,22 +2,24 @@
 id: "000300"
 title: spezi update tells to set the flake input to the new commit
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
   - tests/test_kit.py:test_update_shows_the_flake_hint
 implementation:
   - src/spezi/devshell.py
+  - src/spezi/cli.py
 scope:
   - src/spezi/
 ---
 
 # spezi update tells to set the flake input to the new commit
 
-`spezi update` must not change `flake.nix` and `flake.lock` (spec 000369). When `flake.nix` has the input
-`spezi` (spec 000285) with a different commit than the kit in `spezi.lock` after the update, the
-command must show this hint:
+`spezi update` must not change `flake.nix` and `flake.lock` (spec 000369). When `flake.nix` has
+the input `spezi` (spec 000285) with a different commit than the kit in `spezi.lock` after the
+update, the command must show this hint. It must show it also with `nothing to update`
+(spec 000351):
 
 `hint: set the ref of the input spezi in flake.nix to <commit> and run nix flake update spezi`
 

@@ -2,18 +2,19 @@
 id: "000084"
 title: spezi.toml switches the optional parts of the kit on and off
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
   - tests/test_features.py:test_a_switch_off_removes_the_part
   - tests/test_features.py:test_a_switch_on_writes_the_part_again
   - tests/test_features.py:test_mcp_off_keeps_the_other_servers
+  - tests/migrations/test_migrations.py:test_migration_8_removes_the_flake_switches
 implementation:
   - src/spezi/project.py
   - src/spezi/install.py
   - src/spezi/kit.py
-  - src/spezi/devshell.py
+  - src/spezi/migrations/m0008_no_flake.py
   - src/spezi/check.py
   - src/spezi/data/spezi.toml
 scope:

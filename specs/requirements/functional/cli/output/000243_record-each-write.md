@@ -2,7 +2,7 @@
 id: "000243"
 title: Each write of a file goes to the list
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

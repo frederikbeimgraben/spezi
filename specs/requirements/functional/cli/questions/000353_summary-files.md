@@ -2,7 +2,7 @@
 id: "000353"
 title: The summary lists the changed files outside the copies
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

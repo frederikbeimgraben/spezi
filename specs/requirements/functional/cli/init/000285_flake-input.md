@@ -2,7 +2,7 @@
 id: "000285"
 title: The flake input spezi names the commit of the lock
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

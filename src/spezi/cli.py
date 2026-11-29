@@ -504,7 +504,13 @@ def _trial(
             run(Project.open(trial.root), write=True)
         changes = differences(project.root, trial)
         if nothing and not changes:
-            return _message(mode, "nothing to update", log, project.root, hints)
+            return _message(
+                mode,
+                "nothing to update",
+                log,
+                project.root,
+                tuple(h for h in hints if h.startswith("hint: ")),
+            )
         ask.show(summary_lines(project, Project.open(trial.root), direct, changes))
         if not ask.confirm("Run?", True):
             raise CancelledError("cancelled; no file changed")
