@@ -2,7 +2,7 @@
 id: "000263"
 title: An unknown switch is an error
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

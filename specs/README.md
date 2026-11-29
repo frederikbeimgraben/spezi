@@ -363,7 +363,7 @@ specs/
 | [F/cli/settings/000260](/specs/requirements/functional/cli/settings/000260_ci-off.md) | With ci off, a command ignores the GitLab file | approved |
 | [F/cli/settings/000261](/specs/requirements/functional/cli/settings/000261_agents-off.md) | With agents off, spezi check skips the block | approved |
 | [F/cli/settings/000262](/specs/requirements/functional/cli/settings/000262_claude-needs-agents.md) | claude needs agents | approved |
-| [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | draft |
+| [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | approved |
 | [F/cli/setup-ide/000089](/specs/requirements/functional/cli/setup-ide/000089_setup-ide.md) | spezi setup-ide adds the language server to Zed or VS Code | approved |
 | [F/cli/setup-ide/000330](/specs/requirements/functional/cli/setup-ide/000330_ide-start.md) | The extension starts spezi lsp | approved |
 | [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | approved |
