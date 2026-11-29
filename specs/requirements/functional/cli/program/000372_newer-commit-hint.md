@@ -2,9 +2,11 @@
 id: "000372"
 title: update and add show the newer commit that they do not take
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_program.py:test_update_shows_the_newer_commit_that_it_does_not_take
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

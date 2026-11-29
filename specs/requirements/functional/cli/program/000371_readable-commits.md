@@ -2,9 +2,14 @@
 id: "000371"
 title: update and add take only commits that this program can read
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_program.py:test_update_takes_the_newest_kit_commit_that_the_program_can_read
+  - tests/test_program.py:test_add_takes_the_newest_commit_that_the_program_can_read
+  - tests/test_program.py:test_update_skips_an_upstream_commit_with_a_newer_kit
+  - tests/test_program.py:test_update_skips_a_commit_with_a_transitive_upstream_with_a_newer_kit
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

@@ -2,9 +2,12 @@
 id: "000373"
 title: A given ref that this program cannot read stops the command
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_program.py:test_update_with_a_ref_that_the_program_cannot_read_stops
+  - tests/test_program.py:test_add_with_a_ref_that_the_program_cannot_read_stops
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

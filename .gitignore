@@ -4,3 +4,4 @@ __pycache__/
 result
 .zed/
 /src/spezi/data/spezi.vsix
+/src/spezi/commit
