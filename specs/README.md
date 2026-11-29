@@ -232,6 +232,7 @@ specs/
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
 | [F/cli/check/000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
+| [F/cli/check/000385](/specs/requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
@@ -321,6 +322,7 @@ specs/
 | [F/cli/program/000374](/specs/requirements/functional/cli/program/000374_unknown-own-commit.md) | A program without its own commit has no limit | approved |
 | [F/cli/program/000375](/specs/requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | approved |
 | [F/cli/program/000383](/specs/requirements/functional/cli/program/000383_outside-a-project.md) | A command outside a project stops | approved |
+| [F/cli/program/000384](/specs/requirements/functional/cli/program/000384_git-never-asks.md) | Git never asks for a user name or a password | approved |
 | [F/cli/questions/000085](/specs/requirements/functional/cli/questions/000085_questions.md) | init, add and update ask questions on a terminal | approved |
 | [F/cli/questions/000311](/specs/requirements/functional/cli/questions/000311_show-proposal.md) | Each question shows its proposal | approved |
 | [F/cli/questions/000312](/specs/requirements/functional/cli/questions/000312_argument-wins.md) | A value of the command line replaces its question | approved |
@@ -342,6 +344,7 @@ specs/
 | [F/cli/questions/000363](/specs/requirements/functional/cli/questions/000363_ask-before-write.md) | init and setup-ide ask each question before they change a file | approved |
 | [F/cli/questions/000367](/specs/requirements/functional/cli/questions/000367_init-trial.md) | spezi init runs first in a temporary copy | approved |
 | [F/cli/questions/000368](/specs/requirements/functional/cli/questions/000368_init-summary.md) | The summary of spezi init shows a table of the answers | approved |
+| [F/cli/questions/000386](/specs/requirements/functional/cli/questions/000386_conflict-in-trial-run.md) | A conflict in the trial run stops before Run? | approved |
 | [F/cli/remove/000087](/specs/requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [F/cli/remove/000309](/specs/requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [F/cli/remove/000310](/specs/requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |

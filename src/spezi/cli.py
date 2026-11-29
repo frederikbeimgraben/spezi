@@ -28,6 +28,7 @@ import argparse
 import io
 import os
 import shlex
+import shutil
 import sys
 from collections.abc import Callable, Mapping
 from enum import Enum, StrEnum, auto
@@ -68,10 +69,13 @@ from spezi.kit import (
     write_init,
 )
 from spezi.known import NoRepoError
+from spezi.lock import LOCK_NAME
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
+from spezi.refs import NO_GIT
 from spezi.review import init_summary, summary_lines
 from spezi.spinner import show
+from spezi.transitive import conflicts
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
@@ -335,6 +339,11 @@ def _check(
     """
     project = Project.open(root)
     count, errors, warnings = run(project, write=write)
+    match shutil.which("git"):
+        case None:
+            sys.stderr.write(f"{NO_GIT}\n")
+        case _:
+            pass
     changed = lines(log, project.root)
     ends = {p.resolve() for p in log}
     arranged = (
@@ -500,6 +509,27 @@ def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     return (name,), f"added at {commit}", hints
 
 
+def _stop_on_conflict(trial: Project) -> None:
+    """Stop before `Run?` when the trial run gives two commits of one upstream (spec 000386).
+
+    Args:
+        trial: The project in the trial copy.
+
+    Raises:
+        KitError: Two direct upstreams name different commits of a transitive upstream.
+    """
+    found = conflicts(trial)
+    if found:
+        raise KitError(
+            "; ".join(
+                f"{name!r} has different commits in the {LOCK_NAME} of"
+                f" {' and '.join(map(repr, directs))}"
+                for name, directs in found.items()
+            )
+            + "; add a table for it to spezi.toml (000092); no file changed"
+        )
+
+
 def _trial(
     mode: _Mode,
     log: Mapping[Path, Mark],
@@ -534,6 +564,7 @@ def _trial(
             changes = differences(project.root, trial)
             changed = {(trial.root / rel).resolve() for _, rel in changes}
             hints = quiet_migrations(ran, lambda p: p in changed)
+        _stop_on_conflict(Project.open(trial.root))
         if nothing and not changes:
             return _message(
                 mode,
@@ -809,8 +840,10 @@ def main() -> None:
     A command that stops prints `spezi: <error>` to stderr, or with `--json` the object
     `{"error": "<error>"}` to stdout (spec 000080), also for an error of the system
     (spec 000366). The exit code is then 1, 2 for `add` without a repository and without a
-    terminal (spec 000317), or 130 after Ctrl+C (spec 000365).
+    terminal (spec 000317), or 130 after Ctrl+C (spec 000365). Git never asks for a user name
+    or a password (spec 000384).
     """
+    os.environ["GIT_TERMINAL_PROMPT"] = "0"
     try:
         args = parser().parse_args()
     except _UsageError as error:

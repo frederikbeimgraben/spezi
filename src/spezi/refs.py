@@ -251,6 +251,29 @@ def resolve_replaced(text: str, replaced: Mapping[str, tuple[str, ...]]) -> str:
     )
 
 
+NO_GIT = "git not found; checked all Markdown files"
+"""The note of `spezi check` when git is not in `PATH` (spec 000385)."""
+
+
+def _all_markdown(root: Path) -> tuple[str, ...]:
+    """Return each Markdown file below the root that is not in a hidden folder (spec 000385).
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        The paths below the root, sorted.
+    """
+    return tuple(
+        sorted(
+            rel.as_posix()
+            for path in root.rglob("*.md")
+            for rel in (path.relative_to(root),)
+            if path.is_file() and not any(part.startswith(".") for part in rel.parts[:-1])
+        )
+    )
+
+
 def markdown_files(root: Path, *, new: bool = False) -> tuple[str, ...]:
     """Return the Markdown files that git tracks in a project.
 
@@ -259,7 +282,8 @@ def markdown_files(root: Path, *, new: bool = False) -> tuple[str, ...]:
         new: True to add the new files that git does not ignore.
 
     Returns:
-        The paths below the root, or nothing outside a git repository.
+        The paths below the root, nothing outside a git repository, or each Markdown file that
+        is not in a hidden folder when git is not in `PATH` (spec 000385).
     """
     try:
         listed = subprocess.run(
@@ -276,6 +300,8 @@ def markdown_files(root: Path, *, new: bool = False) -> tuple[str, ...]:
             text=True,
             check=True,
         ).stdout
+    except FileNotFoundError:
+        return _all_markdown(root)
     except (OSError, subprocess.CalledProcessError):
         return ()
     return tuple(p for p in listed.split("\0") if p and (root / p).is_file())
