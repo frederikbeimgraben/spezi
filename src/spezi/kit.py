@@ -25,6 +25,7 @@ from typing import cast
 from spezi.ask import Ask, CancelledError, Proposals, StopError
 from spezi.changes import remove_tree, replace_tree, write_text
 from spezi.errors import SpeziError
+from spezi.known import OTHER_REPO, Known, NoRepoError, no_repo_text, read_known
 from spezi.lock import LOCK_NAME, Locked, drop_locked, read_lock, set_locked, tree_hash
 from spezi.migrations import History, contains, migrate_copy, migrate_project
 from spezi.project import (
@@ -401,6 +402,16 @@ def checkout(repo: str, ref: str) -> Generator[Path]:
         _fetch(tmp, repo, ref, "--depth", "1")
         run_command("git", "-C", tmp, "checkout", "-q", "FETCH_HEAD")
         yield Path(tmp)
+
+
+def known_repositories() -> tuple[Known, ...]:
+    """Read the known repositories from the default branch of the kit (spec 000381).
+
+    Returns:
+        The repositories, sorted by name.
+    """
+    with checkout(KIT_REPO, _default_branch(KIT_REPO) or "main") as source:
+        return read_known(source)
 
 
 def normal_include(include: tuple[str, ...]) -> tuple[str, ...]:
@@ -1375,7 +1386,7 @@ class Start:
         features: The parts of the kit that are on.
         owner: The login to write to `git config --local` (spec 000316), or empty.
         repo: The full name of the project, or empty (spec 000092).
-        transitive: The transitive upstreams of the kit to copy (spec 000092).
+        added: The known repositories to add (spec 000316).
         lines: The files that get their missing line (spec 000363).
     """
 
@@ -1386,7 +1397,7 @@ class Start:
     features: tuple[str, ...]
     owner: str
     repo: str = ""
-    transitive: tuple[str, ...] = ()
+    added: tuple[Known, ...] = ()
     lines: tuple[str, ...] = ()
 
 
@@ -1440,21 +1451,14 @@ def _repo_answer(text: str) -> str | None:
     return None if not text or re.fullmatch(REPO, text) else "type <host>/<group>/.../<repo>"
 
 
-def _ask_start(
-    root: Path,
-    forge: Forge | None,
-    ask: Ask,
-    kit_lock: Mapping[str, Locked] | None = None,
-    recursive: bool = False,
-) -> Start:
-    """Ask the questions of `init`, or take their proposals (spec 000085).
+def _ask_start(root: Path, forge: Forge | None, ask: Ask, known: tuple[Known, ...] = ()) -> Start:
+    """Ask the questions of `init`, or take their proposals (spec 000085, 000316).
 
     Args:
         root: The root of the project.
         forge: The forge of `--forge`, or None.
         ask: The questions.
-        kit_lock: The entries of the `spezi.lock` of the kit, or None for none.
-        recursive: True for `-r`: copy each transitive upstream of the kit without a question.
+        known: The known repositories (spec 000381).
 
     Returns:
         The answers.
@@ -1481,8 +1485,15 @@ def _ask_start(
     repo = ask.text(
         "Full name of this project (repo, empty: none)?", remote_repo(root), _repo_answer
     ).strip()
-    offered = tuple(sorted(r for r in (kit_lock or {}) if r not in (repo, KIT_REPO)))
-    transitive = _ask_transitive(ask, KIT_REPO, offered, recursive)
+    labels = {k.label: k for k in known if k.repo not in (repo, KIT_REPO)}
+    added = (
+        tuple(
+            labels[c]
+            for c in ask.checkbox("Repositories to add?", tuple((c, False) for c in labels))
+        )
+        if labels
+        else ()
+    )
     place = "" if found is None else f" on {found}"
     owner = (
         ""
@@ -1497,7 +1508,7 @@ def _ask_start(
         features,
         owner.strip(),
         repo,
-        transitive,
+        added,
         _ask_lines(root, features, ask),
     )
 
@@ -1552,7 +1563,7 @@ def answer_rows(start: Start) -> tuple[tuple[str, str], ...]:
         ("code_dirs", ", ".join(start.code_dirs) or "-"),
         ("code_suffixes", ", ".join(start.code_suffixes) or "-"),
         ("repo", start.repo or "-"),
-        ("transitive", ", ".join(start.transitive) or "-"),
+        ("repositories", ", ".join(k.repo for k in start.added) or "-"),
         (
             "features",
             ", ".join(start.features) + (f" (off: {', '.join(off)})" if off else ""),
@@ -1649,16 +1660,13 @@ class InitPlan:
 
 
 @contextmanager
-def planned_init(
-    root: Path, forge: Forge | None, ask: Ask | None = None, recursive: bool = False
-) -> Generator[InitPlan]:
+def planned_init(root: Path, forge: Forge | None, ask: Ask | None = None) -> Generator[InitPlan]:
     """Check the project, check out the kit at its highest tag and ask the questions of `init`.
 
     Args:
         root: The root of the project.
         forge: `github`, `gitlab`, `codeberg`, or None to ask or to read `git remote origin`.
         ask: The questions, or None to take the proposals.
-        recursive: True for `-r`: copy each transitive upstream of the kit without a question.
 
     Yields:
         The plan, while the checkout of the kit exists.
@@ -1676,7 +1684,7 @@ def planned_init(
         check_program(history, commit)
         if not templates(source).is_dir():
             raise KitError(f"the kit at {commit} has no templates; it is too old")
-        start = _ask_start(root, forge, ask or Proposals(), read_lock(source), recursive)
+        start = _ask_start(root, forge, ask or Proposals(), known_repositories())
         check_forge(root, start.forge, "ci" in start.features)
         yield InitPlan(source, ref, commit, start, _kept(root, source, start))
 
@@ -1684,8 +1692,8 @@ def planned_init(
 def write_init(root: Path, plan: InitPlan) -> Project:
     """Write `spezi.toml` and the lines of the answers, and copy the kit (spec 000066).
 
-    The transitive upstreams and the files of the kit come with `spezi install`, which writes
-    only the missing files (spec 000092, 000360).
+    The files of the kit come with `spezi install`, which writes only the missing files
+    (spec 000360). The kit gets no transitive upstream (spec 000066).
 
     Args:
         root: The root of the project, or of its trial copy (spec 000367).
@@ -1707,7 +1715,7 @@ def write_init(root: Path, plan: InitPlan) -> Project:
     (root / "specs").mkdir(exist_ok=True)
     project = Project.open(root)
     copy_rules(plan.source, project, KIT_REPO)
-    write_repo(project, KIT_REPO, plan.ref, None, start.transitive or None)
+    write_repo(project, KIT_REPO, plan.ref, None, None)
     _lock(project, KIT_REPO, plan.ref, plan.commit, ())
     return Project.open(root)
 
@@ -2263,8 +2271,9 @@ def _add_review(
     include: tuple[str, ...],
     ask: Ask,
     recursive: bool = False,
+    proposal: tuple[str, ...] = (),
 ) -> Review:
-    """Return the questions of `add` (spec 000085).
+    """Return the questions of `add` (spec 000085, 000317).
 
     Args:
         project: The project.
@@ -2273,6 +2282,7 @@ def _add_review(
         include: The folders of `--include`.
         ask: The questions.
         recursive: True for `-r`: copy each transitive upstream without a question.
+        proposal: The folders to tick at the start, or empty for all.
 
     Returns:
         The function that asks before the copy.
@@ -2291,7 +2301,7 @@ def _add_review(
         Raises:
             CancelledError: The user does not run the command.
         """
-        choices, plain = folder_choices(source, ())
+        choices, plain = folder_choices(source, proposal)
         picked = (
             ask.checkbox(f"Folders of {repo} to copy?", choices)
             if not include and choices
@@ -2302,6 +2312,32 @@ def _add_review(
         return _Plan(chosen, transitive=transitive)
 
     return review
+
+
+def _chosen_repo(project: Project, ask: Ask) -> tuple[str, tuple[str, ...]]:
+    """Ask for the repository of `add` from the known repositories (spec 000317).
+
+    Args:
+        project: The project.
+        ask: The questions.
+
+    Returns:
+        The repository, and the folders of its `include`, or empty for a typed repository.
+
+    Raises:
+        NoRepoError: There is no terminal.
+    """
+    known = known_repositories()
+    if not ask.interactive:
+        raise NoRepoError(no_repo_text(known))
+    labels = {k.label: k for k in known}
+    added = tuple(c for c, k in labels.items() if k.repo in project.config.upstream)
+    choice = ask.select("Repository?", (*labels, OTHER_REPO), None, added)
+    return (
+        (labels[choice].repo, labels[choice].include)
+        if choice in labels
+        else (ask.text("Repository (<host>/<group>/.../<repo>)?", "", repo_error), ())
+    )
 
 
 def add(
@@ -2328,9 +2364,10 @@ def add(
 
     Raises:
         KitError: The repository is in `spezi.toml` already, or git fails.
+        NoRepoError: No repository and no terminal (spec 000317).
     """
     questions = ask or Proposals()
-    name = repo or questions.text("Repository (<host>/<group>/.../<repo>)?", "", repo_error)
+    name, proposal = (repo, ()) if repo else _chosen_repo(project, questions)
     _check_repo(name)
     if name in project.config.upstream:
         raise KitError(f"{name} is in spezi.toml; run spezi update {name} <ref>")
@@ -2352,7 +2389,7 @@ def add(
             history,
             own,
             kit_files=False,
-            review=_add_review(project, name, wanted, folders, questions, recursive),
+            review=_add_review(project, name, wanted, folders, questions, recursive, proposal),
             named=tuple(sorted({f.strip("/") for f in include})),
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
