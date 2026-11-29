@@ -101,6 +101,17 @@ def test_check_gives_the_line(kit: Kit, project: Path) -> None:
     assert "specs/README.md:1: the index is not current" in result.out
 
 
+def test_check_finds_a_day_that_does_not_exist(kit: Kit, project: Path) -> None:
+    """`updated: 2026-13-45` has the form but is no date of the calendar (spec 000009)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("updated: 2026-11-27", "updated: 2026-13-45"),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert "updated must be YYYY-MM-DD (000009)" in result.out
+
+
 def test_check_finds_a_file_outside_the_kind_folders(kit: Kit, project: Path) -> None:
     """A file of each type that is not below a kind folder is an error of 000051."""
     (project / "specs/notes").mkdir()
