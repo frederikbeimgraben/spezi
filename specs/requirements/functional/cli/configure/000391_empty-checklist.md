@@ -2,9 +2,11 @@
 id: "000391"
 title: The menu asks no checklist without choices
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_configure.py:test_the_menu_asks_no_checklist_without_choices
 implementation:
   - src/spezi/configure.py
 scope:
