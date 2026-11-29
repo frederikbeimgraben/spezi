@@ -244,6 +244,7 @@ specs/
 | [F/cli/init/000287](/specs/requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
 | [F/cli/init/000288](/specs/requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in five cases | approved |
 | [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
+| [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | draft |
 | [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
