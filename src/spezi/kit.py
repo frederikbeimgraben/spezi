@@ -1216,10 +1216,11 @@ def tracked(root: Path) -> tuple[str, ...]:
         root: The root of the project.
 
     Returns:
-        The paths relative to the root, or nothing outside a git repository.
+        The paths relative to the root, as they are also with other than ASCII letters, or
+        nothing outside a git repository.
     """
     try:
-        return tuple(run_command("git", "ls-files", cwd=root).splitlines())
+        return tuple(f for f in run_command("git", "ls-files", "-z", cwd=root).split("\0") if f)
     except KitError:
         return ()
 

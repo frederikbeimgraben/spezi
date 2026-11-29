@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -12,6 +13,7 @@ import pytest
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first
 
 from spezi import start
+from spezi.kit import tracked
 from spezi.start import start_command
 
 COPY = "specs/.upstream/github.com/frederikbeimgraben/spezi"
@@ -261,3 +263,12 @@ def test_update_keeps_a_different_mcp_entry(kit: Kit, project: Path) -> None:
     result = kit.run(project, "update", "kit", "-y", "--raw")
     assert result.code == 0, result.out + result.err
     assert json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["spezi"] == own
+
+
+def test_tracked_gives_a_folder_with_an_umlaut_as_it_is(tmp_path: Path) -> None:
+    """`tracked` names a folder with other than ASCII letters without quotes and escapes."""
+    (tmp_path / "grün").mkdir()
+    (tmp_path / "grün/a.py").write_text("x\n", encoding="utf-8")
+    subprocess.run(("git", "init", "-q"), cwd=tmp_path, check=True)
+    subprocess.run(("git", "add", "-A"), cwd=tmp_path, check=True)
+    assert tracked(tmp_path) == ("grün/a.py",)
