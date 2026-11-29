@@ -252,3 +252,14 @@ def test_remove_lists_no_unchanged_transitive_file(kit: Kit, project: Path, tmp_
     result = more.run(project, "remove", OTHER, "--raw")
     assert result.code == 0, result.out + result.err
     assert f"specs/.upstream/{BASE}" not in result.out, result.out
+
+
+def test_check_names_a_lock_that_is_no_toml(kit: Kit, project: Path) -> None:
+    """A `spezi.lock` that is no valid TOML gives one error, not one per repository (spec 000082)."""
+    (project / "spezi.lock").write_text("[upstream\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "spezi.lock:1: no valid TOML:" in result.out
+    assert "no entry for" not in result.out
+    fixed = kit.run(project, "install", "--raw")
+    assert fixed.code == 0, fixed.out + fixed.err

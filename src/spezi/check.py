@@ -21,7 +21,7 @@ from spezi.agents import AGENTS, block, marker_error, merge
 from spezi.changes import write_text
 from spezi.context import Context, Errors, where
 from spezi.index import index
-from spezi.lock import LOCK_NAME, read_lock, tree_hash
+from spezi.lock import LOCK_NAME, lock_error, read_lock, tree_hash
 from spezi.project import (
     ATTRIBUTES_NAME,
     FILE_NAME,
@@ -685,6 +685,9 @@ def _lock_errors(project: Project) -> Errors:
     Returns:
         The errors.
     """
+    broken = lock_error(project.root)
+    if broken is not None:
+        return (f"{LOCK_NAME}: no valid TOML: {broken}; run spezi install (000082)",)
     lock = read_lock(project.root)
     upstream = project.config.upstream
     copies = project.copies()
