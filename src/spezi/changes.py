@@ -263,13 +263,15 @@ def replace_tree(
 def copy_file(source: Path, target: Path) -> None:
     """Copy a file or a link over a file, with its folders, and record the change.
 
+    A file goes through a link to a file at the target (spec 000357).
+
     Args:
         source: The file to copy.
         target: The file to replace.
     """
     old = _content(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.is_symlink() or source.is_symlink():
+    if source.is_symlink() or (target.is_symlink() and not target.is_file()):
         target.unlink(missing_ok=True)
     match source.is_symlink():
         case True:

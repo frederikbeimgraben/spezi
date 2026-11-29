@@ -12,7 +12,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import cast
 
-from spezi.agents import AGENTS, BLOCK, CLAUDE, IMPORT, claude_import
+from spezi.agents import AGENTS, BLOCK, CLAUDE, IMPORT, claude_import, marker_error
 from spezi.changes import MIGRATED, delete_file, remove_tree, write_text
 from spezi.devshell import ENVRC, FLAKE, INPUT, LOCK, envrc, flake_template
 from spezi.kit import (
@@ -319,8 +319,8 @@ def _remove_mcp(path: Path) -> None:
         if rest
         else {k: v for k, v in data.items() if k != "mcpServers"}
     )
-    match kept:
-        case {}:
+    match len(kept):
+        case 0:
             delete_file(path)
         case _:
             write_text(path, json.dumps(kept, indent=2) + "\n")
@@ -333,7 +333,7 @@ def _remove_block(path: Path) -> None:
         path: The file `AGENTS.md`.
     """
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    if not BLOCK.search(text):
+    if not BLOCK.search(text) or marker_error(text) is not None:
         return
     rest = BLOCK.sub("", text).strip()
     match rest:
