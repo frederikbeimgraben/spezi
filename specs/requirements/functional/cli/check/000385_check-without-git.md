@@ -22,9 +22,9 @@ folder has a name that starts with `.`. The command must write this note to stde
 
 `git not found; checked all Markdown files`
 
-The note is no warning, and the summary line does not count it (spec 000065).
+The note is no warning, and the summary line does not count it (spec 000214).
 
-Reason: Without git, the check found no Markdown file and showed 0 errors. A wrong reference
-stayed hidden. This occurs after an installation with pip, because the Nix package brings git.
+Reason: A check that finds no Markdown file shows 0 errors, and a wrong reference stays hidden.
+A computer can be without git after an installation with pip. Only the Nix package brings git.
 
 Test: `tests/test_check.py`.

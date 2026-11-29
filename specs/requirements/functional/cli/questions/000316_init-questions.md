@@ -28,7 +28,7 @@ scope:
 | Question | Proposal |
 | --- | --- |
 | `[features]`, a checklist of the switches (spec 000084) | Each switch on. `claude` without `agents` asks again. |
-| The forge, only when `ci` is on and `--forge` is not given | The forge of `git remote origin` (spec 000066). With `ci` off, the project gets no forge, or the forge of `--forge`. |
+| The forge, only when `ci` is on and `--forge` is not given | The forge of `git remote origin` (spec 000287). With `ci` off, the project gets no forge, or the forge of `--forge`. |
 | `base_ref` | The default branch of `origin` that git knows, else `origin/main` |
 | `code_dirs`, a checklist of the top folders that git tracks, without hidden folders and `specs/` | The folders with a file of the default `code_suffixes` |
 | `code_suffixes`, a checklist of the default types and the types in the chosen `code_dirs` | The types that the chosen `code_dirs` have. Without `code_dirs`, no question and the default types. |

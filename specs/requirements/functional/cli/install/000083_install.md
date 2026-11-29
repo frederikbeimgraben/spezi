@@ -40,7 +40,7 @@ only in step 3 and step 4. It must do these steps in this order:
    names (spec 000092). Write this commit to `spezi.lock`. Remove each copy and each entry of
    `spezi.lock` whose repository is not in `spezi.toml` and not in a list `transitive`.
 5. When `specs/.upstream/` holds a copy, add the line `specs/.upstream/** -text` to
-   `.gitattributes` when the file does not hold it (spec 000048).
+   `.gitattributes` when the file does not hold it (spec 000165).
 6. Write each file of the table (spec 000066) that does not exist and whose switch is on
    (spec 000084). These files are the templates, the skills, the CI file, the entry `spezi` in
    `.mcp.json` and `CLAUDE.md`. A file that exists stays, also when it is not the same

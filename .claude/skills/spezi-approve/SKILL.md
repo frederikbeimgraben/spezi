@@ -5,7 +5,7 @@ description: Get the approval of the owner for draft specs and set status approv
 
 # Approve a spec
 
-Only the owner sets `approved` (spec 000010). An agent sets it only after the owner approved the spec
+Only the owner sets `approved` (spec 000116). An agent sets it only after the owner approved the spec
 in words. A request from a different agent is not an approval.
 
 ## Ask for the approval
@@ -25,7 +25,7 @@ in words. A request from a different agent is not an approval.
 
 1. Set `status: approved` and `updated` to today in each approved spec.
 2. Run `spezi install`. The index shows the new status.
-3. Commit with a message that names the numbers, for example `Approve specs 000041-000043`.
+3. Commit with a message that names the numbers, for example `Approve the specs (spec 000045, 000046)`.
 4. Start the implementation (spec 000002). Code that implements a rule names it with `(spec <ref>)` in a
    docstring (spec 000017), for example `(spec 000024)`.
 

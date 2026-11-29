@@ -4,7 +4,7 @@ title: spezi configure stops for a bad key or value
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_configure.py:test_configure_stops_for_a_bad_value
   - tests/test_configure.py:test_configure_stops_for_claude_without_agents
@@ -21,7 +21,7 @@ scope:
 
 `spezi configure <key> <value>` must stop with an error and change no file in these cases:
 
-- `<key>` is not a key of `configure-key` (spec 000267).
+- `<key>` is not one of the keys (spec 000267).
 - `<value>` has a different form.
 - The value breaks a rule (spec 000078, 000084).
 

@@ -652,7 +652,7 @@ def _transitive_errors(
         ),
         *(
             f"spezi.toml: {name!r} has different commits in the {LOCK_NAME} of"
-            f" {' and '.join(map(repr, directs))}; add a table for it to spezi.toml (000092)"
+            f" {' and '.join(map(repr, directs))}; add a table for it to spezi.toml (000181)"
             for name, directs in sorted(conflicts(project).items())
         ),
         *(

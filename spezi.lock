@@ -2,12 +2,12 @@
 
 [upstream."github.com/frederikbeimgraben/spezi-functional"]
 via = ["github.com/frederikbeimgraben/spezi-python"]
-commit = "788c498198ae22abf8de369415d1b62c7c025d6b"
+commit = "09e141bc293608a6ec21704f297d1d7cbfadb191"
 include = []
-hash = "sha256-jmDq09by0z2fJDLiu1wWpLMaPZO54yqje2WLs+GkCis="
+hash = "sha256-Paef3FEZzUZOFFxrlSEc04F8b8gY2YzLRHMo6lTualc="
 
 [upstream."github.com/frederikbeimgraben/spezi-python"]
 ref = "main"
-commit = "5ceed54797fc4346276392ee912a600d585d17f7"
+commit = "7f5c39934c9c3e7aab4ce0bcb03ee289a7152fc3"
 include = []
-hash = "sha256-uq+2so5abO0a9rmI+vdfTvoal7TouaWLBr8OAkQiV+U="
+hash = "sha256-6ZYsmQdwW37niI8odUcHe66tNZgYmweWGTWisuL8+ZE="

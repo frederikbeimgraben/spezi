@@ -16,7 +16,7 @@ scope:
 # spezi check finds a reference to a rule of own in a file for projects
 
 `spezi check` must report an error for each reference to a rule of the project in a folder of
-`own` (spec 000048, 000078). It must do this check in these files: the skills
+`own` (spec 000159, 000078). It must do this check in these files: the skills
 `.claude/skills/spezi-*/`, the templates `specs/.templates/` and the files below
 `src/spezi/data/`. `spezi init` and `spezi update` copy these files into a project. The error
 line must name the file, the line of the reference and the rule, for example

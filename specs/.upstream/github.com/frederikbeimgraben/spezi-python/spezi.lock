@@ -2,12 +2,12 @@
 
 [upstream."github.com/frederikbeimgraben/spezi"]
 ref = "main"
-commit = "73cfee96fc76df00cd602a51aa69acf7cbaae4d2"
+commit = "a9cb1e267e93c74c11d226d1fc7345ccff5cebe5"
 include = []
-hash = "sha256-RYsyzMc2UK1dJK/XC9lGevqJDAp4obMcH6DpKXiXb6o="
+hash = "sha256-hKTmD+sLNJ7zuGJgjGG+2/wyW+X0fi6EiwjcdBR02UA="
 
 [upstream."github.com/frederikbeimgraben/spezi-functional"]
 ref = "main"
-commit = "788c498198ae22abf8de369415d1b62c7c025d6b"
+commit = "09e141bc293608a6ec21704f297d1d7cbfadb191"
 include = []
-hash = "sha256-Q21kULQpP4dXu8QU/LHjYvpRmLGQgTJiRaO2jPYS7nU="
+hash = "sha256-xwprZer6SZRlWI1dVsD6lE8uOAu40v31ko0d1kSAc8E="
