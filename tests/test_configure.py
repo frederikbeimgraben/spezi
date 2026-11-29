@@ -13,7 +13,7 @@ from script import Script, inside
 from spezi.ask import CancelledError
 from spezi.configure import configure
 from spezi.project import Project
-from spezi.settings import set_key
+from spezi.settings import drop_repo, set_key
 
 
 def _config(root: Path) -> dict[str, object]:
@@ -106,6 +106,21 @@ def test_configure_keeps_an_inline_features_table() -> None:
         document = tomlkit.parse(text)
         set_key(document, "features.mcp", False)
         assert tomlkit.dumps(document) == text.replace("mcp = true", "mcp = false")
+
+
+def test_remove_keeps_the_comments_of_the_other_tables() -> None:
+    """The comments after the last key of the removed table stay (spec 000309)."""
+    text = (
+        '[upstream."k/k/k"]\nref = "main"\n\n[upstream."a/b/c"]\nref = "main"\n\n'
+        '#keep: next\n[upstream."d/e/f"]\nref = "x"\n#  at the end\n'
+    )
+    middle = tomlkit.parse(text)
+    drop_repo(middle, "a/b/c")
+    assert '#keep: next\n[upstream."d/e/f"]' in tomlkit.dumps(middle)
+    assert "a/b/c" not in tomlkit.dumps(middle)
+    last = tomlkit.parse(text)
+    drop_repo(last, "d/e/f")
+    assert tomlkit.dumps(last).endswith('ref = "main"\n\n#keep: next\n#  at the end\n')
 
 
 def test_remove_stops_for_the_kit(kit: Kit, project: Path) -> None:

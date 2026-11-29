@@ -193,13 +193,30 @@ def set_keys(document: tomlkit.TOMLDocument, values: tuple[tuple[str, Value], ..
 def drop_repo(document: tomlkit.TOMLDocument, repo: str) -> None:
     """Remove the table of one repository from a document of `spezi.toml`.
 
+    The comments and empty lines after its last key belong to the next table, and stay there
+    (spec 000309).
+
     Args:
         document: The document.
         repo: The repository.
     """
     upstream = cast("Table | None", cast("Mapping[str, object]", document).get("upstream"))
-    if upstream is not None and repo in upstream:
-        del upstream[repo]
+    if upstream is None or repo not in upstream:
+        return
+    names = tuple(str(k) for k in upstream)
+    at = names.index(repo)
+    body = cast("Table", upstream[repo]).value.body
+    last = max((i for i, (key, _) in enumerate(body) if key is not None), default=-1)
+    rest = "".join(item.as_string() for _, item in body[last + 1 :])
+    del upstream[repo]
+    match names[at + 1 :], names[:at]:
+        case (after, *_), _:
+            table = cast("Table", upstream[after])
+            table.trivia.indent = rest + table.trivia.indent
+        case _ if rest:
+            document.add(tomlkit.ws(rest))
+        case _:
+            pass
 
 
 def set_repo(

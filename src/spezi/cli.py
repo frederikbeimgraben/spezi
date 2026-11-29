@@ -535,14 +535,18 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             return _check(True, mode, log, ("installed", hints), project.root)
         case _Command.INIT:
             ask = _ask(args, mode)
-            project, commit = init(
+            project, commit, kept = init(
                 Path(args.dir),
                 None if args.forge is None else Forge(args.forge),
                 ask,
                 args.recursive,
             )
             offer_lines(project.root, project.config.features, ask)
-            hints = (*init_flake(project.root, commit, project.config.features), *install(project))
+            hints = (
+                *kept,
+                *init_flake(project.root, commit, project.config.features),
+                *install(project),
+            )
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.UPDATE:
