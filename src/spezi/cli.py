@@ -440,10 +440,11 @@ def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     Returns:
         The direct upstreams of the command, the message and the hints.
     """
-    done, ran = update(project, args.repo, args.ref, ask, args.recursive)
+    done, ran, limits = update(project, args.repo, args.ref, ask, args.recursive)
     kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
     hints = (
         *(f"{MIGRATED}{d}" for d in ran),
+        *limits,
         *(update_hint(project.root, kit) if kit else ()),
         *(ide.refresh(Project.open(project.root)) if kit else ()),
         *install(Project.open(project.root), same=True),
@@ -466,8 +467,10 @@ def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     Returns:
         The new direct upstream, the message and the hints.
     """
-    name, commit, ran = add(project, args.repo, args.ref, tuple(args.include), ask, args.recursive)
-    hints = (*(f"{MIGRATED}{d}" for d in ran), *install(Project.open(project.root)))
+    name, commit, ran, limits = add(
+        project, args.repo, args.ref, tuple(args.include), ask, args.recursive
+    )
+    hints = (*(f"{MIGRATED}{d}" for d in ran), *limits, *install(Project.open(project.root)))
     return (name,), f"added at {commit}", hints
 
 

@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from enum import StrEnum
+from importlib import resources
 from pathlib import Path
 from types import MappingProxyType
 from typing import cast
@@ -884,6 +885,13 @@ def kit_source() -> Path:
 
 
 def kit_rev() -> str | None:
-    """Return the commit of the kit that this program comes from, or None if it is not clean."""
-    rev = os.environ.get("SPEZI_KIT_REV", "")
+    """Return the commit of the kit that this program comes from, or None if it is not clean.
+
+    The Nix package sets `SPEZI_KIT_REV`. The package on PyPI and each binary hold the file
+    `commit` that the release workflow writes (spec 000376).
+    """
+    rev = os.environ.get("SPEZI_KIT_REV")
+    if rev is None:
+        built = resources.files("spezi") / "commit"
+        rev = built.read_text(encoding="utf-8").strip() if built.is_file() else ""
     return rev if re.fullmatch(r"[0-9a-f]{40}", rev) else None
