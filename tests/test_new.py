@@ -6,6 +6,8 @@ from pathlib import Path
 
 from conftest import Kit, git
 
+from spezi.project import parse_front_matter
+
 
 def _new(kit: Kit, project: Path, *args: str) -> tuple[int, str, str]:
     """Run `specs new` with an owner.
@@ -108,3 +110,18 @@ def test_new_stops_without_an_owner(kit: Kit, project: Path) -> None:
     assert result.code == 1
     assert "no owner" in result.out + result.err
     assert not (project / "specs/requirements/functional").exists()
+
+
+def test_new_quotes_a_title_that_yaml_reads_differently(kit: Kit, project: Path) -> None:
+    """A title like `Foo: bar`, `- x`, `#x` or `[x]` reads back as the same title (spec 000221)."""
+    (project / "src").mkdir()
+    titles = ("Foo: bar", "- x", "& x", "#x", "[x]", "123", 'say "hi"', "Plain title")
+    for number, title in enumerate(titles, start=1):
+        code, out, err = _new(kit, project, "F", "app/x", f"t{number}", title, "--scope", "src")
+        assert code == 0, out + err
+        path = project / f"specs/requirements/functional/app/x/{number:06d}_t{number}.md"
+        parsed = parse_front_matter(path.read_text(encoding="utf-8"))
+        assert parsed is not None
+        assert parsed[0]["title"] == title
+    last = project / f"specs/requirements/functional/app/x/{len(titles):06d}_t{len(titles)}.md"
+    assert "title: Plain title\n" in last.read_text(encoding="utf-8")
