@@ -2,9 +2,11 @@
 id: "000286"
 title: The input spezi does not follow nixpkgs
 kind: functional
-status: removed
+status: replaced
 owner: frederikbeimgraben
 updated: 2026-11-29
+replaced_by:
+  - "000369"
 scope:
   - src/spezi/
 ---

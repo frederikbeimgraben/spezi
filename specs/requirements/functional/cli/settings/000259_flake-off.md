@@ -2,9 +2,11 @@
 id: "000259"
 title: spezi update keeps flake.nix when flake is off
 kind: functional
-status: removed
+status: replaced
 owner: frederikbeimgraben
 updated: 2026-11-29
+replaced_by:
+  - "000369"
 scope:
   - src/spezi/
   - spezi.toml

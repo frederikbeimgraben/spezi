@@ -26,6 +26,8 @@ specs/
     specs/  process
   agents/
     work/  approval, questions
+  decisions/
+    cli/  devshell
   .upstream/
     github.com/frederikbeimgraben/spezi-functional/
     github.com/frederikbeimgraben/spezi-python/
@@ -190,6 +192,7 @@ specs/
 | [C/specs/structures/000196](/specs/conventions/specs/structures/000196_planned-structure.md) | A planned structure is a draft without implementation | approved |
 | [C/specs/structures/000197](/specs/conventions/specs/structures/000197_no-empty-structures.md) | A spec without a structure has no key structures | approved |
 | [C/specs/structures/000198](/specs/conventions/specs/structures/000198_structures-in-force.md) | Each entry of structures is in force | approved |
+| [D/cli/devshell/000369](/specs/decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | draft |
 | [F/cli/add/000068](/specs/requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [F/cli/add/000303](/specs/requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |
 | [F/cli/add/000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | approved |
@@ -238,13 +241,14 @@ specs/
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
 | [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
 | [F/cli/init/000283](/specs/requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
-| [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init shows how to add the devShell | draft |
+| [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | replaced |
 | [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | draft |
-| [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | removed |
+| [F/cli/init/000286](/specs/requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | replaced |
 | [F/cli/init/000287](/specs/requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
 | [F/cli/init/000288](/specs/requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in five cases | approved |
 | [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
 | [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
+| [F/cli/init/000370](/specs/requirements/functional/cli/init/000370_init-flake-hints.md) | spezi init shows how to add the devShell | draft |
 | [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | draft |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
@@ -344,7 +348,7 @@ specs/
 | [F/cli/settings/000256](/specs/requirements/functional/cli/settings/000256_no-switch.md) | The index, the copies and the templates have no switch | approved |
 | [F/cli/settings/000257](/specs/requirements/functional/cli/settings/000257_write-only-on.md) | A command writes only the parts that are on | approved |
 | [F/cli/settings/000258](/specs/requirements/functional/cli/settings/000258_remove-off.md) | spezi install removes the parts that are off | approved |
-| [F/cli/settings/000259](/specs/requirements/functional/cli/settings/000259_flake-off.md) | spezi update keeps flake.nix when flake is off | removed |
+| [F/cli/settings/000259](/specs/requirements/functional/cli/settings/000259_flake-off.md) | spezi update keeps flake.nix when flake is off | replaced |
 | [F/cli/settings/000260](/specs/requirements/functional/cli/settings/000260_ci-off.md) | With ci off, a command ignores the GitLab file | approved |
 | [F/cli/settings/000261](/specs/requirements/functional/cli/settings/000261_agents-off.md) | With agents off, spezi check skips the block | approved |
 | [F/cli/settings/000262](/specs/requirements/functional/cli/settings/000262_claude-needs-agents.md) | claude needs agents | approved |
@@ -367,7 +371,7 @@ specs/
 | [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | draft |
-| [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | removed |
+| [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | replaced |
 | [F/cli/update/000302](/specs/requirements/functional/cli/update/000302_update-stops.md) | spezi update stops in four cases | approved |
 | [F/cli/update/000357](/specs/requirements/functional/cli/update/000357_trial-links.md) | The trial copy holds the content behind a link | approved |
 | [F/cli/update/000358](/specs/requirements/functional/cli/update/000358_write-error-rollback.md) | A write error after Run? restores the project | approved |

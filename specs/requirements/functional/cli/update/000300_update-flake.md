@@ -15,7 +15,7 @@ scope:
 
 # spezi update tells to set the flake input to the new commit
 
-`spezi update` must not change `flake.nix` and `flake.lock`. When `flake.nix` has the input
+`spezi update` must not change `flake.nix` and `flake.lock` (spec 000369). When `flake.nix` has the input
 `spezi` (spec 000285) with a different commit than the kit in `spezi.lock` after the update, the
 command must show this hint:
 

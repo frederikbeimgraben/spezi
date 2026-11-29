@@ -24,7 +24,8 @@ scope:
 # spezi.toml switches the optional parts of the kit on and off
 
 The table `[features]` of `spezi.toml` must hold one switch, `true` or `false`, for each
-optional part of the kit. A missing switch is `true`.
+optional part of the kit. A missing switch is `true`. The switches `flake` and `envrc` of an
+older kit are no error, and a migration removes them (spec 000369).
 
 | Switch | Part of the kit | Removal when the switch is `false` |
 | --- | --- | --- |

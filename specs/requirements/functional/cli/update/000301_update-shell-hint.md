@@ -2,9 +2,11 @@
 id: "000301"
 title: spezi update tells to load the devShell again
 kind: functional
-status: removed
+status: replaced
 owner: frederikbeimgraben
 updated: 2026-11-29
+replaced_by:
+  - "000369"
 scope:
   - src/spezi/
 ---
