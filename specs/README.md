@@ -250,7 +250,7 @@ specs/
 | [F/cli/init/000360](/specs/requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
 | [F/cli/init/000362](/specs/requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
 | [F/cli/init/000370](/specs/requirements/functional/cli/init/000370_init-flake-hints.md) | spezi init shows how to add the devShell | approved |
-| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | draft |
+| [F/cli/install/000083](/specs/requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
 | [F/cli/install/000289](/specs/requirements/functional/cli/install/000289_transitive-hints.md) | spezi install tells each new and each changed transitive upstream | approved |
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
