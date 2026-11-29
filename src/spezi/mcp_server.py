@@ -6,8 +6,15 @@ import functools
 import threading
 from collections.abc import Callable
 
+import anyio
+import mcp_types as types
+from anyio.streams.memory import MemoryObjectSendStream
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.stdio import stdio_server
+from mcp.shared._stream_protocols import ReadStream, WriteStream
+from mcp.shared.message import SessionMessage
+from pydantic import ValidationError
 
 from spezi import queries
 from spezi.changes import lines, recording
@@ -17,8 +24,65 @@ from spezi.install import install as install_project
 from spezi.kit import remove as remove_repo
 from spezi.new import new as new_spec
 from spezi.project import Project
+from spezi.version import package_version
 
-server = MCPServer("spezi")
+
+def _error_of(error: ValidationError) -> types.ErrorData:
+    """Return the JSON-RPC error of a line that is not a message (spec 000394).
+
+    Args:
+        error: The error of the line.
+
+    Returns:
+        -32700 for a line that is not JSON, else -32600.
+    """
+    match any(item["type"] == "json_invalid" for item in error.errors()):
+        case True:
+            return types.ErrorData(code=types.PARSE_ERROR, message="Parse error")
+        case False:
+            return types.ErrorData(code=types.INVALID_REQUEST, message="Invalid Request")
+
+
+async def _answer_bad_lines(
+    lines: ReadStream[SessionMessage | Exception],
+    messages: MemoryObjectSendStream[SessionMessage | Exception],
+    answers: WriteStream[SessionMessage],
+) -> None:
+    """Give the messages to the server, and answer each line that is not a message.
+
+    Args:
+        lines: The messages and errors of the lines of stdin.
+        messages: The messages for the server.
+        answers: The messages to the client.
+    """
+    async with messages:
+        async for item in lines:
+            match item:
+                case ValidationError() as error:
+                    await answers.send(
+                        SessionMessage(
+                            types.JSONRPCError(jsonrpc="2.0", id=None, error=_error_of(error))
+                        )
+                    )
+                case _:
+                    await messages.send(item)
+
+
+class _Server(MCPServer):
+    """The MCP server that answers a line that is not a JSON-RPC message."""
+
+    async def run_stdio_async(self) -> None:
+        """Run the server on stdin and stdout."""
+        async with stdio_server() as (lines, answers):
+            messages, inbox = anyio.create_memory_object_stream[SessionMessage | Exception](0)
+            async with anyio.create_task_group() as group:
+                group.start_soon(_answer_bad_lines, lines, messages, answers)
+                await self._lowlevel_server.run(
+                    inbox, answers, self._lowlevel_server.create_initialization_options()
+                )
+
+
+server = _Server("spezi", version=package_version())
 _WRITE = threading.Lock()
 """Lets one writing tool run at a time (spec 000359)."""
 
