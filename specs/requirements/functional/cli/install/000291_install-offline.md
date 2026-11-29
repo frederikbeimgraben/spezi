@@ -2,9 +2,9 @@
 id: "000291"
 title: spezi install of a current project needs no network
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_install.py:test_install_of_a_current_project_needs_no_network
 implementation:
@@ -18,8 +18,11 @@ scope:
 
 # spezi install of a current project needs no network
 
-When each copy agrees with `spezi.lock` and this program is the kit at the commit of
-`spezi.lock`, `spezi install` must not use the network.
+`spezi install` must not use the network when all these conditions are true:
+
+- Each copy agrees with `spezi.lock`.
+- This program is the kit at the commit of `spezi.lock`.
+- No template and no skill is missing, or the program holds these files (spec 000398).
 
 Reason: A fresh clone of a current project installs without network access.
 
