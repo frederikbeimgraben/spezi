@@ -11,7 +11,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from collections.abc import Mapping
 from enum import StrEnum
@@ -21,7 +20,9 @@ from pathlib import Path
 from spezi.ask import Ask
 from spezi.changes import replace_tree_all, write_text
 from spezi.kit import KitError
-from spezi.project import Project
+from spezi.lock import read_lock
+from spezi.project import KIT_REPO, Project
+from spezi.start import start_command
 
 
 class Editor(StrEnum):
@@ -45,7 +46,6 @@ _ZED_LANGUAGES: Mapping[str, str] = {
 }
 ZED_SOURCE = Path(__file__).parent / "data" / "editors" / "zed"
 _VSIX = "spezi.vsix"
-_PROGRAMS = frozenset({"spezi", "specs"})
 
 
 def vsix() -> Path | None:
@@ -62,18 +62,6 @@ def vsix() -> Path | None:
     return next((p for p in (path, bundled) if p.name and p.is_file()), None)
 
 
-def program() -> str:
-    """Return the absolute path of the `spezi` program that runs, or of its alias `specs`.
-
-    Returns:
-        The path of the program, else of `spezi` on `PATH`, else `spezi`.
-    """
-    started = Path(sys.argv[0])
-    return (
-        str(started.absolute()) if started.name in _PROGRAMS else shutil.which("spezi") or "spezi"
-    )
-
-
 def _server_json(project: Project) -> str:
     """Return the text of `server.json`.
 
@@ -81,9 +69,12 @@ def _server_json(project: Project) -> str:
         project: The project.
 
     Returns:
-        The JSON with `command` and `suffixes`.
+        The JSON with `command`, the words that start the server (spec 000377), and
+        `suffixes`.
     """
-    data = {"command": program(), "suffixes": sorted(project.config.code_suffixes)}
+    entry = read_lock(project.root).get(KIT_REPO)
+    command = [*start_command(entry.commit if entry is not None else None), "lsp"]
+    data = {"command": command, "suffixes": sorted(project.config.code_suffixes)}
     return json.dumps(data, indent=2) + "\n"
 
 

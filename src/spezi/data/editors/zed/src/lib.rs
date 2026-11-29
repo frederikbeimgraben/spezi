@@ -6,13 +6,21 @@ const SERVER_JSON: &str = ".zed/spezi/server.json";
 
 struct Specs;
 
-/// Returns the command in `.zed/spezi/server.json`, written by `spezi setup-ide zed`.
-fn configured(worktree: &Worktree) -> Option<String> {
+/// Returns the words of the command in `.zed/spezi/server.json`, written by `spezi setup-ide zed`.
+fn configured(worktree: &Worktree) -> Option<Vec<String>> {
     worktree
         .read_text_file(SERVER_JSON)
         .ok()
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .and_then(|value| value.get("command")?.as_str().map(str::to_owned))
+        .and_then(|value| {
+            value
+                .get("command")?
+                .as_array()?
+                .iter()
+                .map(|word| word.as_str().map(str::to_owned))
+                .collect::<Option<Vec<String>>>()
+        })
+        .filter(|words| !words.is_empty())
 }
 
 impl zed::Extension for Specs {
@@ -27,10 +35,11 @@ impl zed::Extension for Specs {
     ) -> Result<zed::Command> {
         worktree
             .which("spezi")
+            .map(|path| vec![path, "lsp".to_owned()])
             .or_else(|| configured(worktree))
-            .map(|command| zed::Command {
-                command,
-                args: vec!["lsp".to_owned()],
+            .map(|words| zed::Command {
+                command: words[0].clone(),
+                args: words[1..].to_vec(),
                 env: worktree.shell_env(),
             })
             .ok_or_else(|| format!("spezi is not on PATH, and {SERVER_JSON} names no command"))

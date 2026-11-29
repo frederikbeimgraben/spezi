@@ -4,7 +4,7 @@ title: spezi init adds the kit to a project
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_kit.py:test_init_writes_the_kit_files
 implementation:
@@ -34,7 +34,7 @@ in `<dir>`, or in the current folder. It must write the answers to the questions
 | `.claude/skills/spezi-*` | The skills of the kit. |
 | `.github/workflows/spezi.yml`, `.gitlab/ci/spezi.yml` or `.forgejo/workflows/spezi.yml` | The CI job for the forge (spec 000283). |
 | `.gitlab-ci.yml` | Only for GitLab: the entry `- local: .gitlab/ci/spezi.yml` below `include:`, if it is not there. The other content stays. |
-| `.mcp.json` | The MCP server `spezi` at the commit of the kit. Other servers stay. |
+| `.mcp.json` | The MCP server `spezi`, with the command that starts the program (spec 000377). Other servers stay. |
 
 Reason: One command gives a project the same start as every other project.
 
