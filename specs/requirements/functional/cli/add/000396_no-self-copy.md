@@ -2,9 +2,13 @@
 id: "000396"
 title: A project does not copy itself
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_kit.py:test_add_stops_for_the_project_itself
+  - tests/test_kit.py:test_a_table_for_the_project_itself_stops_each_command
+  - tests/test_configure.py:test_the_menu_does_not_add_the_project_itself
 implementation:
   - src/spezi/kit.py
   - src/spezi/configure.py
