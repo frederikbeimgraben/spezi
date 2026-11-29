@@ -125,6 +125,22 @@ def test_check_gives_the_line_of_the_key(kit: Kit, project: Path) -> None:
     assert f"{rel}:{lines.index('kind: functional') + 1}: kind 'functional'" in result.out
 
 
+def test_check_gives_the_line_of_a_missing_rule_and_line_1_for_the_keys(
+    kit: Kit, project: Path
+) -> None:
+    """A reference to a missing rule names its line; a list of keys gives line 1 (spec 000215)."""
+    path = _rule(project, "A name must be short, see (spec 000999).")
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("owner: someone\n", ""), encoding="utf-8"
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    number = next(n for n, line in enumerate(lines, 1) if "(spec 000999)" in line)
+    assert f"{rel}:{number}: 000999 names no rule of the project" in result.out
+    assert f"{rel}:1: front matter keys or their order break 000009" in result.out
+
+
 def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
     """A state diagram must start with `stateDiagram-v2`, not with `stateDiagram`."""
     name = "specs/structures/specs/lifecycle/000041_status-life-cycle.md"
