@@ -114,7 +114,7 @@ specs/
 | [C/specs/layout/000137](/specs/conventions/specs/layout/000137_index-in-pr.md) | A pull request with a new rule updates the index | approved |
 | [C/specs/protocols/000027](/specs/conventions/specs/protocols/000027_whole-format.md) | A protocol spec has fixed sections | approved |
 | [C/specs/protocols/000028](/specs/conventions/specs/protocols/000028_schema-file.md) | A JSON format has a JSON Schema file beside its spec | approved |
-| [C/specs/protocols/000029](/specs/conventions/specs/protocols/000029_checked-example.md) | The example of a JSON format matches its schema | approved |
+| [C/specs/protocols/000029](/specs/conventions/specs/protocols/000029_checked-example.md) | A protocol has a complete example | draft |
 | [C/specs/protocols/000030](/specs/conventions/specs/protocols/000030_breaking-change.md) | A change that breaks a format is a new protocol spec | approved |
 | [C/specs/protocols/000031](/specs/conventions/specs/protocols/000031_code-against-schema.md) | A test checks the output of the code against the schema | approved |
 | [C/specs/protocols/000032](/specs/conventions/specs/protocols/000032_protocols-key.md) | A rule names the formats that it uses | approved |
