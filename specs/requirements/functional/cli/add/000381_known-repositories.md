@@ -2,7 +2,7 @@
 id: "000381"
 title: The kit lists the known repositories in repositories/
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
