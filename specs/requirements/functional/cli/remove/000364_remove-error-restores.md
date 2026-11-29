@@ -2,7 +2,7 @@
 id: "000364"
 title: An error of spezi remove restores the project
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

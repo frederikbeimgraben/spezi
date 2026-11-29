@@ -1,4 +1,4 @@
-"""Tests of the restore after an error of `update` and `add` (spec 000358) and `init` (000362)."""
+"""Tests of the restore after an error of update and add (spec 000358), init and remove."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import Kit
+from conftest import RULES_REPO, Kit
 
 from spezi import trial as trial_module
 from spezi.changes import delete_file, replace_tree_all, undoing, write_text
@@ -84,3 +84,16 @@ def test_undoing_restores_files_and_folders(tmp_path: Path) -> None:
     assert not (tmp_path / "other").exists()
     assert sorted(p.name for p in (tmp_path / "tree").iterdir()) == ["a.md"]
     assert (tmp_path / "source/b.md").read_text(encoding="utf-8") == "b\n"
+
+
+def test_a_failed_remove_restores_the_project(kit: Kit, project: Path) -> None:
+    """An error after the removal leaves the project as before (spec 000364)."""
+    assert kit.run(project, "add", RULES_REPO, "main", "--raw").code == 0
+    (project / ".mcp.json").write_text("[]\n", encoding="utf-8")
+    names = ("spezi.toml", "spezi.lock", "specs/README.md")
+    before = {n: (project / n).read_text(encoding="utf-8") for n in names}
+    result = kit.run(project, "remove", RULES_REPO, "--raw")
+    assert result.code == 1
+    assert result.err.strip().endswith("; no file changed"), result.err
+    assert {n: (project / n).read_text(encoding="utf-8") for n in names} == before
+    assert (project / "specs/.upstream" / RULES_REPO).is_dir()

@@ -227,3 +227,17 @@ def test_update_lists_a_transitive_upstream_with_a_new_commit(
     result = more.run(project, "update", MID, "-y", "--raw")
     assert result.code == 0, result.out + result.err
     assert f"updated {BASE} to {second} via {MID}" in result.out
+
+
+def test_remove_changes_only_via_without_a_network(kit: Kit, project: Path, tmp_path: Path) -> None:
+    """A copy whose `via` changes only gets its new `via`, without a fetch (spec 000083)."""
+    more, _, second = _repos(kit, tmp_path)
+    _repo(kit, tmp_path / "other", "000041", _pin(BASE, second))
+    assert more.run(project, "add", MID, "main", "-r", "--raw").code == 0
+    assert more.run(project, "add", OTHER, "main", "-r", "--raw").code == 0
+    assert read_lock(project)[BASE].via == (MID, OTHER)
+    (tmp_path / "base").rename(tmp_path / "gone")
+    result = more.run(project, "remove", OTHER, "--raw")
+    assert result.code == 0, result.out + result.err
+    assert read_lock(project)[BASE].via == (MID,)
+    assert (project / "specs/.upstream" / BASE / "style/shared/x/000031_rule.md").is_file()

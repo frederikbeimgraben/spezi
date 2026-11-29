@@ -15,7 +15,7 @@ import tempfile
 import tomllib
 from collections.abc import Callable, Generator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cache
 from importlib import resources
@@ -910,14 +910,18 @@ def sync_transitive(project: Project, history: History) -> tuple[str, ...]:
     """
     lock = read_lock(project.root)
     own = own_ref(project)
+    same = {
+        name: entry
+        for name, want in wanted(project).items()
+        if (entry := lock.get(name)) is not None
+        and (entry.commit, entry.include) == (want.commit, want.include)
+        and entry.hash == tree_hash(project.upstream_dir / name)
+    }
+    for name, want in sorted(wanted(project).items()):
+        if name in same and same[name].via != want.via:
+            set_locked(project.root, name, replace(same[name], via=want.via))
     stale = tuple(
-        (name, want)
-        for name, want in sorted(wanted(project).items())
-        if not (
-            (entry := lock.get(name)) is not None
-            and (entry.commit, entry.include, entry.via) == (want.commit, want.include, want.via)
-            and entry.hash == tree_hash(project.upstream_dir / name)
-        )
+        (name, want) for name, want in sorted(wanted(project).items()) if name not in same
     )
     ran = tuple(
         d
