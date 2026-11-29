@@ -2,14 +2,15 @@
 id: "000093"
 title: spezi check checks the rules of ASD-STE100
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_ste.py:test_ste_finds_a_long_sentence
   - tests/test_ste.py:test_ste_warns_on_passive_voice
   - tests/test_ste.py:test_ste_warns_on_two_verbs_of_one_group
   - tests/test_ste.py:test_ste_warns_on_two_instructions
+  - tests/test_ste.py:test_ste_warns_on_an_ing_word_after_an_article
   - tests/test_ste.py:test_check_gives_the_warnings_as_json
   - tests/test_ste.py:test_lsp_shows_a_warning_with_the_severity_warning
 implementation:
@@ -31,6 +32,7 @@ scope:
 | Passive voice | `is`, `are`, `was`, `were`, `been` or `being` comes before a word that ends in `-ed` or a participle of the list. |
 | Synonyms | One rule uses two verbs of one group of the list. The warning is at the first place of the second verb. |
 | Instructions | One sentence holds two or more of `must`, `do not`, `never` and `shall`. `must not` counts as one. |
+| `-ing` form | `a`, `an` or `the` comes before a word that ends in `-ing` and that is not in the list of nouns such as `string` and `warning` (spec 000108). |
 
 Reason: A program finds only possible problems of ASD-STE100. A person reads a warning and
 decides.

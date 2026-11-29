@@ -211,7 +211,7 @@ specs/
 | [F/cli/agents/000277](/specs/requirements/functional/cli/agents/000277_old-markers.md) | A migration gives an old block the new markers | approved |
 | [F/cli/agents/000354](/specs/requirements/functional/cli/agents/000354_block-markers-broken.md) | spezi stops at broken block markers | approved |
 | [F/cli/check/000065](/specs/requirements/functional/cli/check/000065_check-specs.md) | spezi check checks the specs | approved |
-| [F/cli/check/000093](/specs/requirements/functional/cli/check/000093_check-ste.md) | spezi check checks the rules of ASD-STE100 | approved |
+| [F/cli/check/000093](/specs/requirements/functional/cli/check/000093_check-ste.md) | spezi check checks the rules of ASD-STE100 | draft |
 | [F/cli/check/000094](/specs/requirements/functional/cli/check/000094_own-references.md) | spezi check finds a reference to a rule of own in a file for projects | approved |
 | [F/cli/check/000209](/specs/requirements/functional/cli/check/000209_check-copies-agree.md) | spezi check checks the settings, the lock and the copies | approved |
 | [F/cli/check/000210](/specs/requirements/functional/cli/check/000210_check-references.md) | spezi check checks each reference to a rule | approved |
