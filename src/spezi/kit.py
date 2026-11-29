@@ -1351,8 +1351,10 @@ def _owner_known(root: Path, forge: Forge | None) -> bool:
         return False
 
 
-def _remote_repo(root: Path) -> str:
+def remote_repo(root: Path) -> str:
     """Return the full name of the project from the URL of `git remote origin`.
+
+    A port of the URL does not count, and the host is in lower case.
 
     Args:
         root: The root of the project.
@@ -1364,8 +1366,10 @@ def _remote_repo(root: Path) -> str:
         url = run_command("git", "remote", "get-url", "origin", cwd=root).strip()
     except KitError:
         return ""
-    found = re.fullmatch(r"(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[:/](.+?)(?:\.git)?/?", url)
-    name = f"{found.group(1)}/{found.group(2)}" if found else ""
+    found = re.fullmatch(
+        r"[A-Za-z+]+://(?:[^@/]+@)?([^/:]+)(?::[0-9]+)?/(.+?)(?:\.git)?/?", url
+    ) or re.fullmatch(r"(?:[^@/]+@)?([^/:]+):(.+?)(?:\.git)?/?", url)
+    name = f"{found.group(1).lower()}/{found.group(2)}" if found else ""
     return name if re.fullmatch(REPO, name) else ""
 
 
@@ -1420,7 +1424,7 @@ def _ask_start(
         else tuple(sorted(default))
     )
     repo = ask.text(
-        "Full name of this project (repo, empty: none)?", _remote_repo(root), _repo_answer
+        "Full name of this project (repo, empty: none)?", remote_repo(root), _repo_answer
     ).strip()
     offered = tuple(sorted(r for r in (kit_lock or {}) if r not in (repo, KIT_REPO)))
     transitive = _ask_transitive(ask, KIT_REPO, offered, recursive)
