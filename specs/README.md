@@ -282,7 +282,7 @@ specs/
 | [F/cli/migrate/000279](/specs/requirements/functional/cli/migrate/000279_migration-order.md) | A command runs each migration that a ref does not hold | approved |
 | [F/cli/migrate/000280](/specs/requirements/functional/cli/migrate/000280_old-name.md) | The command reads the files of the old name | approved |
 | [F/cli/migrate/000281](/specs/requirements/functional/cli/migrate/000281_newer-kit.md) | A copy that needs a newer kit stops the command | approved |
-| [F/cli/migrate/000282](/specs/requirements/functional/cli/migrate/000282_migrated-line.md) | Each migration that ran gives one line | approved |
+| [F/cli/migrate/000282](/specs/requirements/functional/cli/migrate/000282_migrated-line.md) | Each migration that changed a file gives one line | approved |
 | [F/cli/new/000069](/specs/requirements/functional/cli/new/000069_new-spec.md) | spezi new makes a new spec from its template | approved |
 | [F/cli/new/000220](/specs/requirements/functional/cli/new/000220_new-number.md) | spezi new gives the next free number | approved |
 | [F/cli/new/000221](/specs/requirements/functional/cli/new/000221_new-keys.md) | spezi new fills the front matter | approved |

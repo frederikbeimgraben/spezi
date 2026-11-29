@@ -154,3 +154,13 @@ def test_remove_stops_for_the_kit(kit: Kit, project: Path) -> None:
     result = kit.run(project, "remove", "kit", "--raw")
     assert result.code == 1
     assert "the kit cannot be removed" in result.err
+
+
+def test_remove_lists_no_unchanged_file(kit: Kit, project: Path) -> None:
+    """`spezi remove` lists no file of a copy that stays as it is (spec 000077)."""
+    assert kit.run(project, "add", RULES_REPO, "main").code == 0
+    result = kit.run(project, "remove", RULES_REPO, "--raw")
+    assert result.code == 0, result.out + result.err
+    marked = [line for line in result.out.splitlines() if line[:2] in {"A ", "M ", "D "}]
+    assert not [line for line in marked if "github.com/frederikbeimgraben/spezi/" in line], marked
+    assert all(line.startswith("D ") for line in marked if "example.com" in line), marked

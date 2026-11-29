@@ -49,6 +49,9 @@ class Mark(StrEnum):
 
 
 _LOG: ContextVar[dict[Path, Mark] | None] = ContextVar("changes", default=None)
+_START: ContextVar[dict[Path, bytes | None] | None] = ContextVar("start", default=None)
+_TOUCHED: ContextVar[dict[str, set[Path]] | None] = ContextVar("touched", default=None)
+_STEPS: ContextVar[tuple[str, ...]] = ContextVar("steps", default=())
 
 
 @contextmanager
@@ -60,10 +63,56 @@ def recording() -> Generator[Mapping[Path, Mark]]:
     """
     log: dict[Path, Mark] = {}
     token = _LOG.set(log)
+    start = _START.set({})
+    touched = _TOUCHED.set({})
     try:
         yield log
     finally:
+        _TOUCHED.reset(touched)
+        _START.reset(start)
         _LOG.reset(token)
+
+
+@contextmanager
+def touching(step: str) -> Generator[None]:
+    """Note each file that the block writes as a file of one step, for example a migration.
+
+    Args:
+        step: The name of the step.
+
+    Yields:
+        Nothing.
+    """
+    notes = _TOUCHED.get()
+    if notes is not None:
+        notes.setdefault(step, set())
+    token = _STEPS.set((*_STEPS.get(), step))
+    try:
+        yield
+    finally:
+        _STEPS.reset(token)
+
+
+def quiet_migrations(hints: tuple[str, ...], changed: Callable[[Path], bool]) -> tuple[str, ...]:
+    """Remove each line `migrated: <description>` whose migration changed no file in the end.
+
+    Spec 000282. Call it in the block of `recording()` that ran the migrations.
+
+    Args:
+        hints: The hints of the command.
+        changed: Returns True for a file that the command changed in the end.
+
+    Returns:
+        The hints without the lines of the migrations that changed no file.
+    """
+    notes = _TOUCHED.get() or {}
+    return tuple(
+        h
+        for h in hints
+        if not h.startswith(MIGRATED)
+        or (paths := notes.get(h.removeprefix(MIGRATED))) is None
+        or any(changed(p) for p in paths)
+    )
 
 
 type _Undo = Callable[[], None]
@@ -488,11 +537,24 @@ def replace_tree_all(source: Path, target: Path) -> None:
 def _compare_bytes(path: Path, old: bytes | None, new: bytes | None) -> None:
     """Record the change of a file from its old and its new bytes.
 
+    A file that has its content from the start of the recording again is no change
+    (spec 000077, 000244).
+
     Args:
         path: The file.
         old: The old bytes, or None.
         new: The new bytes, or None.
     """
+    notes = _TOUCHED.get()
+    if notes is not None:
+        for step in _STEPS.get():
+            notes.setdefault(step, set()).add(path.resolve())
+    start = _START.get()
+    first = old if start is None else start.setdefault(path.resolve(), old)
+    log = _LOG.get()
+    if first == new and log is not None:
+        log.pop(path.resolve(), None)
+        return
     match (old, new):
         case (None, None):
             return

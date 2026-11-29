@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from spezi.changes import touching
 from spezi.migrations import (
     m0001_specs_folder,
     m0002_lock_file,
@@ -152,7 +153,8 @@ def migrate_project(history: History, root: Path, ref: str | None) -> tuple[str,
     """
     todo = pending(history, ref)
     for migration in todo:
-        migration.project(root)
+        with touching(migration.description):
+            migration.project(root)
     return tuple(m.description for m in todo)
 
 
@@ -169,5 +171,6 @@ def migrate_copy(history: History, folder: Path, ref: str | None) -> tuple[str, 
     """
     todo = pending(history, ref)
     for migration in todo:
-        migration.copy(folder)
+        with touching(migration.description):
+            migration.copy(folder)
     return tuple(m.description for m in todo)
