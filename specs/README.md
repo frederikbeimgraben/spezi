@@ -360,6 +360,7 @@ specs/
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | approved |
 | [F/cli/update/000302](/specs/requirements/functional/cli/update/000302_update-stops.md) | spezi update stops in four cases | approved |
 | [F/cli/update/000357](/specs/requirements/functional/cli/update/000357_trial-links.md) | The trial copy holds the content behind a link | approved |
+| [F/cli/update/000358](/specs/requirements/functional/cli/update/000358_write-error-rollback.md) | A write error after Run? restores the project | approved |
 | [NF/cli/startup/000095](/specs/requirements/non-functional/cli/startup/000095_load-only-needed-libraries.md) | A command loads only the libraries that it needs | approved |
 | [U/specs/lifecycle/000041](/specs/structures/specs/lifecycle/000041_status-life-cycle.md) | The status of a spec moves from draft to approved, replaced or removed | approved |
 | [U/specs/model/000040](/specs/structures/specs/model/000040_spec-model.md) | A spec has a front matter, a body and links to other specs | approved |
