@@ -26,6 +26,7 @@ program in the same way as the command that writes them:
 | It is the program `spezi` on `PATH`. | `spezi` |
 | It is below `/nix/store/` and it is not the program `spezi` on `PATH`. | `nix run github:frederikbeimgraben/spezi/<commit> --`, with the kit commit of `spezi.lock` |
 | It is a different program. | The absolute path of the program |
+| It runs as a module of Python, `python -m spezi`. | `spezi` |
 
 The words `mcp` or `lsp` follow the command. In the kit itself, the entry in `.mcp.json` stays
 `nix run . -- mcp` (spec 000083).
