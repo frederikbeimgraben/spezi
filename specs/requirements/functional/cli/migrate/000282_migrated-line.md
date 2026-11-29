@@ -2,7 +2,7 @@
 id: "000282"
 title: Each migration that changed a file gives one line
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
