@@ -2,7 +2,7 @@
 id: "000367"
 title: spezi init runs first in a temporary copy
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
@@ -20,9 +20,8 @@ scope:
 # spezi init runs first in a temporary copy
 
 After its questions, `spezi init` must run in a temporary copy of the project, as `spezi update`
-and `spezi add` do (spec 000349). Before `Run?` (spec 000319), the summary must show the answers,
-then the part of the kit (spec 000352) and the changed files (spec 000353). After `Run?`, the
-changes of the copy go into the project (spec 000358).
+and `spezi add` do (spec 000349). Before `Run?` (spec 000319), it must show its summary
+(spec 000368). After `Run?`, the changes of the copy go into the project (spec 000358).
 
 In each trial run, a file of the project that the copy did not get must stay as it is. An example
 is a file that git ignores.
