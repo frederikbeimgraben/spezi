@@ -9,6 +9,8 @@ import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
+import yaml
+
 from spezi.changes import write_text
 from spezi.check import git_numbers
 from spezi.errors import SpeziError
@@ -91,6 +93,22 @@ def _next_number(project: Project) -> str:
     return f"{max((int(n) for n in (*local, *base)), default=0) + 1:06d}"
 
 
+def _scalar(text: str) -> str:
+    """Return a value for the front matter that YAML reads back as the same text (spec 000221).
+
+    Args:
+        text: The value.
+
+    Returns:
+        The text as it is when YAML reads it as the same string, else the text in quotes.
+    """
+    try:
+        same = yaml.safe_load(text) == text and "\n" not in text
+    except yaml.YAMLError:
+        same = False
+    return text if same else json.dumps(text, ensure_ascii=False)
+
+
 def _fill(
     template: str,
     number: str,
@@ -116,9 +134,9 @@ def _fill(
     """
     values = {
         r"^id: .*$": f'id: "{number}"',
-        r"^title: .*$": f"title: {title}",
+        r"^title: .*$": f"title: {_scalar(title)}",
         r"^kind: .*$": f"kind: {kind}",
-        r"^owner: .*$": f"owner: {owner}",
+        r"^owner: .*$": f"owner: {_scalar(owner)}",
         r"^updated: .*$": f"updated: {day}",
     }
     head, sep, body = template.partition("\n---\n")
@@ -132,7 +150,7 @@ def _fill(
     scoped = (
         re.sub(
             r"^scope:(?:\n  - .*)*",
-            lambda _: "scope:" + "".join(f"\n  - {p}" for p in scope),
+            lambda _: "scope:" + "".join(f"\n  - {_scalar(p)}" for p in scope),
             filled,
             count=1,
             flags=re.MULTILINE,
