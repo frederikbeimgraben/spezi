@@ -239,7 +239,7 @@ specs/
 | [F/cli/configure/000268](/specs/requirements/functional/cli/configure/000268_configure-bad-value.md) | spezi configure stops for a bad key or value | approved |
 | [F/cli/configure/000269](/specs/requirements/functional/cli/configure/000269_configure-no-terminal.md) | spezi configure needs a terminal or a key | approved |
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
-| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
+| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | draft |
 | [F/cli/init/000283](/specs/requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
 | [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | replaced |
 | [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
@@ -256,6 +256,7 @@ specs/
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
 | [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
 | [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
+| [F/cli/install/000377](/specs/requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | draft |
 | [F/cli/list/000072](/specs/requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
 | [F/cli/list/000227](/specs/requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
 | [F/cli/list/000228](/specs/requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | approved |
@@ -355,7 +356,7 @@ specs/
 | [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | approved |
 | [F/cli/setup-ide/000089](/specs/requirements/functional/cli/setup-ide/000089_setup-ide.md) | spezi setup-ide adds the language server to Zed or VS Code | approved |
 | [F/cli/setup-ide/000330](/specs/requirements/functional/cli/setup-ide/000330_ide-start.md) | The extension starts spezi lsp | approved |
-| [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | approved |
+| [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | draft |
 | [F/cli/setup-ide/000332](/specs/requirements/functional/cli/setup-ide/000332_zed-languages.md) | Each suffix has its Zed language | approved |
 | [F/cli/setup-ide/000333](/specs/requirements/functional/cli/setup-ide/000333_ide-rewrite.md) | spezi setup-ide writes the whole folder again | approved |
 | [F/cli/setup-ide/000334](/specs/requirements/functional/cli/setup-ide/000334_ide-gitignore.md) | The editor folder goes to .gitignore | approved |
@@ -368,7 +369,7 @@ specs/
 | [F/cli/update/000295](/specs/requirements/functional/cli/update/000295_update-message.md) | spezi update gives one line for each repository | approved |
 | [F/cli/update/000296](/specs/requirements/functional/cli/update/000296_update-transitive-lines.md) | spezi update gives one line for each transitive upstream | approved |
 | [F/cli/update/000297](/specs/requirements/functional/cli/update/000297_update-transitive.md) | spezi update follows the new lock of a direct upstream | approved |
-| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
+| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | draft |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | approved |
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | replaced |
@@ -381,7 +382,7 @@ specs/
 | [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
 | [W/kit/migrations/000203](/specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
-| [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |
+| [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | draft |
 | [W/kit/release/000205](/specs/workflow/kit/release/000205_pr-builds-only.md) | A pull request builds and tests the release | approved |
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary passes | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |

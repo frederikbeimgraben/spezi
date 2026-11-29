@@ -2,9 +2,9 @@
 id: "000331"
 title: server.json holds the program and the suffixes
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
 implementation:
@@ -20,8 +20,9 @@ scope:
 
 # server.json holds the program and the suffixes
 
-`server.json` (spec 000089) must hold `command`, the absolute path of the `spezi` program that
-runs the command, and `suffixes`, the suffixes of `code_suffixes` (spec 000078).
+`server.json` (spec 000089) must hold `command`, the words of the command that starts the
+program (spec 000377) with `lsp` at the end, and `suffixes`, the suffixes of `code_suffixes`
+(spec 000078).
 
 Reason: The extension finds the program and the files to serve without a setting of its own.
 
