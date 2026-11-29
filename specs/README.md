@@ -387,7 +387,7 @@ specs/
 | [F/cli/setup-ide/000335](/specs/requirements/functional/cli/setup-ide/000335_code-install.md) | spezi setup-ide code offers to install the extension | approved |
 | [F/cli/setup-ide/000336](/specs/requirements/functional/cli/setup-ide/000336_zed-install.md) | spezi setup-ide zed tells how to install the extension | approved |
 | [F/cli/setup-ide/000337](/specs/requirements/functional/cli/setup-ide/000337_no-vsix.md) | spezi setup-ide code stops without spezi.vsix | approved |
-| [F/cli/setup-ide/000388](/specs/requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | draft |
+| [F/cli/setup-ide/000388](/specs/requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | approved |
 | [F/cli/show/000071](/specs/requirements/functional/cli/show/000071_show-spec.md) | spezi show prints the full text of a spec | approved |
 | [F/cli/update/000067](/specs/requirements/functional/cli/update/000067_update-copy.md) | spezi update resolves the refs again and replaces the copies | approved |
 | [F/cli/update/000294](/specs/requirements/functional/cli/update/000294_update-include.md) | spezi update keeps include | approved |

@@ -2,7 +2,7 @@
 id: "000388"
 title: The folder of an editor extension has the mode of a new folder
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
