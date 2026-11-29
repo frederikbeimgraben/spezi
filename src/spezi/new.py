@@ -19,6 +19,7 @@ from spezi.project import (
     Kind,
     Project,
     parse_front_matter,
+    user_key,
 )
 from spezi.sections import SCHEMA_DIALECT, is_json, schema_path
 
@@ -55,7 +56,7 @@ def kind_name(kind: str) -> Kind:
 
 
 def _git_owner(project: Project) -> str | None:
-    """Return the login of `git config <forge>.user`, or None.
+    """Return the login of `git config <forge>.user`, or of `spezi.user` without a forge, or None.
 
     Args:
         project: The project.
@@ -65,7 +66,7 @@ def _git_owner(project: Project) -> str | None:
     """
     try:
         out = subprocess.run(
-            ["git", "config", f"{project.config.forge}.user"],
+            ["git", "config", user_key(project.config.forge)],
             cwd=project.root,
             capture_output=True,
             text=True,
@@ -183,7 +184,8 @@ def new(
     if missing:
         raise _NewError(f"scope path {', '.join(map(repr, missing))} does not exist (000009)")
     if login is None:
-        raise _NewError(f"no owner: pass --owner or set git config {project.config.forge}.user")
+        key = user_key(project.config.forge)
+        raise _NewError(f"no owner: pass --owner or set git config {key}")
     template = project.templates_dir / TEMPLATES.get(found, "TEMPLATE.md")
     if not template.is_file():
         raise _NewError(f"{template.relative_to(project.root)} does not exist; run spezi update")

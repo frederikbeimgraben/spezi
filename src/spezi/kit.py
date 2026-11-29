@@ -42,6 +42,7 @@ from spezi.project import (
     kit_rev,
     kit_source,
     read_config,
+    user_key,
 )
 from spezi.refs import for_project, replacements, resolve_replaced
 from spezi.review import broken_references, rules_in
@@ -556,20 +557,33 @@ def gitlab_root_text(root: Path) -> str | None:
             return f"{text.rstrip()}\n\ninclude:\n{GITLAB_INCLUDE}\n".lstrip()
 
 
-def check_forge(root: Path, forge: Forge, ci: bool) -> None:
+def ci_file(forge: Forge | None, ci: bool) -> tuple[str, str] | None:
+    """Return the data file and the target of the CI job, or None without a CI job (spec 000084).
+
+    Args:
+        forge: The forge, or None for no forge.
+        ci: The switch `ci` of `[features]`.
+
+    Returns:
+        The name of the data file and the path of the CI file, or None.
+    """
+    return CI_FILES[forge] if ci and forge is not None else None
+
+
+def check_forge(root: Path, forge: Forge | None, ci: bool) -> None:
     """Fail before a change when the kit cannot write its CI file for a forge.
 
     With the switch `ci` off, the kit does not read `.gitlab-ci.yml` (spec 000084).
 
     Args:
         root: The root of the project.
-        forge: The forge.
+        forge: The forge, or None for no forge.
         ci: The switch `ci` of `[features]`.
 
     Raises:
         KitError: The forge is unknown, or `.gitlab-ci.yml` cannot get the include.
     """
-    if forge not in CI_FILES:
+    if forge is not None and forge not in CI_FILES:
         raise KitError(f"spezi.toml: forge {forge!r} must be github, gitlab or codeberg")
     if forge == Forge.GITLAB and ci:
         gitlab_root_text(root)
@@ -603,7 +617,7 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
     """
     forge = project.config.forge
     check_forge(project.root, forge, project.config.on("ci"))
-    data_name, target = CI_FILES[forge]
+    job = ci_file(forge, project.config.on("ci"))
     config = project.config
     root_text = (
         gitlab_root_text(project.root) if forge == Forge.GITLAB and config.on("ci") else None
@@ -617,10 +631,10 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
                 project.root / ".claude" / "skills" / skill.name,
             )
     branch = config.base_ref.removeprefix("origin/")
-    if config.on("ci"):
+    if job is not None:
         write_text(
-            project.root / target,
-            package_data(data_name).replace("{ref}", ref).replace("{branch}", branch),
+            project.root / job[1],
+            package_data(job[0]).replace("{ref}", ref).replace("{branch}", branch),
         )
     if root_text is not None:
         write_text(project.root / GITLAB_ROOT, root_text)
@@ -1095,18 +1109,18 @@ class Start:
     """The answers of the questions of `init` (spec 000085).
 
     Attributes:
-        forge: The forge.
+        forge: The forge, or None for no forge (spec 000316).
         base_ref: The base branch.
         code_dirs: The folders with code.
         code_suffixes: The file types of the code.
         features: The parts of the kit that are on.
-        owner: The login to write to `git config --local <forge>.user`, or empty.
+        owner: The login to write to `git config --local` (spec 000316), or empty.
         repo: The full name of the project, or empty (spec 000092).
         transitive: The transitive upstreams of the kit to copy (spec 000092).
         lines: The files that get their missing line (spec 000363).
     """
 
-    forge: Forge
+    forge: Forge | None
     base_ref: str
     code_dirs: tuple[str, ...]
     code_suffixes: tuple[str, ...]
@@ -1117,18 +1131,18 @@ class Start:
     lines: tuple[str, ...] = ()
 
 
-def _owner_known(root: Path, forge: Forge) -> bool:
-    """Return True when git knows the login of the user on a forge.
+def _owner_known(root: Path, forge: Forge | None) -> bool:
+    """Return True when git knows the login of the user (spec 000316).
 
     Args:
         root: The root of the project.
-        forge: The forge.
+        forge: The forge, or None for no forge.
 
     Returns:
-        True when `git config <forge>.user` has a value.
+        True when `git config <forge>.user`, or `spezi.user` without a forge, has a value.
     """
     try:
-        return bool(run_command("git", "config", f"{forge}.user", cwd=root).strip())
+        return bool(run_command("git", "config", user_key(forge), cwd=root).strip())
     except KitError:
         return False
 
@@ -1185,13 +1199,8 @@ def _ask_start(
     Raises:
         KitError: The forge is unknown without a terminal.
     """
-    try:
-        detected = forge or _detect_forge(root)
-    except KitError:
-        if not ask.interactive:
-            raise
-        detected = None
-    found = forge or Forge(ask.select("Forge?", FORGES, detected))
+    features = _features_answer(ask)
+    found = forge or (_forge_answer(root, ask) if "ci" in features else None)
     base = ask.text(
         "Base branch (base_ref)?", _remote_base(root), lambda t: None if t else "type a branch"
     )
@@ -1211,12 +1220,12 @@ def _ask_start(
     ).strip()
     offered = tuple(sorted(r for r in (kit_lock or {}) if r not in (repo, KIT_REPO)))
     transitive = _ask_transitive(ask, KIT_REPO, offered, recursive)
+    place = "" if found is None else f" on {found}"
     owner = (
         ""
         if _owner_known(root, found)
-        else ask.text(f"Your login on {found}, the owner of new specs (empty: none)?", "")
+        else ask.text(f"Your login{place}, the owner of new specs (empty: none)?", "")
     )
-    features = _features_answer(ask)
     return Start(
         found,
         base,
@@ -1230,6 +1239,40 @@ def _ask_start(
     )
 
 
+def _forge_answer(root: Path, ask: Ask) -> Forge:
+    """Ask for the forge, with the forge of `git remote origin` as proposal (spec 000287).
+
+    Args:
+        root: The root of the project.
+        ask: The questions.
+
+    Returns:
+        The forge.
+
+    Raises:
+        KitError: The forge is unknown without a terminal.
+    """
+    detected = detected_forge(root)
+    if detected is None and not ask.interactive:
+        _detect_forge(root)
+    return Forge(ask.select("Forge?", FORGES, detected))
+
+
+def detected_forge(root: Path) -> Forge | None:
+    """Return the forge of the host of `git remote origin`, or None (spec 000287).
+
+    Args:
+        root: The root of the project.
+
+    Returns:
+        `github`, `gitlab`, `codeberg`, or None for an unknown host.
+    """
+    try:
+        return _detect_forge(root)
+    except KitError:
+        return None
+
+
 def answer_lines(start: Start) -> tuple[str, ...]:
     """Return the answers of the questions of `init` for the summary (spec 000320).
 
@@ -1240,14 +1283,14 @@ def answer_lines(start: Start) -> tuple[str, ...]:
         The lines.
     """
     return (
-        f"forge = {start.forge}",
+        f"forge = {start.forge or '-'}",
         f"base_ref = {start.base_ref}",
         f"code_dirs = {', '.join(start.code_dirs) or '-'}",
         f"code_suffixes = {', '.join(start.code_suffixes) or '-'}",
         f"repo = {start.repo or '-'}",
         f"transitive = {', '.join(start.transitive) or '-'}",
         f"features on = {', '.join(start.features) or '-'}",
-        *((f"git config --local {start.forge}.user {start.owner}",) if start.owner else ()),
+        *((f"git config --local {user_key(start.forge)} {start.owner}",) if start.owner else ()),
         *(f"add the line {_LINE[name][0]} to {name}" for name in start.lines),
     )
 
@@ -1260,7 +1303,7 @@ def _write_start(root: Path, start: Start) -> None:
         start: The answers.
     """
     values: tuple[tuple[str, Value], ...] = (
-        ("forge", start.forge),
+        *((("forge", start.forge),) if start.forge is not None else ()),
         ("base_ref", start.base_ref),
         ("code_dirs", start.code_dirs),
         ("code_suffixes", start.code_suffixes),
@@ -1271,7 +1314,7 @@ def _write_start(root: Path, start: Start) -> None:
 
 
 def set_owner(root: Path, start: Start) -> None:
-    """Write the login of the answers to `git config --local <forge>.user`.
+    """Write the login of the answers to `git config --local` (spec 000316).
 
     Args:
         root: The root of the project.
@@ -1279,7 +1322,7 @@ def set_owner(root: Path, start: Start) -> None:
     """
     if start.owner:
         with suppress(KitError):
-            run_command("git", "config", "--local", f"{start.forge}.user", start.owner, cwd=root)
+            run_command("git", "config", "--local", user_key(start.forge), start.owner, cwd=root)
 
 
 def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
@@ -1305,7 +1348,7 @@ def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
             for p in sorted(skill.rglob("*"))
             if p.is_file()
         ),
-        *((CI_FILES[start.forge][1],) if "ci" in start.features else ()),
+        *(job[1] for job in (ci_file(start.forge, "ci" in start.features),) if job is not None),
     )
     servers = cast("dict[str, object]", read_mcp(root / ".mcp.json").get("mcpServers", {}))
     mcp = (".mcp.json",) if "mcp" in start.features and MCP_NAME in servers else ()
@@ -1381,7 +1424,13 @@ def write_init(root: Path, plan: InitPlan) -> Project:
         The project.
     """
     start = plan.start
-    write_text(root / CONFIG_NAME, package_data(CONFIG_NAME).replace("{forge}", start.forge))
+    template = package_data(CONFIG_NAME)
+    write_text(
+        root / CONFIG_NAME,
+        template.replace('forge = "{forge}"\n', "")
+        if start.forge is None
+        else template.replace("{forge}", start.forge),
+    )
     _write_start(root, start)
     _add_lines(root, start.lines)
     (root / "specs").mkdir(exist_ok=True)

@@ -228,7 +228,7 @@ specs/
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
 | [F/cli/check/000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
-| [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | draft |
+| [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
 | [F/cli/configure/000266](/specs/requirements/functional/cli/configure/000266_menu-discard.md) | discard and Ctrl+C stop without a change | approved |
@@ -282,7 +282,7 @@ specs/
 | [F/cli/new/000220](/specs/requirements/functional/cli/new/000220_new-number.md) | spezi new gives the next free number | approved |
 | [F/cli/new/000221](/specs/requirements/functional/cli/new/000221_new-keys.md) | spezi new fills the front matter | approved |
 | [F/cli/new/000222](/specs/requirements/functional/cli/new/000222_new-scope.md) | spezi new needs a scope that exists | approved |
-| [F/cli/new/000223](/specs/requirements/functional/cli/new/000223_new-owner.md) | spezi new takes the owner from the option or from git | draft |
+| [F/cli/new/000223](/specs/requirements/functional/cli/new/000223_new-owner.md) | spezi new takes the owner from the option or from git | approved |
 | [F/cli/new/000224](/specs/requirements/functional/cli/new/000224_new-schema.md) | spezi new writes a schema for a JSON protocol | approved |
 | [F/cli/new/000225](/specs/requirements/functional/cli/new/000225_new-mcp-scope.md) | The MCP tool new takes the scope as a list | approved |
 | [F/cli/output/000076](/specs/requirements/functional/cli/output/000076_formatted-output.md) | spezi formats its output for a terminal | approved |
@@ -312,7 +312,7 @@ specs/
 | [F/cli/questions/000313](/specs/requirements/functional/cli/questions/000313_no-terminal.md) | Without a terminal, each question takes its proposal | approved |
 | [F/cli/questions/000314](/specs/requirements/functional/cli/questions/000314_risk-stops.md) | A question with a risk stops a command without a terminal | approved |
 | [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
-| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | draft |
+| [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
@@ -335,11 +335,11 @@ specs/
 | [F/cli/search/000073](/specs/requirements/functional/cli/search/000073_search-specs.md) | spezi search finds rules by a text | approved |
 | [F/cli/search/000231](/specs/requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
 | [F/cli/search/000232](/specs/requirements/functional/cli/search/000232_queries-no-write.md) | A query writes no file | approved |
-| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | draft |
+| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | approved |
 | [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | approved |
 | [F/cli/settings/000253](/specs/requirements/functional/cli/settings/000253_template-no-comment.md) | The template of spezi.toml has no comment | approved |
 | [F/cli/settings/000254](/specs/requirements/functional/cli/settings/000254_old-comments.md) | A migration removes the comments of an old template | approved |
-| [F/cli/settings/000255](/specs/requirements/functional/cli/settings/000255_bad-settings.md) | A bad setting stops each command | draft |
+| [F/cli/settings/000255](/specs/requirements/functional/cli/settings/000255_bad-settings.md) | A bad setting stops each command | approved |
 | [F/cli/settings/000256](/specs/requirements/functional/cli/settings/000256_no-switch.md) | The index, the copies and the templates have no switch | approved |
 | [F/cli/settings/000257](/specs/requirements/functional/cli/settings/000257_write-only-on.md) | A command writes only the parts that are on | approved |
 | [F/cli/settings/000258](/specs/requirements/functional/cli/settings/000258_remove-off.md) | spezi install removes the parts that are off | approved |

@@ -87,6 +87,32 @@ def test_the_menu_discards_the_changes(kit: Kit, project: Path) -> None:
     assert (project / "spezi.toml").read_text(encoding="utf-8") == before
 
 
+def test_configure_none_turns_ci_off(kit: Kit, project: Path) -> None:
+    """The forge `none` removes `forge` and sets `features.ci` to `false` (spec 000086)."""
+    script = Script(["forge = github", "none", "save"])
+    with inside(kit.env, project):
+        assert configure(Project.open(project), script)
+    config = _config(project)
+    assert "forge" not in config
+    assert config["features"]["ci"] is False  # type: ignore[index]
+
+
+def test_configure_asks_the_forge_for_ci(kit: Kit, project: Path) -> None:
+    """To switch on ci without a forge, the menu first asks for the forge (spec 000086)."""
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace('forge = "github"\n', "").replace("ci = true", "ci = false"), encoding="utf-8"
+    )
+    script = Script(["features.ci = false", "codeberg", "save"])
+    with inside(kit.env, project):
+        assert configure(Project.open(project), script)
+    assert "Forge?" in script.asked
+    config = _config(project)
+    assert config["forge"] == "codeberg"
+    assert config["features"]["ci"] is True  # type: ignore[index]
+
+
 def test_remove_deletes_the_copy(kit: Kit, project: Path) -> None:
     """Remove deletes the table, the copy and the entry in spezi.lock."""
     assert kit.run(project, "add", RULES_REPO, "main").code == 0

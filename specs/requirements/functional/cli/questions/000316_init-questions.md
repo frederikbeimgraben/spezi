@@ -2,7 +2,7 @@
 id: "000316"
 title: The questions of spezi init
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

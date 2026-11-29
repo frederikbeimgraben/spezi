@@ -16,7 +16,7 @@ from tomlkit.items import Table
 
 from spezi.changes import write_text
 from spezi.errors import SpeziError
-from spezi.project import FEATURES, FORGES, Config, ConfigError, config_file, read_config
+from spezi.project import FEATURES, FORGES, Config, ConfigError, config_file, project_config
 
 type Value = str | int | bool | tuple[str, ...]
 
@@ -29,6 +29,10 @@ SIMPLE: Mapping[str, str] = {
     "max_elements": "number",
     **{f"features.{name}": "switch" for name in FEATURES},
 }
+
+
+NO_FORGE = "none"
+"""The value of `forge` in the menu of `spezi configure` for no forge (spec 000086)."""
 
 
 class SettingError(SpeziError):
@@ -109,7 +113,7 @@ def current(config: Config, key: str) -> Value:
         case "max_elements", _, _:
             return config.max_elements
         case "forge", _, _:
-            return config.forge
+            return config.forge or NO_FORGE
         case "repo", _, _:
             return config.repo
         case _:
@@ -150,7 +154,7 @@ def _validate(text: str) -> None:
         path = Path(tmp) / "spezi.toml"
         path.write_text(text, encoding="utf-8")
         try:
-            read_config(path)
+            project_config(path)
         except ConfigError as error:
             raise SettingError(str(error)) from error
 

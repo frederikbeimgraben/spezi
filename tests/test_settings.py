@@ -8,6 +8,7 @@ import pytest
 from conftest import RULES_REPO, Kit
 
 from spezi.agents import END, marker_error
+from spezi.project import Project
 
 BEGIN = "<!-- spezi:begin (written by spezi install, do not edit) -->"
 
@@ -129,3 +130,37 @@ def test_check_finds_a_block_that_is_not_current(kit: Kit, project: Path) -> Non
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert "AGENTS.md:1: the rules for agents are not current" in result.out
+
+
+def _no_forge(project: Path, ci: str) -> None:
+    """Remove `forge` from `spezi.toml` and set the switch `ci`.
+
+    Args:
+        project: The root of the project.
+        ci: `true` or `false`.
+    """
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace('forge = "github"\n', "").replace("ci = true", f"ci = {ci}"), encoding="utf-8"
+    )
+
+
+def test_ci_without_forge_stops_each_command(kit: Kit, project: Path) -> None:
+    """`features.ci = true` without `forge` stops each command with code 1 (spec 000255)."""
+    _no_forge(project, "true")
+    for args in (("check", "--raw"), ("list", "--raw")):
+        result = kit.run(project, *args)
+        assert result.code == 1
+        assert result.err == (
+            "spezi: spezi.toml: features.ci needs a forge; set forge or features.ci = false\n"
+        )
+
+
+def test_a_missing_forge_is_no_forge(kit: Kit, project: Path) -> None:
+    """Without `forge` and with `ci` off, the project has no forge (spec 000078)."""
+    _no_forge(project, "false")
+    assert Project.open(project).config.forge is None
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert not (project / ".github/workflows/spezi.yml").exists()
