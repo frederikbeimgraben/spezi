@@ -2,7 +2,7 @@
 id: "000377"
 title: The entries of the servers use the way the program started
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:

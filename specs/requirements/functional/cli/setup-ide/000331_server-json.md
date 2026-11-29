@@ -2,7 +2,7 @@
 id: "000331"
 title: server.json holds the program and the suffixes
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:

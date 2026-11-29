@@ -17,7 +17,7 @@ import {
 
 /** The content of `.vscode/spezi/server.json`. */
 interface Server {
-  readonly command: string;
+  readonly command: readonly string[];
   readonly suffixes: readonly string[];
 }
 
@@ -60,7 +60,7 @@ const server = (root: string): Server => {
   try {
     return JSON.parse(readFileSync(join(root, ".vscode", "spezi", "server.json"), "utf8")) as Server;
   } catch {
-    return { command: "spezi", suffixes: [] };
+    return { command: ["spezi", "lsp"], suffixes: [] };
   }
 };
 
@@ -86,11 +86,9 @@ export const activate = async (context: ExtensionContext): Promise<void> => {
     return;
   }
   const config = server(root);
-  const serverOptions: ServerOptions = {
-    command: onPath() ?? config.command,
-    args: ["lsp"],
-    options: { cwd: root },
-  };
+  const found = onPath();
+  const [command = "spezi", ...args] = found === undefined ? config.command : [found, "lsp"];
+  const serverOptions: ServerOptions = { command, args, options: { cwd: root } };
   const clientOptions: LanguageClientOptions = { documentSelector: selector(config.suffixes) };
   client = new LanguageClient("spezi", "spezi", serverOptions, clientOptions);
   context.subscriptions.push(client);
