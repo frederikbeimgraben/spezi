@@ -53,13 +53,12 @@ def test_a_write_error_restores_each_file(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_a_failed_init_restores_the_project(kit: Kit, empty: Path) -> None:
-    """An error after Run? leaves the project as before, and the error says so (spec 000362)."""
+    """An error of init leaves the project as before (spec 000362, 000367)."""
     (empty / ".mcp.json").write_text("[]\n", encoding="utf-8")
     (empty / ".gitignore").write_text("build/\n", encoding="utf-8")
     before = {p.relative_to(empty) for p in empty.rglob("*") if ".git" not in p.parts}
     result = kit.run(empty, "init", "--forge", "github", "--raw")
     assert result.code == 1
-    assert result.err.strip().endswith("; no file changed"), result.err
     assert ".mcp.json" in result.err
     assert {p.relative_to(empty) for p in empty.rglob("*") if ".git" not in p.parts} == before
     assert (empty / ".gitignore").read_text(encoding="utf-8") == "build/\n"

@@ -43,14 +43,25 @@ from spezi.ask import Ask, CancelledError, asker
 from spezi.changes import MIGRATED, Mark, lines, recording, repos_first, undoing
 from spezi.check import run, summary
 from spezi.configure import configure, set_value
-from spezi.devshell import init_flake, update_flake
+from spezi.devshell import init_flake, track_flake, update_flake
 from spezi.errors import SpeziError
 from spezi.install import install
-from spezi.kit import KitError, add, init, remove, update
+from spezi.kit import (
+    InitPlan,
+    KitError,
+    Start,
+    add,
+    answer_lines,
+    planned_init,
+    remove,
+    set_owner,
+    update,
+    write_init,
+)
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import summary_lines
-from spezi.trial import apply, differences, trial_copy
+from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, table
 
@@ -530,27 +541,78 @@ def _restoring[T](steps: Callable[[], T]) -> T:
         raise _RestoredError(f"{_os_text(error)}; no file changed") from error
 
 
-def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]:
-    """Run `spezi init` and `spezi install` (spec 000362).
+def init_project(
+    root: Path, forge: Forge | None, ask: Ask, recursive: bool = False
+) -> tuple[Project, tuple[str, ...]]:
+    """Run `spezi init` and `spezi install` first in a temporary copy (spec 000367).
+
+    After `Run?`, the changes go into the project. An error then restores it (spec 000362).
 
     Args:
-        args: The parsed command line.
+        root: The root of the project.
+        forge: The forge of `--forge`, or None.
         ask: The questions.
+        recursive: True for `-r`.
 
     Returns:
         The project and the hints.
+
+    Raises:
+        CancelledError: The user answers no to `Run?`.
     """
-    project, commit, kept = init(
-        Path(args.dir),
-        None if args.forge is None else Forge(args.forge),
-        ask,
-        args.recursive,
-    )
-    return project, (
-        *kept,
-        *init_flake(project.root, commit, project.config.features),
-        *install(project),
-    )
+    with planned_init(root, forge, ask, recursive) as plan, trial_copy(root) as trial:
+        hints = _restoring(lambda: _trial_init(trial.root, plan))
+        changes = differences(root, trial)
+        ask.show(
+            "\n".join(
+                (
+                    *answer_lines(plan.start),
+                    "",
+                    summary_lines(
+                        Project.open(root), Project.open(trial.root), (KIT_REPO,), changes
+                    ),
+                )
+            )
+        )
+        if not ask.confirm("Run?", True):
+            raise CancelledError("cancelled; no file changed")
+        _restoring(lambda: _take_init(root, trial, changes, plan.start))
+    return Project.open(root), hints
+
+
+def _trial_init(root: Path, plan: InitPlan) -> tuple[str, ...]:
+    """Run `spezi init` and `spezi install` in the trial copy, without a record of the changes.
+
+    Args:
+        root: The root of the trial copy.
+        plan: The plan of `init`.
+
+    Returns:
+        The hints.
+    """
+    with recording():
+        copy = write_init(root, plan)
+        hints = (
+            *plan.kept,
+            *init_flake(root, plan.commit, copy.config.features),
+            *install(copy),
+        )
+        run(Project.open(root), write=True)
+    return hints
+
+
+def _take_init(root: Path, trial: Trial, changes: tuple[Change, ...], start: Start) -> None:
+    """Write the changes of the trial run of `init` into the project, and tell git.
+
+    Args:
+        root: The root of the project.
+        trial: The trial copy.
+        changes: The changes of the copy.
+        start: The answers.
+    """
+    apply(root, trial, changes)
+    set_owner(root, start)
+    track_flake(root, tuple(rel for mark, rel in changes if mark == Mark.ADDED))
 
 
 def _remove(project: Project, repo: str) -> tuple[str, tuple[str, ...]]:
@@ -600,8 +662,12 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             hints = install(project)
             return _check(True, mode, log, ("installed", hints), project.root)
         case _Command.INIT:
-            ask = _ask(args, mode)
-            project, hints = _restoring(lambda: _init(args, ask))
+            project, hints = init_project(
+                Path(args.dir),
+                None if args.forge is None else Forge(args.forge),
+                _ask(args, mode),
+                args.recursive,
+            )
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.UPDATE:
