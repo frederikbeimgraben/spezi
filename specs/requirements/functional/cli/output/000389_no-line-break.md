@@ -17,8 +17,8 @@ scope:
 In the formatted output (spec 000076), the program must write each line in one piece. This
 applies also to a line that is wider than the terminal. The terminal breaks the line.
 
-Reason: A line of an error or of a warning starts with `<path>:<line>:` (spec 000077). When the program breaks
-the line, the second part has no path. An editor or a terminal then does not find the place,
-and a copy of the line gives two lines.
+Reason: A line of an error or of a warning starts with `<path>:<line>:` (spec 000077). When the
+program breaks the line, the second part has no path. An editor or a terminal then does not find
+the place, and a copy of the line gives two lines.
 
 Test: `tests/test_output.py`.
