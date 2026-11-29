@@ -8,6 +8,7 @@ updated: 2026-11-28
 tests:
   - tests/test_check.py:test_check_gives_the_line
   - tests/test_check.py:test_check_gives_the_line_of_the_key
+  - tests/test_check.py:test_check_gives_the_line_of_a_missing_rule_and_line_1_for_the_keys
 implementation:
   - src/spezi/agents.py
   - src/spezi/check.py
