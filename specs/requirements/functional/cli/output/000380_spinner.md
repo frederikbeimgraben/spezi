@@ -34,7 +34,6 @@ The steps and their text:
 | Fetch the history of the kit | `reading the history of <kit repo>` |
 | Read the tags | `reading the tags of <repo>` |
 | Read the default branch | `reading the default branch of <repo>` |
-| Find out if a repository exists | `looking for <repo>` |
 
 The spinner must show these frames in turn:
 
