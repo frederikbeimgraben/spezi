@@ -10,7 +10,7 @@ from typing import cast
 from conftest import RULES_REPO, Kit, git, write_rule
 
 from spezi.kit import chosen_include, copy_rules, folder_choices, write_repo
-from spezi.project import Project
+from spezi.project import KIT_REPO, Project
 
 KIT = "specs/.upstream/github.com/frederikbeimgraben/spezi"
 
@@ -212,6 +212,22 @@ def test_add_copies_an_own_folder_that_include_names(kit: Kit, project: Path) ->
         assert (copy / "style/python/naming/000001_snake-case.md").is_file()
     finally:
         git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
+
+
+def test_a_ref_that_git_cannot_find_gives_one_line(kit: Kit, project: Path) -> None:
+    """A short commit or a missing branch stops `add` and `update` with one line (spec 000379)."""
+    before = (project / "spezi.toml").read_text(encoding="utf-8")
+    short = kit.rules_rev[:7]
+    added = kit.run(project, "add", RULES_REPO, short, "-y", "--raw")
+    assert added.code == 1
+    assert added.err == (
+        f"spezi: {RULES_REPO} has no ref {short!r}; give a tag, a branch or a full commit:"
+        f" spezi add {RULES_REPO} <ref>\n"
+    )
+    updated = kit.run(project, "update", "kit", "gone-branch", "-y", "--raw")
+    assert updated.code == 1
+    assert f"spezi update {KIT_REPO} <ref>" in updated.err
+    assert (project / "spezi.toml").read_text(encoding="utf-8") == before
 
 
 def test_add_stops_for_a_repository_in_the_settings(kit: Kit, project: Path) -> None:
