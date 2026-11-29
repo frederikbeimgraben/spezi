@@ -2,7 +2,7 @@
 id: "000029"
 title: A protocol has a complete example
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
