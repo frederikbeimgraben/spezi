@@ -227,7 +227,7 @@ specs/
 | [F/cli/check/000338](/specs/requirements/functional/cli/check/000338_ste-not-copies.md) | The check of ASD-STE100 skips the copies | approved |
 | [F/cli/check/000339](/specs/requirements/functional/cli/check/000339_ste-switch.md) | ste = false turns off the check of ASD-STE100 | approved |
 | [F/cli/check/000340](/specs/requirements/functional/cli/check/000340_ste-prose.md) | The check of ASD-STE100 reads only the prose | approved |
-| [F/cli/check/000341](/specs/requirements/functional/cli/check/000341_ste-words.md) | A word and a sentence have fixed limits | draft |
+| [F/cli/check/000341](/specs/requirements/functional/cli/check/000341_ste-words.md) | A word and a sentence have fixed limits | approved |
 | [F/cli/check/000342](/specs/requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [F/cli/check/000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |

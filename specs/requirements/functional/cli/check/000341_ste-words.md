@@ -2,7 +2,7 @@
 id: "000341"
 title: A word and a sentence have fixed limits
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
