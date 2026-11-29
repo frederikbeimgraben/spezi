@@ -270,6 +270,7 @@ specs/
 | [F/cli/mcp/000234](/specs/requirements/functional/cli/mcp/000234_mcp-configure.md) | The MCP tool configure takes a key and a value | approved |
 | [F/cli/mcp/000235](/specs/requirements/functional/cli/mcp/000235_mcp-read-only-tools.md) | Five MCP tools write no file | approved |
 | [F/cli/mcp/000236](/specs/requirements/functional/cli/mcp/000236_mcp-plain.md) | The MCP server returns plain text | approved |
+| [F/cli/mcp/000359](/specs/requirements/functional/cli/mcp/000359_mcp-one-write.md) | The MCP server runs one writing tool at a time | approved |
 | [F/cli/migrate/000081](/specs/requirements/functional/cli/migrate/000081_migrations.md) | spezi migrates a project and its copies to a new kit | approved |
 | [F/cli/migrate/000278](/specs/requirements/functional/cli/migrate/000278_migration-once.md) | A migration changes only the old format | approved |
 | [F/cli/migrate/000279](/specs/requirements/functional/cli/migrate/000279_migration-order.md) | A command runs each migration that a ref does not hold | approved |
@@ -361,6 +362,7 @@ specs/
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | approved |
 | [F/cli/update/000302](/specs/requirements/functional/cli/update/000302_update-stops.md) | spezi update stops in four cases | approved |
 | [F/cli/update/000357](/specs/requirements/functional/cli/update/000357_trial-links.md) | The trial copy holds the content behind a link | approved |
+| [F/cli/update/000358](/specs/requirements/functional/cli/update/000358_write-error-rollback.md) | A write error after Run? restores the project | approved |
 | [NF/cli/startup/000095](/specs/requirements/non-functional/cli/startup/000095_load-only-needed-libraries.md) | A command loads only the libraries that it needs | approved |
 | [U/specs/lifecycle/000041](/specs/structures/specs/lifecycle/000041_status-life-cycle.md) | The status of a spec moves from draft to approved, replaced or removed | approved |
 | [U/specs/model/000040](/specs/structures/specs/model/000040_spec-model.md) | A spec has a front matter, a body and links to other specs | approved |
