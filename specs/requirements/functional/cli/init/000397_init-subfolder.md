@@ -2,9 +2,12 @@
 id: "000397"
 title: spezi init below the root of git turns the CI job off
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_questions.py:test_init_in_a_subfolder_turns_ci_off
+  - tests/test_questions.py:test_init_in_a_subfolder_does_not_offer_ci
 implementation:
   - src/spezi/kit.py
 scope:
