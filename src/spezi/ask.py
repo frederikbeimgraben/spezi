@@ -96,18 +96,33 @@ def _validator(check: Check) -> Callable[[str], str | bool]:
     return lambda text: check(text) or True
 
 
-def _answer[T](value: T | None) -> T:
-    """Return the answer of questionary, or stop after Ctrl+C.
+class _Question[T](Protocol):
+    """A question of questionary."""
+
+    def ask(self) -> T | None:
+        """Ask the question.
+
+        Returns:
+            The answer, or None after Ctrl+C.
+        """
+
+
+def _answer[T](question: _Question[T]) -> T:
+    """Ask a question of questionary, and stop after Ctrl+C or Ctrl+D (spec 000315).
 
     Args:
-        value: The answer, or None after Ctrl+C.
+        question: The question.
 
     Returns:
         The answer.
 
     Raises:
-        CancelledError: The user pressed Ctrl+C.
+        CancelledError: The user pressed Ctrl+C or Ctrl+D.
     """
+    try:
+        value = question.ask()
+    except EOFError:
+        value = None
     if value is None:
         raise CancelledError("cancelled; no file changed")
     return value
@@ -144,7 +159,7 @@ class _Questions:
         return _answer(
             questionary.select(
                 message, choices=list(choices), default=default if default in choices else None
-            ).ask()
+            )
         )
 
     def checkbox(self, message: str, choices: tuple[tuple[str, bool], ...]) -> tuple[str, ...]:
@@ -162,7 +177,7 @@ class _Questions:
                 questionary.checkbox(
                     message,
                     choices=[questionary.Choice(name, checked=on) for name, on in choices],
-                ).ask()
+                )
             )
         )
 
@@ -177,7 +192,7 @@ class _Questions:
         Returns:
             The answer.
         """
-        return _answer(questionary.confirm(message, default=default).ask())
+        return _answer(questionary.confirm(message, default=default))
 
     def text(self, message: str, default: str, check: Check | None = None) -> str:
         """Ask for a text.
@@ -195,7 +210,7 @@ class _Questions:
                 message,
                 default=default,
                 validate=_validator(check) if check else None,
-            ).ask()
+            )
         )
 
 
