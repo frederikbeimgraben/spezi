@@ -2,10 +2,11 @@
 id: "000078"
 title: spezi.toml holds the settings of the spezi command
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_configure.py:test_a_file_type_without_a_dot_stops_each_command
   - tests/test_settings.py:test_a_bad_setting_stops_each_command
   - tests/test_settings.py:test_init_writes_the_settings_without_comments
   - tests/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command

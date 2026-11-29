@@ -354,7 +354,7 @@ specs/
 | [F/cli/search/000073](/specs/requirements/functional/cli/search/000073_search-specs.md) | spezi search finds rules by a text | approved |
 | [F/cli/search/000231](/specs/requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
 | [F/cli/search/000232](/specs/requirements/functional/cli/search/000232_queries-no-write.md) | A query writes no file | approved |
-| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | draft |
+| [F/cli/settings/000078](/specs/requirements/functional/cli/settings/000078_settings.md) | spezi.toml holds the settings of the spezi command | approved |
 | [F/cli/settings/000084](/specs/requirements/functional/cli/settings/000084_feature-switches.md) | spezi.toml switches the optional parts of the kit on and off | approved |
 | [F/cli/settings/000253](/specs/requirements/functional/cli/settings/000253_template-no-comment.md) | The template of spezi.toml has no comment | approved |
 | [F/cli/settings/000254](/specs/requirements/functional/cli/settings/000254_old-comments.md) | A migration removes the comments of an old template | approved |

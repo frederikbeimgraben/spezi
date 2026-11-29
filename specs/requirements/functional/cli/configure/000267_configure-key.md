@@ -6,6 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_configure.py:test_a_number_takes_only_the_digits_0_to_9
+  - tests/test_configure.py:test_a_number_can_be_the_highest_number_of_toml
+  - tests/test_configure.py:test_configure_checks_the_form_of_a_value
   - tests/test_configure.py:test_configure_sets_a_switch
 implementation:
   - src/spezi/configure.py
