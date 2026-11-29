@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 from pathlib import Path
@@ -417,3 +418,20 @@ def test_a_copy_with_a_rule_that_is_not_utf8_gives_an_error(kit: Kit, project: P
     assert f"{relative}:" in result.out
     assert "not UTF-8 (000009)" in result.out
     assert "Traceback" not in result.err
+
+
+def test_check_without_git_reads_all_markdown_files(
+    kit: Kit, project: Path, tmp_path: Path
+) -> None:
+    """Without git, check reads each Markdown file outside a hidden folder (spec 000385)."""
+    (project / "notes.md").write_text("See (spec 000999).\n", encoding="utf-8")
+    (project / ".hidden").mkdir()
+    (project / ".hidden/notes.md").write_text("See (spec 000998).\n", encoding="utf-8")
+    empty = tmp_path / "no-git"
+    empty.mkdir()
+    no_git = dataclasses.replace(kit, env={**kit.env, "PATH": str(empty)})
+    result = no_git.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "notes.md:1:" in result.out
+    assert "000998" not in result.out
+    assert "git not found; checked all Markdown files" in result.err
