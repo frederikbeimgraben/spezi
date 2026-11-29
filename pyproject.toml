@@ -19,7 +19,6 @@ dependencies = [
 
 [project.scripts]
 spezi = "spezi.cli:main"
-specs = "spezi.cli:main"
 
 [build-system]
 requires = ["setuptools>=77", "setuptools-scm>=8"]

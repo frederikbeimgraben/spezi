@@ -2,16 +2,11 @@
 id: "000293"
 title: An older program stops the command
 kind: functional
-status: approved
+status: replaced
 owner: frederikbeimgraben
-updated: 2026-11-28
-tests:
-  - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
-implementation:
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+updated: 2026-11-29
+replaced_by:
+  - "000375"
 scope:
   - src/spezi/
 ---

@@ -279,7 +279,7 @@ def test_migration_8_removes_the_flake_switches(tmp_path: Path) -> None:
 
 
 def test_an_older_program_stops_the_command(kit: Kit, project: Path, tmp_path: Path) -> None:
-    """Install, update and add stop for a program older than the kit in the lock (spec 000293)."""
+    """Install, update and add stop for a program older than the kit in the lock (spec 000375)."""
     newer = tmp_path / "kit"
     git(tmp_path, "clone", "-q", str(kit.source), str(newer), env=kit.env)
     git(newer, "commit", "-q", "--allow-empty", "-m", "newer", env=kit.env)

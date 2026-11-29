@@ -260,7 +260,7 @@ specs/
 | [F/cli/install/000290](/specs/requirements/functional/cli/install/000290_mcp-json-stop.md) | spezi install stops for a broken .mcp.json | approved |
 | [F/cli/install/000291](/specs/requirements/functional/cli/install/000291_install-offline.md) | spezi install of a current project needs no network | approved |
 | [F/cli/install/000292](/specs/requirements/functional/cli/install/000292_end-steps.md) | Five commands end with the steps of spezi install | approved |
-| [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | approved |
+| [F/cli/install/000293](/specs/requirements/functional/cli/install/000293_older-program.md) | An older program stops the command | replaced |
 | [F/cli/install/000355](/specs/requirements/functional/cli/install/000355_skills-resolve-replaced.md) | A skill names the project rule in place of a rule that it replaces | approved |
 | [F/cli/install/000377](/specs/requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | approved |
 | [F/cli/install/000398](/specs/requirements/functional/cli/install/000398_kit-files-from-git.md) | A program without the kit files loads them from the kit repository | approved |
@@ -334,6 +334,7 @@ specs/
 | [F/cli/program/000375](/specs/requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | approved |
 | [F/cli/program/000383](/specs/requirements/functional/cli/program/000383_outside-a-project.md) | A command outside a project stops | approved |
 | [F/cli/program/000384](/specs/requirements/functional/cli/program/000384_git-never-asks.md) | Git never asks for a user name or a password | approved |
+| [F/cli/program/000399](/specs/requirements/functional/cli/program/000399_version-option.md) | spezi --version shows the version of the program | approved |
 | [F/cli/questions/000085](/specs/requirements/functional/cli/questions/000085_questions.md) | init, add and update ask questions on a terminal | approved |
 | [F/cli/questions/000311](/specs/requirements/functional/cli/questions/000311_show-proposal.md) | Each question shows its proposal | approved |
 | [F/cli/questions/000312](/specs/requirements/functional/cli/questions/000312_argument-wins.md) | A value of the command line replaces its question | approved |

@@ -29,7 +29,7 @@ scope:
 `spezi install` must not change a `ref` of `spezi.toml`. It must write a commit to `spezi.lock`
 only in step 3 and step 4. It must do these steps in this order:
 
-1. Stop for an older program (spec 000293).
+1. Stop for an older program (spec 000375).
 2. Run the migrations that the kit commit of the project does not hold (spec 000081).
 3. For each repository of `spezi.toml` whose copy does not agree with `spezi.lock`, load the
    copy again (spec 000048). When `ref` did not change, load the commit of `spezi.lock`. Else
@@ -42,9 +42,9 @@ only in step 3 and step 4. It must do these steps in this order:
 5. When `specs/.upstream/` holds a copy, add the line `specs/.upstream/** -text` to
    `.gitattributes` when the file does not hold it (spec 000165).
 6. Write each file of the table (spec 000066) that does not exist and whose switch is on
-   (spec 000084). These files are the templates, the skills, the CI file, the entry `spezi` in
-   `.mcp.json` and `CLAUDE.md`. A file that exists stays, also when it is not the same
-   as in the kit. Remove each part whose switch is off (spec 000084). In the kit itself, when
+   (spec 000084). These files are the templates, the skills, the CI file and the entry `spezi`
+   in `.mcp.json`. Write `CLAUDE.md` (spec 000275) in the same way. A file that exists stays,
+   also when it is not the same as in the kit. Remove each part whose switch is off (spec 000084). In the kit itself, when
    `repo` is the kit, this step writes only the entry `spezi` in `.mcp.json` with the command
    `nix run . -- mcp`. Then change each reference in a skill to a rule that a
    project spec replaces (spec 000355).
