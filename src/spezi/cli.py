@@ -71,6 +71,7 @@ from spezi.known import NoRepoError
 from spezi.new import new
 from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import init_summary, summary_lines
+from spezi.spinner import show
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
 from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
@@ -666,8 +667,28 @@ def dispatch(args: argparse.Namespace) -> int:
     Returns:
         The exit code.
     """
+    show(spinning(args, sys.stderr.isatty()))
     with recording() as log:
         return _dispatch(args, _mode(args), log)
+
+
+def spinning(args: argparse.Namespace, terminal: bool) -> bool:
+    """Return True when the command shows the spinner for the network steps (spec 000380).
+
+    Args:
+        args: The parsed command line.
+        terminal: True when stderr is a terminal.
+
+    Returns:
+        True on a terminal without `--raw` and without `--json`, and not for the servers `mcp`
+        and `lsp`.
+    """
+    return (
+        terminal
+        and args.command not in ("mcp", "lsp")
+        and not getattr(args, "raw", False)
+        and not getattr(args, "json", False)
+    )
 
 
 def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -> int:
