@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import subprocess
 import tomllib
 from functools import partial
 from pathlib import Path
@@ -15,7 +16,7 @@ from script import PROPOSAL, Script, inside
 
 from spezi import ask, cli
 from spezi.ask import CancelledError
-from spezi.kit import add, update
+from spezi.kit import add, remote_repo, update
 from spezi.project import Forge, Project
 
 
@@ -541,3 +542,17 @@ def test_init_keeps_a_file_that_git_ignores(kit: Kit, empty: Path) -> None:
         cli.init_project(empty, Forge.GITHUB, _LineAnswer([PROPOSAL] * 20, line=False))
     assert (empty / "CLAUDE.md").read_text(encoding="utf-8") == "# mine\n"
     assert (empty / "spezi.toml").is_file()
+
+
+def test_the_repo_proposal_leaves_out_a_port_and_takes_a_lower_case_host(tmp_path: Path) -> None:
+    """The proposal for `repo` takes the URL of `git remote origin` without a port (spec 000316)."""
+    cases = {
+        "ssh://git@GitHub.com:22/o/r.git": "github.com/o/r",
+        "git@github.com:o/r.git": "github.com/o/r",
+        "https://gitlab.example.com:8443/g/s/Repo/": "gitlab.example.com/g/s/Repo",
+    }
+    subprocess.run(("git", "init", "-q"), cwd=tmp_path, check=True)
+    subprocess.run(("git", "remote", "add", "origin", "x"), cwd=tmp_path, check=True)
+    for url, name in cases.items():
+        subprocess.run(("git", "remote", "set-url", "origin", url), cwd=tmp_path, check=True)
+        assert remote_repo(tmp_path) == name, url

@@ -9,6 +9,7 @@ tests:
   - tests/test_questions.py:test_init_writes_the_answers
   - tests/test_questions.py:test_init_asks_the_switches_first
   - tests/test_questions.py:test_init_without_ci_asks_no_forge
+  - tests/test_questions.py:test_the_repo_proposal_leaves_out_a_port_and_takes_a_lower_case_host
   - tests/test_install.py:test_tracked_gives_a_folder_with_an_umlaut_as_it_is
 implementation:
   - src/spezi/ask.py
