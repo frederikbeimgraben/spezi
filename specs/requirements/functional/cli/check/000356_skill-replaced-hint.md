@@ -2,10 +2,13 @@
 id: "000356"
 title: spezi check tells to run spezi install for a replaced rule in a skill
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_check.py:test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill
+implementation:
+  - src/spezi/check.py
 scope:
   - src/spezi/
 ---

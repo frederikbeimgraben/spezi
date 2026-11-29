@@ -2,10 +2,17 @@
 id: "000355"
 title: A skill names the project rule in place of a rule that it replaces
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_install.py:test_install_names_the_replacing_spec_in_a_skill
+  - tests/test_install.py:test_install_keeps_the_other_text_of_a_skill
+  - tests/test_install.py:test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill
+implementation:
+  - src/spezi/refs.py
+  - src/spezi/install.py
+  - src/spezi/kit.py
 scope:
   - src/spezi/
 ---
