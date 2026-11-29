@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
+  - tests/test_new.py:test_new_quotes_a_title_that_yaml_reads_differently
 implementation:
   - src/spezi/new.py
 scope:
