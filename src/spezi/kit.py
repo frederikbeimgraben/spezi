@@ -960,6 +960,7 @@ def _fetch_copy(
     kit_files: bool,
     review: Review | None = None,
     direct: bool = True,
+    named: tuple[str, ...] = (),
 ) -> tuple[str, tuple[str, ...], _Plan]:
     """Replace the copy of one repository with its rules at one ref, and migrate the copy.
 
@@ -974,13 +975,16 @@ def _fetch_copy(
             server entry from the kit.
         review: Asks the questions before the copy, with the checkout and its commit, or None.
         direct: True for a direct upstream, False for a transitive upstream (spec 000092).
+        named: Each folder of `--include` as the user gave it, also inside a different folder
+            of `include` (spec 000307).
 
     Returns:
         The commit of the copy, the descriptions of the migrations of the copy that ran, and
         the plan of the questions.
 
     Raises:
-        KitError: The kit is too old, or the repository uses a newer kit than the project.
+        KitError: The kit is too old, the repository uses a newer kit than the project, or a
+            folder of `named` does not exist.
     """
     with checkout(repo, ref) as source:
         commit = run_command("git", "-C", str(source), "rev-parse", "HEAD").strip()
@@ -988,6 +992,9 @@ def _fetch_copy(
             raise KitError(f"the kit at {commit} has no templates; it is too old")
         if repo == KIT_REPO:
             check_forge(project.root, project.config.forge, project.config.on("ci"))
+        missing = tuple(f for f in named if not (source / "specs" / f).is_dir())
+        if missing:
+            raise KitError(f"{repo} has no folder specs/{', specs/'.join(missing)}")
         theirs = None if repo == KIT_REPO else _upstream_kit_ref(source)
         if theirs and own and theirs != own and not contains(history(), theirs, own):
             raise KitError(
@@ -2287,6 +2294,7 @@ def add(
             own,
             kit_files=False,
             review=_add_review(project, name, wanted, folders, questions, recursive),
+            named=tuple(sorted({f.strip("/") for f in include})),
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
     _lock(project, name, wanted, commit, plan.include)

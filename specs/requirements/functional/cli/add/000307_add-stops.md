@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_kit.py:test_add_stops_for_a_repository_in_the_settings
+  - tests/test_kit.py:test_add_stops_for_a_missing_folder_inside_an_other_include
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py
