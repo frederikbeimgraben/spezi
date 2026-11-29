@@ -89,6 +89,8 @@ def user_key(forge: Forge | None) -> str:
         `<forge>.user`, or `spezi.user` without a forge.
     """
     return "spezi.user" if forge is None else f"{forge}.user"
+
+
 _TOP_KEYS = frozenset(
     {
         "repo",
