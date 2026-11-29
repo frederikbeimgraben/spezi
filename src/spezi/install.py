@@ -14,7 +14,6 @@ from typing import cast
 
 from spezi.agents import AGENTS, BLOCK, CLAUDE, IMPORT, claude_import, marker_error
 from spezi.changes import MIGRATED, delete_file, remove_tree, write_text
-from spezi.devshell import ENVRC, FLAKE, INPUT, LOCK, envrc, flake_template
 from spezi.kit import (
     CI_FILES,
     GITLAB_INCLUDE,
@@ -171,16 +170,13 @@ def _resolve_skills(project: Project) -> None:
             write_text(path, resolved)
 
 
-def _own_parts(project: Project) -> tuple[str, ...]:
-    """Give the kit itself its MCP entry and `.envrc`, or remove each that is off (spec 000083).
+def _own_parts(project: Project) -> None:
+    """Give the kit itself its MCP entry, or remove it when it is off (spec 000083).
 
     The kit has no entry of itself in `spezi.lock`, so its server runs its own folder.
 
     Args:
         project: The project of the kit.
-
-    Returns:
-        The hints.
     """
     config = project.config
     mcp = project.root / ".mcp.json"
@@ -192,13 +188,6 @@ def _own_parts(project: Project) -> tuple[str, ...]:
             _remove_mcp(mcp)
         case _:
             pass
-    return (
-        envrc(project.root)
-        if config.on("envrc")
-        else _remove_file(
-            project.root / ENVRC, "use flake\n", f"hint: remove the line use flake from {ENVRC}"
-        )
-    )
 
 
 def _add_attribute(project: Project) -> None:
@@ -253,7 +242,7 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
     Returns:
         The hints: one line for each transitive upstream that the command installed or
         updated, one line `migrated: <description>` for each migration that ran, and the lines
-        to add to an existing `.envrc` or `CLAUDE.md`.
+        to add to an existing `CLAUDE.md`.
     """
     before = read_lock(project.root)
     with lazy_history() as history:
@@ -268,6 +257,8 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
     if locked is not None:
         _kit_files(fresh, locked.commit)
     _resolve_skills(fresh)
+    if config.repo == KIT_REPO:
+        _own_parts(fresh)
     return (
         *(
             line
@@ -276,10 +267,8 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
             for line in _transitive_line(repo, entry, before.get(repo), same)
         ),
         *(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied))),
-        *(envrc(fresh.root) if locked is not None and config.on("envrc") else ()),
-        *(_own_parts(fresh) if config.repo == KIT_REPO else ()),
         *(claude_import(fresh.root) if config.on("claude") else ()),
-        *(_remove_off(fresh, locked.commit) if locked is not None else ()),
+        *(_remove_off(fresh) if locked is not None else ()),
     )
 
 
@@ -365,15 +354,14 @@ def _remove_gitlab_include(root: Path) -> None:
             write_text(path, f"{kept}\n")
 
 
-def _remove_off(project: Project, commit: str) -> tuple[str, ...]:
+def _remove_off(project: Project) -> tuple[str, ...]:
     """Remove each part of the kit whose switch in `[features]` is off (spec 000084).
 
-    `flake.nix`, `.envrc` and `CLAUDE.md` go away only when they hold only the text of the kit.
-    Else the command gives a hint with what to remove by hand.
+    `CLAUDE.md` goes away only when it holds only the text of the kit. Else the command gives a
+    hint with what to remove by hand.
 
     Args:
         project: The project.
-        commit: The commit of the kit in `spezi.lock`.
 
     Returns:
         The hints.
@@ -395,42 +383,9 @@ def _remove_off(project: Project, commit: str) -> tuple[str, ...]:
     if not config.on("agents"):
         _remove_block(root / AGENTS)
     return (
-        *(
-            ()
-            if config.on("claude")
-            else _remove_file(
-                root / CLAUDE, f"{IMPORT}\n", f"hint: remove the line {IMPORT} from {CLAUDE}"
-            )
-        ),
-        *(() if config.on("flake") else _remove_flake(root, commit)),
-        *(
-            ()
-            if config.on("envrc")
-            else _remove_file(
-                root / ENVRC, "use flake\n", f"hint: remove the line use flake from {ENVRC}"
-            )
-        ),
+        ()
+        if config.on("claude")
+        else _remove_file(
+            root / CLAUDE, f"{IMPORT}\n", f"hint: remove the line {IMPORT} from {CLAUDE}"
+        )
     )
-
-
-def _remove_flake(root: Path, commit: str) -> tuple[str, ...]:
-    """Delete `flake.nix` and `flake.lock` when `flake.nix` is the flake of the kit.
-
-    Args:
-        root: The root of the project.
-        commit: The commit of the kit.
-
-    Returns:
-        A hint when `flake.nix` has a different text and the input `spezi`.
-    """
-    path = root / FLAKE
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    match text == flake_template(commit), bool(INPUT.search(text)):
-        case True, _:
-            delete_file(path)
-            delete_file(root / LOCK)
-            return ()
-        case False, True:
-            return (f"hint: remove the input spezi and its package from {FLAKE}",)
-        case _:
-            return ()

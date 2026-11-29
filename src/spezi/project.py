@@ -108,7 +108,9 @@ _TOP_KEYS = frozenset(
 _REPO_KEYS = frozenset({"ref", "include", "transitive"})
 ATTRIBUTES_NAME = ".gitattributes"
 UPSTREAM_ATTRIBUTE = "specs/.upstream/** -text"
-FEATURES = ("mcp", "agents", "claude", "ci", "skills", "flake", "envrc")
+FEATURES = ("mcp", "agents", "claude", "ci", "skills")
+OLD_FEATURES = ("flake", "envrc")
+"""The switches of an older kit. They are no error, and a migration removes them (spec 000084)."""
 UPSTREAM = ".upstream"
 TEMPLATES = ".templates"
 
@@ -623,7 +625,7 @@ def _features(data: Mapping[str, object]) -> Mapping[str, bool]:
     table = cast("Mapping[str, object]", value) if isinstance(value, dict) else None
     if table is None:
         raise ConfigError("spezi.toml: features must be a table [features]")
-    unknown = sorted(set(table) - set(FEATURES))
+    unknown = sorted(set(table) - set(FEATURES) - set(OLD_FEATURES))
     if unknown:
         raise ConfigError(
             f"spezi.toml: features has no switch {', '.join(unknown)};"

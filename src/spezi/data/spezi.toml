@@ -12,5 +12,3 @@ agents = true
 claude = true
 ci = true
 skills = true
-flake = true
-envrc = true

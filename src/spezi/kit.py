@@ -1450,14 +1450,13 @@ def write_init(root: Path, plan: InitPlan) -> Project:
 
 
 _LINE: Mapping[str, tuple[str, str]] = {
-    ".envrc": ("use flake", "envrc"),
     "CLAUDE.md": ("@AGENTS.md", "claude"),
 }
 """The line that `init` offers to add to a file that exists, and its switch (spec 000085)."""
 
 
 def _ask_lines(root: Path, features: tuple[str, ...], ask: Ask) -> tuple[str, ...]:
-    """Ask to add the missing line to an `.envrc` and a `CLAUDE.md` that exist (spec 000363).
+    """Ask to add the missing line to a `CLAUDE.md` that exists (spec 000363).
 
     Args:
         root: The root of the project.

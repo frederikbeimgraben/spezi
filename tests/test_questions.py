@@ -171,9 +171,7 @@ def test_init_takes_the_proposals_without_a_terminal(kit: Kit, empty: Path) -> N
     config = _config(empty)
     assert config["code_dirs"] == ["src"]
     assert config["base_ref"] == "origin/main"
-    assert config["features"] == dict.fromkeys(
-        ("mcp", "agents", "claude", "ci", "skills", "flake", "envrc"), True
-    )
+    assert config["features"] == dict.fromkeys(("mcp", "agents", "claude", "ci", "skills"), True)
 
 
 def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
@@ -181,7 +179,7 @@ def test_init_writes_the_answers(kit: Kit, empty: Path) -> None:
     _code(empty, kit)
     script = Script(
         [
-            ("agents", "ci", "flake"),
+            ("agents", "ci"),
             "gitlab",
             "origin/develop",
             ("src", "docs"),
@@ -524,7 +522,7 @@ def test_init_summary_shows_the_settings_table(kit: Kit, empty: Path) -> None:
         "  code_suffixes  .go, .java, .js, .kt, .nix, .py, .rs, .sh, .ts",
         "  repo           -",
         "  transitive     -",
-        "  features       agents, ci, skills (off: mcp, claude, flake, envrc)",
+        "  features       agents, ci, skills (off: mcp, claude)",
         "  login          someone (git config --local gitlab.user)",
     ]
     (line,) = copies.splitlines()

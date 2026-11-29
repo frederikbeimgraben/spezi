@@ -45,7 +45,7 @@ def test_init_writes_the_settings_without_comments(kit: Kit, project: Path) -> N
     assert "#" not in text
     assert 'base_ref = "origin/main"' in text
     assert "max_elements = 25" in text
-    assert "envrc = true" in text
+    assert "skills = true" in text
 
 
 def test_init_writes_agents_and_claude(kit: Kit, project: Path) -> None:

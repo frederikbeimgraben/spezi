@@ -13,7 +13,7 @@ from conftest import RULES_REPO, Kit, git, write_rule
 
 from spezi.agents import BEGIN, END
 from spezi.changes import move_tree
-from spezi.migrations import m0005_spezi_name, m0006_clean_settings
+from spezi.migrations import m0005_spezi_name, m0006_clean_settings, m0008_no_flake
 
 NEW_KIT = "github.com/frederikbeimgraben/spezi"
 OLD_KIT = "github.com/frederikbeimgraben/specs"
@@ -262,6 +262,20 @@ def test_migration_6_removes_the_comments_of_the_template(tmp_path: Path) -> Non
     )
     m0006_clean_settings.project(tmp_path)
     assert (tmp_path / "spezi.toml").read_text(encoding="utf-8") == once
+
+
+def test_migration_8_removes_the_flake_switches(tmp_path: Path) -> None:
+    """Migration 8 removes the switches flake and envrc and keeps the rest (spec 000369)."""
+    (tmp_path / "spezi.toml").write_text(
+        "[features]\n# Our parts.\nmcp = true\nflake = true\nenvrc = false\nci = false\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "flake.nix").write_text("{ }\n", encoding="utf-8")
+    m0008_no_flake.project(tmp_path)
+    assert (tmp_path / "spezi.toml").read_text(encoding="utf-8") == (
+        "[features]\n# Our parts.\nmcp = true\nci = false\n"
+    )
+    assert (tmp_path / "flake.nix").read_text(encoding="utf-8") == "{ }\n"
 
 
 def test_an_older_program_stops_the_command(kit: Kit, project: Path, tmp_path: Path) -> None:
