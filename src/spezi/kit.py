@@ -63,6 +63,82 @@ class KitError(SpeziError):
     """A command of the kit cannot finish."""
 
 
+class MissingRefError(KitError):
+    """git finds no such ref in a repository (spec 000379).
+
+    Attributes:
+        repo: The repository.
+        ref: The ref.
+    """
+
+    def __init__(self, repo: str, ref: str) -> None:
+        """Keep the repository and the ref.
+
+        Args:
+            repo: The repository.
+            ref: The ref.
+        """
+        super().__init__(f"{repo} has no ref {ref!r}")
+        self.repo = repo
+        self.ref = ref
+
+
+_NO_REF = ("couldn't find remote ref", "not our ref")
+"""The messages of git for a ref that the remote repository does not have."""
+
+
+def _fetch(tmp: str, repo: str, ref: str, *options: str) -> None:
+    """Fetch one ref of a repository into a git folder.
+
+    Args:
+        tmp: The git folder.
+        repo: The repository.
+        ref: The tag, the branch or the commit.
+        *options: More options of `git fetch`.
+
+    Raises:
+        MissingRefError: The repository has no such ref.
+    """
+    try:
+        run_command(
+            "git",
+            "-C",
+            tmp,
+            "fetch",
+            "-q",
+            *options,
+            "--end-of-options",
+            f"https://{repo}.git",
+            ref,
+        )
+    except KitError as error:
+        if any(m in str(error) for m in _NO_REF):
+            raise MissingRefError(repo, ref) from error
+        raise
+
+
+@contextmanager
+def _ref_hint(command: str) -> Generator[None]:
+    """Give a missing ref the line of spec 000379, with the command to run again.
+
+    Args:
+        command: `add` or `update`.
+
+    Yields:
+        Nothing.
+
+    Raises:
+        KitError: The block found no ref.
+    """
+    try:
+        yield
+    except MissingRefError as error:
+        raise KitError(
+            f"{error.repo} has no ref {error.ref!r}; give a tag, a branch or a full commit:"
+            f" spezi {command} {error.repo} <ref>"
+        ) from error
+
+
 CI_FILES: Mapping[Forge, tuple[str, str]] = {
     Forge.GITHUB: ("github-workflow.yml", ".github/workflows/spezi.yml"),
     Forge.GITLAB: ("gitlab-ci.yml", ".gitlab/ci/spezi.yml"),
@@ -322,18 +398,7 @@ def checkout(repo: str, ref: str) -> Generator[Path]:
     """
     with tempfile.TemporaryDirectory() as tmp:
         run_command("git", "init", "-q", tmp)
-        run_command(
-            "git",
-            "-C",
-            tmp,
-            "fetch",
-            "-q",
-            "--depth",
-            "1",
-            "--end-of-options",
-            f"https://{repo}.git",
-            ref,
-        )
+        _fetch(tmp, repo, ref, "--depth", "1")
         run_command("git", "-C", tmp, "checkout", "-q", "FETCH_HEAD")
         yield Path(tmp)
 
@@ -855,17 +920,7 @@ def _history_of(repo: str, ref: str) -> tuple[str, ...]:
     """
     with tempfile.TemporaryDirectory() as tmp:
         run_command("git", "init", "-q", "--bare", tmp)
-        run_command(
-            "git",
-            "-C",
-            tmp,
-            "fetch",
-            "-q",
-            "--filter=blob:none",
-            "--end-of-options",
-            f"https://{repo}.git",
-            ref,
-        )
+        _fetch(tmp, repo, ref, "--filter=blob:none")
         return tuple(run_command("git", "-C", tmp, "rev-list", "FETCH_HEAD").split())
 
 
@@ -2089,7 +2144,7 @@ def update(
         _check_repo(name)
     if name is None and ref is not None:
         raise KitError("usage: spezi update [<repo> [<ref>]]")
-    with lazy_history() as history:
+    with _ref_hint("update"), lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
         migrated = (
@@ -2285,7 +2340,7 @@ def add(
         if questions.interactive
         else default_ref(name)
     )
-    with lazy_history() as history:
+    with _ref_hint("add"), lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
         fetch, hints = limited(name, wanted, history, given=ref is not None)
