@@ -170,6 +170,25 @@ def test_add_with_include_copies_only_the_folders(kit: Kit, project: Path) -> No
     assert _upstream(project)[RULES_REPO]["include"] == ["agents/"]
 
 
+def test_add_stops_for_a_missing_folder_inside_an_other_include(kit: Kit, project: Path) -> None:
+    """A missing folder of `--include` stops `add`, also below a different folder (spec 000307)."""
+    before = (project / "spezi.toml").read_text(encoding="utf-8")
+    result = kit.run(
+        project,
+        "add",
+        RULES_REPO,
+        kit.rules_rev,
+        "--include",
+        "agents/",
+        "--include",
+        "agents/nope/",
+        "--raw",
+    )
+    assert result.code == 1
+    assert "has no folder specs/agents/nope" in result.err
+    assert (project / "spezi.toml").read_text(encoding="utf-8") == before
+
+
 def test_init_leaves_out_the_own_folders_of_the_kit(kit: Kit, project: Path) -> None:
     """The copy of the kit holds no folder of `own` in the `spezi.toml` of the kit."""
     assert (project / KIT / "conventions").is_dir()
