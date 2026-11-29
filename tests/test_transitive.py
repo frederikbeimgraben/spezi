@@ -178,6 +178,13 @@ def test_the_lock_keeps_via_and_no_ref() -> None:
     assert table["via"] == [MID, OTHER]
 
 
+def test_the_lock_escapes_a_quote_in_a_ref(tmp_path: Path) -> None:
+    """A ref with a quote or a backslash gives valid TOML that reads back the same."""
+    entry = Locked('q"x\\y', "abc", (), "sha256-x")
+    (tmp_path / "spezi.lock").write_text(lock_text({BASE: entry}), encoding="utf-8")
+    assert read_lock(tmp_path) == {BASE: entry}
+
+
 def test_union_of_folders() -> None:
     """The union of two include lists drops nested folders; an empty list is all rules."""
     assert union((("style/python",), ("style",))) == ("style",)
