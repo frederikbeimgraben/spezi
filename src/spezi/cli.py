@@ -501,12 +501,39 @@ def _trial(
     return _check(True, mode, log, (text, hints), project.root)
 
 
-class _InitError(SpeziError):
-    """`spezi init` stopped after `Run?` and restored the project (spec 000362)."""
+class _RestoredError(SpeziError):
+    """A command stopped after it changed files and restored the project (spec 000362, 000364)."""
+
+
+def _restoring[T](steps: Callable[[], T]) -> T:
+    """Run the steps of a command, and restore the project when a step fails.
+
+    Spec 000362, 000364.
+
+    Args:
+        steps: The steps.
+
+    Returns:
+        The result of the steps.
+
+    Raises:
+        _RestoredError: A step failed. The project is as before.
+    """
+    try:
+        with undoing():
+            return steps()
+    except CancelledError:
+        raise
+    except SpeziError as error:
+        raise _RestoredError(f"{error}; no file changed") from error
+    except OSError as error:
+        raise _RestoredError(
+            f"{error.filename}: {error.strerror or error}; no file changed"
+        ) from error
 
 
 def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]:
-    """Run `spezi init` and `spezi install`, and restore the project on an error (spec 000362).
+    """Run `spezi init` and `spezi install` (spec 000362).
 
     Args:
         args: The parsed command line.
@@ -514,29 +541,32 @@ def _init(args: argparse.Namespace, ask: Ask) -> tuple[Project, tuple[str, ...]]
 
     Returns:
         The project and the hints.
-
-    Raises:
-        _InitError: A step after `Run?` failed. The project is as before.
     """
-    try:
-        with undoing():
-            project, commit, kept = init(
-                Path(args.dir),
-                None if args.forge is None else Forge(args.forge),
-                ask,
-                args.recursive,
-            )
-            return project, (
-                *kept,
-                *init_flake(project.root, commit, project.config.features),
-                *install(project),
-            )
-    except CancelledError:
-        raise
-    except SpeziError as error:
-        raise _InitError(f"{error}; no file changed") from error
-    except OSError as error:
-        raise _InitError(f"{error.filename}: {error.strerror or error}; no file changed") from error
+    project, commit, kept = init(
+        Path(args.dir),
+        None if args.forge is None else Forge(args.forge),
+        ask,
+        args.recursive,
+    )
+    return project, (
+        *kept,
+        *init_flake(project.root, commit, project.config.features),
+        *install(project),
+    )
+
+
+def _remove(project: Project, repo: str) -> tuple[str, tuple[str, ...]]:
+    """Run `spezi remove` and `spezi install` (spec 000364).
+
+    Args:
+        project: The project.
+        repo: The repository.
+
+    Returns:
+        The message and the hints.
+    """
+    text = f"removed {remove(project, repo)}"
+    return text, install(Project.open(project.root))
 
 
 def dispatch(args: argparse.Namespace) -> int:
@@ -572,7 +602,8 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             hints = install(project)
             return _check(True, mode, log, ("installed", hints), project.root)
         case _Command.INIT:
-            project, hints = _init(args, _ask(args, mode))
+            ask = _ask(args, mode)
+            project, hints = _restoring(lambda: _init(args, ask))
             text = f"installed the kit in {project.root}"
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.UPDATE:
@@ -604,8 +635,7 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.REMOVE:
             project = Project.open()
-            text = f"removed {remove(project, args.repo)}"
-            hints = install(Project.open(project.root))
+            text, hints = _restoring(lambda: _remove(project, args.repo))
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.SETUP_IDE:
             project = Project.open()

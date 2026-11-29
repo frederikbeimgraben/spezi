@@ -14,6 +14,7 @@ tests:
   - tests/test_install.py:test_install_adds_the_line_to_gitattributes
   - tests/test_install.py:test_install_gives_the_kit_itself_its_mcp_entry_and_envrc
   - tests/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
+  - tests/test_transitive.py:test_remove_changes_only_via_without_a_network
 implementation:
   - src/spezi/install.py
   - src/spezi/kit.py
