@@ -5,6 +5,13 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_output.py:test_an_error_with_a_line_is_a_traceback_block
+  - tests/test_output.py:test_a_warning_has_a_yellow_warning_line
+  - tests/test_output.py:test_an_error_without_a_line_has_only_the_file_line
+  - tests/test_output.py:test_an_error_that_stops_starts_with_the_command
+  - tests/test_output.py:test_check_on_a_terminal_shows_the_block_and_raw_one_line
+  - tests/test_output.py:test_a_stop_on_a_terminal_shows_the_command
 implementation:
   - src/spezi/view.py
   - src/spezi/cli.py
