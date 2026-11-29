@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from conftest import Kit
@@ -40,6 +41,21 @@ def test_a_switch_off_removes_the_part(kit: Kit, project: Path) -> None:
     for name in PARTS:
         assert not (project / name).exists(), name
         assert f"D {name}" in result.out, name
+
+
+def test_mcp_off_keeps_the_other_servers(kit: Kit, project: Path) -> None:
+    """`spezi install` with `mcp` off removes only the server `spezi` from `.mcp.json`."""
+    path = project / ".mcp.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    other = {"command": "other"}
+    path.write_text(
+        json.dumps({**data, "mcpServers": {**data["mcpServers"], "other": other}}),
+        encoding="utf-8",
+    )
+    _switch(project, mcp=False)
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert json.loads(path.read_text(encoding="utf-8")) == {"mcpServers": {"other": other}}
 
 
 def test_a_switch_on_writes_the_part_again(kit: Kit, project: Path) -> None:

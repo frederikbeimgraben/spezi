@@ -15,7 +15,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from spezi.agents import AGENTS, block, merge
+from spezi.agents import AGENTS, block, marker_error, merge
 from spezi.changes import write_text
 from spezi.context import Context, Errors, where
 from spezi.index import index
@@ -1097,7 +1097,10 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     agents_path = project.root / AGENTS
     upstream = tuple(s for s in copied if foreign.get(s.short) == Status.APPROVED)
     agents_on = project.config.on("agents")
-    agents = merge(_read(agents_path), block(specs, upstream)) if agents_on else None
+    broken = marker_error(_read(agents_path)) if agents_on else None
+    agents = (
+        merge(_read(agents_path), block(specs, upstream)) if agents_on and broken is None else None
+    )
     if write:
         write_text(project.index_path, text)
     if write and agents is not None:
@@ -1113,6 +1116,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
                 *project.copy_errors(),
                 *_upstream_errors(project),
                 *_lock_errors(project),
+                *(() if broken is None else (broken,)),
                 *_check_replaces(ctx, specs, raw),
                 *_number_errors(project, specs),
                 *(e for s in specs for e in (*_check_meta(ctx, s), *_check_body(ctx, s))),
