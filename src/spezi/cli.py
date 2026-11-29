@@ -695,7 +695,8 @@ def main() -> None:
     """Run the command line and exit with its code.
 
     A command that stops prints `spezi: <error>` to stderr, or with `--json` the object
-    `{"error": "<error>"}` to stdout (spec 000080). The exit code is then 1.
+    `{"error": "<error>"}` to stdout (spec 000080). The exit code is then 1, or 130 after
+    Ctrl+C (spec 000365).
     """
     try:
         args = parser().parse_args()
@@ -705,9 +706,22 @@ def main() -> None:
     try:
         sys.exit(dispatch(args))
     except SpeziError as error:
-        match _mode(args):
-            case _Mode.JSON:
-                sys.stdout.write(data.dumps({"error": str(error)}))
-                sys.exit(1)
-            case _:
-                sys.exit(f"spezi: {error}")
+        _stop(args, str(error), 1)
+    except KeyboardInterrupt:
+        _stop(args, "interrupted", 130)
+
+
+def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
+    """Print the error of a command that stops, and exit (spec 000080, 000365).
+
+    Args:
+        args: The parsed command line.
+        text: The error.
+        code: The exit code.
+    """
+    match _mode(args):
+        case _Mode.JSON:
+            sys.stdout.write(data.dumps({"error": text}))
+        case _:
+            sys.stderr.write(f"spezi: {text}\n")
+    sys.exit(code)

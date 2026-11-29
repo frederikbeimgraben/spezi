@@ -13,6 +13,7 @@ import pytest
 from conftest import Kit
 from rich.console import Console
 
+from spezi import cli
 from spezi.changes import repos_first
 from spezi.check import Count
 from spezi.view import outcome, report
@@ -183,3 +184,34 @@ def test_the_count_line_has_the_color_of_the_result(
     screen.print(report(Count(1, 2), errors, warnings))
     last = screen.export_text(styles=True).splitlines()[-1]
     assert last.startswith(f"\x1b[1;{color}m")
+
+
+@pytest.mark.parametrize(
+    ("args", "out", "err"),
+    [(("check",), "", "spezi: interrupted\n"), (("check", "--json"), '"interrupted"', "")],
+)
+def test_ctrl_c_outside_a_question_gives_interrupted(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    args: tuple[str, ...],
+    out: str,
+    err: str,
+) -> None:
+    """Ctrl+C in a command gives one line and the exit code 130, no traceback (spec 000365)."""
+
+    def interrupted(_: object) -> int:
+        """Stop as Ctrl+C does.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "dispatch", interrupted)
+    monkeypatch.setattr(sys, "argv", ["spezi", *args])
+    with pytest.raises(SystemExit) as stop:
+        cli.main()
+    assert stop.value.code == 130
+    printed = capsys.readouterr()
+    assert out in printed.out
+    assert printed.err == err
