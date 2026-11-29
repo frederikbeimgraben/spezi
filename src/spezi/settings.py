@@ -167,9 +167,13 @@ def set_key(document: tomlkit.TOMLDocument, key: str, value: Value) -> None:
     match key.partition("."):
         case table, ".", name:
             existing = cast("Mapping[str, object]", document).get(table)
-            target = existing if isinstance(existing, Table) else tomlkit.table()
+            target = (
+                cast("MutableMapping[str, object]", existing)
+                if isinstance(existing, MutableMapping)
+                else tomlkit.table()
+            )
             target[name] = stored
-            if not isinstance(existing, Table):
+            if not isinstance(existing, MutableMapping):
                 document[table] = target
         case _:
             document[key] = stored
