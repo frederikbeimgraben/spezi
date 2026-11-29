@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from conftest import RULES_REPO, Kit
 
+from spezi.agents import END, marker_error
+
 BEGIN = "<!-- spezi:begin (written by spezi install, do not edit) -->"
 
 
@@ -72,6 +74,30 @@ def test_the_block_keeps_the_text_around_it(kit: Kit, project: Path) -> None:
     assert text.startswith("# Head\n\n" + BEGIN)
     assert text.endswith("\n# Tail\n")
     assert "example.com/team/rules:A/work/tests/000002" in text
+
+
+def test_broken_markers_stop_install(kit: Kit, project: Path) -> None:
+    """With a begin marker and no end marker, check and install fail and keep `AGENTS.md`."""
+    path = project / "AGENTS.md"
+    text = path.read_text(encoding="utf-8").replace("<!-- spezi:end -->\n", "")
+    path.write_text(f"{text}\n## Mine\n\nKeep this text.\n", encoding="utf-8")
+    line = text.splitlines().index(BEGIN) + 1
+    for command in ("check", "install", "install"):
+        result = kit.run(project, command, "--raw")
+        assert result.code == 1
+        assert f"AGENTS.md:{line}: the block needs one begin marker" in result.out + result.err
+    assert path.read_text(encoding="utf-8") == f"{text}\n## Mine\n\nKeep this text.\n"
+
+
+def test_marker_error_names_the_first_marker_out_of_place() -> None:
+    """Correct markers give no error; else the error names the line of the first wrong one."""
+    assert marker_error(None) is None
+    assert marker_error("# Mine\n") is None
+    assert marker_error(f"{BEGIN}\nx\n{END}\n") is None
+    assert (marker_error(f"{END}\n{BEGIN}\n") or "").startswith("AGENTS.md:1:")
+    assert (marker_error(f"a\n{BEGIN}\nb\n") or "").startswith("AGENTS.md:2:")
+    assert (marker_error(f"{BEGIN}\n{BEGIN}\n{END}\n") or "").startswith("AGENTS.md:2:")
+    assert (marker_error(f"{BEGIN}\n{END}\n{END}\n") or "").startswith("AGENTS.md:3:")
 
 
 def test_a_file_without_block_gets_it_at_the_end(kit: Kit, project: Path) -> None:

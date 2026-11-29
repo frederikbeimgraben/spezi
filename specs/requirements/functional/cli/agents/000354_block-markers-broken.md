@@ -2,10 +2,16 @@
 id: "000354"
 title: spezi stops at broken block markers
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
-implementation: null
+tests:
+  - tests/test_settings.py:test_broken_markers_stop_install
+  - tests/test_settings.py:test_marker_error_names_the_first_marker_out_of_place
+implementation:
+  - src/spezi/agents.py
+  - src/spezi/check.py
+  - src/spezi/install.py
 scope:
   - src/spezi/
   - AGENTS.md

@@ -24,6 +24,8 @@ BLOCK = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 PREFIXES = frozenset({"A", "W"})
+_MARKERS = {BEGIN: "begin", OLD_BEGIN: "begin", END: "end"}
+_ORDER = ("begin", "end")
 _PREAMBLE = (
     "## Rules for agents",
     "",
@@ -71,6 +73,36 @@ def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:
             ),
             END,
             "",
+        )
+    )
+
+
+def marker_error(text: str | None) -> str | None:
+    """Return the error of broken block markers, or None when they are correct (spec 000354).
+
+    Args:
+        text: The text of `AGENTS.md`, or None when it does not exist.
+
+    Returns:
+        The error as `AGENTS.md:<line>: <message>`, with the line of the first marker that is
+        out of place, or None.
+    """
+    markers = tuple(
+        (n, _MARKERS[line.rstrip()])
+        for n, line in enumerate((text or "").splitlines(), 1)
+        if line.rstrip() in _MARKERS
+    )
+    kinds = tuple(kind for _, kind in markers)
+    wrong = next(
+        (i for i, kind in enumerate(kinds) if i >= len(_ORDER) or kind != _ORDER[i]),
+        0 if len(kinds) == 1 else None,
+    )
+    return (
+        None
+        if wrong is None
+        else (
+            f"{AGENTS}:{markers[wrong][0]}: the block needs one begin marker and one end marker"
+            " after it; fix the markers (000354)"
         )
     )
 

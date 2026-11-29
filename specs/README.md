@@ -205,7 +205,7 @@ specs/
 | [F/cli/agents/000275](/specs/requirements/functional/cli/agents/000275_claude-file.md) | spezi init writes CLAUDE.md | approved |
 | [F/cli/agents/000276](/specs/requirements/functional/cli/agents/000276_claude-file-kept.md) | spezi init keeps a CLAUDE.md without the import | approved |
 | [F/cli/agents/000277](/specs/requirements/functional/cli/agents/000277_old-markers.md) | A migration gives an old block the new markers | approved |
-| [F/cli/agents/000354](/specs/requirements/functional/cli/agents/000354_block-markers-broken.md) | spezi stops at broken block markers | draft |
+| [F/cli/agents/000354](/specs/requirements/functional/cli/agents/000354_block-markers-broken.md) | spezi stops at broken block markers | approved |
 | [F/cli/check/000065](/specs/requirements/functional/cli/check/000065_check-specs.md) | spezi check checks the specs | approved |
 | [F/cli/check/000093](/specs/requirements/functional/cli/check/000093_check-ste.md) | spezi check checks the rules of ASD-STE100 | approved |
 | [F/cli/check/000094](/specs/requirements/functional/cli/check/000094_own-references.md) | spezi check finds a reference to a rule of own in a file for projects | approved |
