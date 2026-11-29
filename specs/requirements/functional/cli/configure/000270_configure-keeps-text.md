@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_configure.py:test_configure_keeps_the_comments
+  - tests/test_configure.py:test_configure_keeps_an_inline_features_table
 implementation:
   - src/spezi/configure.py
   - src/spezi/settings.py

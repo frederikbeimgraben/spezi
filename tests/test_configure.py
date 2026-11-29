@@ -13,7 +13,7 @@ from script import Script, inside
 from spezi.ask import CancelledError
 from spezi.configure import configure
 from spezi.project import Project
-from spezi.settings import drop_repo
+from spezi.settings import drop_repo, set_key
 
 
 def _config(root: Path) -> dict[str, object]:
@@ -95,6 +95,17 @@ def test_remove_deletes_the_copy(kit: Kit, project: Path) -> None:
     assert RULES_REPO not in _config(project)["upstream"]  # type: ignore[operator]
     assert not (project / "specs/.upstream/example.com").exists()
     assert RULES_REPO not in (project / "spezi.lock").read_text(encoding="utf-8")
+
+
+def test_configure_keeps_an_inline_features_table() -> None:
+    """A switch in an inline table or in dotted keys changes only its value (spec 000270)."""
+    for text in (
+        "features = { mcp = true, envrc = false }\n",
+        "features.mcp = true\nfeatures.envrc = false\n",
+    ):
+        document = tomlkit.parse(text)
+        set_key(document, "features.mcp", False)
+        assert tomlkit.dumps(document) == text.replace("mcp = true", "mcp = false")
 
 
 def test_remove_keeps_the_comments_of_the_other_tables() -> None:
