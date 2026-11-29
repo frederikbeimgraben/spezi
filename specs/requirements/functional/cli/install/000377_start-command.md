@@ -5,6 +5,10 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_install.py:test_start_command_is_spezi_for_the_program_on_path
+  - tests/test_install.py:test_start_command_is_nix_run_for_a_program_in_the_store
+  - tests/test_install.py:test_start_command_is_the_path_of_a_different_program
 implementation:
   - src/spezi/ide.py
   - src/spezi/kit.py

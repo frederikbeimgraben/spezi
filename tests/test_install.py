@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first
+
+from spezi import start
+from spezi.start import start_command
 
 COPY = "specs/.upstream/github.com/frederikbeimgraben/spezi"
 RULE = f"{COPY}/workflow/specs/process/000001_precedence.md"
@@ -179,3 +184,80 @@ def test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill(kit: Kit, project
     assert result.code == 0, result.out + result.err
     assert f"M {SKILL}" not in result.out
     assert "(spec 000001)" in (project / SKILL).read_text(encoding="utf-8")
+
+
+def _program(folder: Path) -> Path:
+    """Write a program `spezi` that runs.
+
+    Args:
+        folder: The folder of the program.
+
+    Returns:
+        The program.
+    """
+    folder.mkdir(parents=True)
+    path = folder / "spezi"
+    path.write_text("#!/bin/sh\n", encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
+def test_start_command_is_spezi_for_the_program_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The program `spezi` on `PATH` gives the command `spezi` (spec 000377)."""
+    path = _program(tmp_path / "bin")
+    monkeypatch.setattr(sys, "argv", [str(path)])
+    monkeypatch.setenv("PATH", str(path.parent))
+    assert start_command("a" * 40) == ("spezi",)
+
+
+def test_start_command_is_nix_run_for_a_program_in_the_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A program below the Nix store that is not on `PATH` gives `nix run` of the kit commit."""
+    path = _program(tmp_path / "store" / "x-spezi" / "bin")
+    monkeypatch.setattr(start, "NIX_STORE", tmp_path / "store")
+    monkeypatch.setattr(sys, "argv", [str(path)])
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    commit = "b" * 40
+    assert start_command(commit) == (
+        "nix",
+        "run",
+        f"github:frederikbeimgraben/spezi/{commit}",
+        "--",
+    )
+
+
+def test_start_command_is_the_path_of_a_different_program(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A program that is not on `PATH` and not in the Nix store gives its absolute path."""
+    path = _program(tmp_path / "opt")
+    monkeypatch.setattr(sys, "argv", [str(path)])
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    assert start_command("c" * 40) == (str(path),)
+
+
+def test_update_sets_the_commit_of_a_nix_run_entry(kit: Kit, project: Path) -> None:
+    """`spezi update` sets the new kit commit in a `nix run` entry of the kit (spec 000298)."""
+    path = project / ".mcp.json"
+    old = {
+        "command": "nix",
+        "args": ["run", f"github:frederikbeimgraben/spezi/{'0' * 40}", "--", "mcp"],
+    }
+    path.write_text(json.dumps({"mcpServers": {"spezi": old}}), encoding="utf-8")
+    result = kit.run(project, "update", "kit", "-y", "--raw")
+    assert result.code == 0, result.out + result.err
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["spezi"]
+    assert entry["args"] == ["run", f"github:frederikbeimgraben/spezi/{kit.rev}", "--", "mcp"]
+
+
+def test_update_keeps_a_different_mcp_entry(kit: Kit, project: Path) -> None:
+    """`spezi update` keeps an entry that is not a `nix run` of the kit (spec 000298)."""
+    path = project / ".mcp.json"
+    own = {"command": "/opt/tools/spezi", "args": ["mcp"]}
+    path.write_text(json.dumps({"mcpServers": {"spezi": own}}), encoding="utf-8")
+    result = kit.run(project, "update", "kit", "-y", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["spezi"] == own

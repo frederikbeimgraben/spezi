@@ -7,6 +7,8 @@ owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
   - tests/test_questions.py:test_update_keeps_a_changed_template
+  - tests/test_install.py:test_update_sets_the_commit_of_a_nix_run_entry
+  - tests/test_install.py:test_update_keeps_a_different_mcp_entry
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

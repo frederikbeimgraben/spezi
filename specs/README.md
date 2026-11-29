@@ -361,7 +361,7 @@ specs/
 | [F/cli/settings/000263](/specs/requirements/functional/cli/settings/000263_bad-switch.md) | An unknown switch is an error | approved |
 | [F/cli/setup-ide/000089](/specs/requirements/functional/cli/setup-ide/000089_setup-ide.md) | spezi setup-ide adds the language server to Zed or VS Code | approved |
 | [F/cli/setup-ide/000330](/specs/requirements/functional/cli/setup-ide/000330_ide-start.md) | The extension starts spezi lsp | approved |
-| [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | draft |
+| [F/cli/setup-ide/000331](/specs/requirements/functional/cli/setup-ide/000331_server-json.md) | server.json holds the program and the suffixes | approved |
 | [F/cli/setup-ide/000332](/specs/requirements/functional/cli/setup-ide/000332_zed-languages.md) | Each suffix has its Zed language | approved |
 | [F/cli/setup-ide/000333](/specs/requirements/functional/cli/setup-ide/000333_ide-rewrite.md) | spezi setup-ide writes the whole folder again | approved |
 | [F/cli/setup-ide/000334](/specs/requirements/functional/cli/setup-ide/000334_ide-gitignore.md) | The editor folder goes to .gitignore | approved |
@@ -374,7 +374,7 @@ specs/
 | [F/cli/update/000295](/specs/requirements/functional/cli/update/000295_update-message.md) | spezi update gives one line for each repository | approved |
 | [F/cli/update/000296](/specs/requirements/functional/cli/update/000296_update-transitive-lines.md) | spezi update gives one line for each transitive upstream | approved |
 | [F/cli/update/000297](/specs/requirements/functional/cli/update/000297_update-transitive.md) | spezi update follows the new lock of a direct upstream | approved |
-| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | draft |
+| [F/cli/update/000298](/specs/requirements/functional/cli/update/000298_update-kit-files.md) | spezi update of the kit replaces the kit files | approved |
 | [F/cli/update/000299](/specs/requirements/functional/cli/update/000299_update-ide.md) | spezi update writes the editor folders again | approved |
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update tells to set the flake input to the new commit | approved |
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | replaced |
@@ -387,7 +387,7 @@ specs/
 | [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
 | [W/kit/migrations/000203](/specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
-| [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | draft |
+| [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |
 | [W/kit/release/000205](/specs/workflow/kit/release/000205_pr-builds-only.md) | A pull request builds and tests the release | approved |
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary passes | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |
