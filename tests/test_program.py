@@ -7,6 +7,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
 from conftest import Kit, git, write_rule
 
 from spezi.lock import Locked, lock_text, read_lock
@@ -210,3 +211,20 @@ def test_an_older_program_stops_the_update(kit: Kit, project: Path) -> None:
     assert f"this program is the kit at {kit.rev}, older than the kit at {newer}" in result.err
     assert "load a newer program" in result.err
     assert (project / "spezi.lock").read_text(encoding="utf-8") == before
+
+
+@pytest.mark.parametrize(
+    "args",
+    [("check",), ("install",), ("list",), ("add", "example.com/team/rules"), ("setup-ide", "zed")],
+)
+def test_a_command_outside_a_project_stops(kit: Kit, empty: Path, args: tuple[str, ...]) -> None:
+    """Outside a project a command stops with one line and writes no file (spec 000383)."""
+    result = (
+        kit.run(empty, *args, "--raw")
+        if args[0] in ("check", "install", "list")
+        else kit.run(empty, *args)
+    )
+    assert result.code == 1
+    assert "no spezi.toml here or above; run spezi init" in result.err
+    assert "Traceback" not in result.err
+    assert sorted(p.name for p in empty.iterdir()) == [".git"]

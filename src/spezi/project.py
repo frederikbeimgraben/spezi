@@ -469,8 +469,8 @@ def config_file(root: Path) -> Path:
     )
 
 
-def _find_root(start: Path) -> Path:
-    """Return the nearest folder from `start` upward that holds `spezi.toml`, else `start`.
+def _find_root(start: Path) -> Path | None:
+    """Return the nearest folder from `start` upward that holds `spezi.toml`, else None.
 
     A folder with only `specs.toml` from before the migration of the name also counts.
 
@@ -478,10 +478,14 @@ def _find_root(start: Path) -> Path:
         start: The folder to start the search in.
 
     Returns:
-        The root of the project.
+        The root of the project, or None.
     """
     here = start.resolve()
-    return next((f for f in (here, *here.parents) if config_file(f).is_file()), here)
+    return next((f for f in (here, *here.parents) if config_file(f).is_file()), None)
+
+
+class NoProjectError(SpeziError):
+    """A command runs outside a project (spec 000383)."""
 
 
 class ConfigError(SpeziError):
@@ -756,8 +760,14 @@ class Project:
 
         Returns:
             The project.
+
+        Raises:
+            NoProjectError: Without `root`, no folder from the current folder upward holds
+                `spezi.toml` (spec 000383).
         """
         found = root.resolve() if root else _find_root(Path.cwd())
+        if found is None:
+            raise NoProjectError("no spezi.toml here or above; run spezi init")
         return cls(found, project_config(config_file(found)))
 
     @property
