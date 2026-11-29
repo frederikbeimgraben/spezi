@@ -5,6 +5,8 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
+tests:
+  - tests/test_check.py:test_check_finds_a_day_that_does_not_exist
 implementation:
   - src/spezi/check.py
   - src/spezi/project.py

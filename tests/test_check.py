@@ -51,6 +51,19 @@ def test_install_writes_the_index(kit: Kit, project: Path) -> None:
     assert "S/code/names/000100" in index
 
 
+def test_a_pipe_in_a_title_keeps_the_columns_of_the_index(kit: Kit, project: Path) -> None:
+    """A `|` in a title gets a backslash in the table of the index (spec 000007)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("Names are short", "Names | are short"),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out
+    index = (project / "specs" / "README.md").read_text(encoding="utf-8")
+    assert "| Names \\| are short | approved |" in index
+
+
 def test_check_finds_a_rule_without_must(kit: Kit, project: Path) -> None:
     """A rule text without `must` is an error with exit code 1."""
     _rule(project, "A name is short.")
@@ -116,6 +129,17 @@ def test_check_finds_a_path_outside_the_repository(kit: Kit, project: Path) -> N
     assert "'src/../src'" not in result.out
 
 
+def test_check_finds_a_day_that_does_not_exist(kit: Kit, project: Path) -> None:
+    """`updated: 2026-13-45` has the form but is no date of the calendar (spec 000009)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("updated: 2026-11-27", "updated: 2026-13-45"),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert "updated must be YYYY-MM-DD (000009)" in result.out
+
+
 def test_check_finds_a_file_outside_the_kind_folders(kit: Kit, project: Path) -> None:
     """A file of each type that is not below a kind folder is an error of 000051."""
     (project / "specs/notes").mkdir()
@@ -138,6 +162,22 @@ def test_check_gives_the_line_of_the_key(kit: Kit, project: Path) -> None:
     rel = "specs/style/code/names/000100_short-names.md"
     lines = path.read_text(encoding="utf-8").splitlines()
     assert f"{rel}:{lines.index('kind: functional') + 1}: kind 'functional'" in result.out
+
+
+def test_check_gives_the_line_of_a_missing_rule_and_line_1_for_the_keys(
+    kit: Kit, project: Path
+) -> None:
+    """A reference to a missing rule names its line; a list of keys gives line 1 (spec 000215)."""
+    path = _rule(project, "A name must be short, see (spec 000999).")
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("owner: someone\n", ""), encoding="utf-8"
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    number = next(n for n, line in enumerate(lines, 1) if "(spec 000999)" in line)
+    assert f"{rel}:{number}: 000999 names no rule of the project" in result.out
+    assert f"{rel}:1: front matter keys or their order break 000009" in result.out
 
 
 def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
