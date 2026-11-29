@@ -9,6 +9,7 @@ the Mermaid block and the element table. For a decision spec it checks the secti
 
 from __future__ import annotations
 
+import datetime
 import re
 import subprocess
 from collections.abc import Iterable, Mapping
@@ -73,7 +74,7 @@ VERSION = re.compile(r"^[1-9][0-9]*$")
 _MEDIA_TYPE = re.compile(r"^[a-z]+/[a-z0-9.+-]+$")
 _TEST_ENTRY = re.compile(r"^[^:\s]+:[A-Za-z_][A-Za-z0-9_.]*$")
 _SKILLS = ".claude/skills/spezi-"
-_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 _LABEL = re.compile(r"^(Reason|Test):", re.MULTILINE)
 _MUST = re.compile(r"\bmust\b")
 FOREIGN_REF = re.compile(rf"(?<![\w/.-])({REPO}):({NUMBER})\b")
@@ -82,6 +83,22 @@ _QUOTED = re.compile(r"'([^'\n]+)'")
 _NO_RULE = re.compile(r"^(\S+) names no rule")
 _LIST = re.compile(r": \[[^\]]*\]$")
 _NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
+
+
+def _real_date(text: str) -> bool:
+    """Return True for a date of the calendar in the form YYYY-MM-DD (spec 000009).
+
+    Args:
+        text: The value.
+
+    Returns:
+        True for a real date, False for an other form or a day that does not exist.
+    """
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return bool(_DATE.match(text))
 
 
 def _paths(ctx: Context, spec: Spec, key: str) -> Errors:
@@ -166,7 +183,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         ),
         *(
             ()
-            if _DATE.match(str(spec.meta.get("updated")))
+            if _real_date(str(spec.meta.get("updated")))
             else (f"{rel}: updated must be YYYY-MM-DD (000009)",)
         ),
         *_check_kind_keys(ctx, spec),
