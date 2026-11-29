@@ -379,3 +379,13 @@ def test_the_folder_checklist_unticks_the_own_folders(tmp_path: Path) -> None:
     assert chosen_include(("style", "style/python"), plain) == ()
     assert chosen_include(("requirements", "style"), plain) == ("requirements", "style")
     assert dict(folder_choices(tmp_path, ("requirements/",))[0])["requirements/cli"] is True
+
+
+def test_add_names_the_repository_and_drops_dot_git(kit: Kit, project: Path) -> None:
+    """`add <repo>.git` adds `<repo>` and says `added <repo> at <commit>` (spec 000304, 000387)."""
+    result = kit.run(project, "add", f"{RULES_REPO}.git", kit.rules_rev, "--raw")
+    assert result.code == 0, result.out + result.err
+    assert f"added {RULES_REPO} at {kit.rules_rev}" in result.out
+    upstream = tomllib.loads((project / "spezi.toml").read_text(encoding="utf-8"))["upstream"]
+    assert RULES_REPO in upstream
+    assert f"{RULES_REPO}.git" not in upstream

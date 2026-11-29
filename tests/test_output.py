@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import pty
 import re
@@ -24,7 +25,7 @@ from spezi.changes import (
     write_text,
 )
 from spezi.check import Count
-from spezi.view import outcome, problem, report, stop_block
+from spezi.view import console, outcome, problem, report, stop_block
 
 ANSI = re.compile(r"\x1b\[")
 CODES = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -447,3 +448,37 @@ def test_a_stop_on_a_terminal_shows_the_command(kit: Kit, empty: Path) -> None:
     """An error that stops a command starts with the `Command` line on a terminal (spec 000382)."""
     shown = CODES.sub("", _on_terminal(kit, empty, "remove", "x.org/a/b")).replace("\r\n", "\n")
     assert '  Command "spezi remove x.org/a/b"\nerror: ' in shown
+
+
+def test_the_program_does_not_break_a_long_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A line longer than the terminal stays one line; the terminal breaks it (spec 000389)."""
+    monkeypatch.setenv("COLUMNS", "20")
+    out = console()
+    with out.capture() as captured:
+        out.print("specs/a/000001_x.md:1: " + "word " * 10)
+    assert captured.get().count("\n") == 1
+
+
+def test_a_character_that_stdout_cannot_encode_becomes_a_question_mark(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A character that the encoding of stdout does not have becomes `?` (spec 000390)."""
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="ascii")
+
+    def show(_: object) -> int:
+        """Print a character that ASCII does not have.
+
+        Returns:
+            The exit code 0.
+        """
+        sys.stdout.write("a \u2192 b\n")
+        return 0
+
+    monkeypatch.setattr(sys, "stdout", stream)
+    monkeypatch.setattr(cli, "dispatch", show)
+    monkeypatch.setattr(sys, "argv", ["spezi", "check"])
+    with pytest.raises(SystemExit) as stop:
+        cli.main()
+    stream.flush()
+    assert (stop.value.code, raw.getvalue()) == (0, b"a ? b\n")

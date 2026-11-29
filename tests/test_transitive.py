@@ -277,3 +277,17 @@ def test_a_conflict_in_the_trial_run_stops_before_run(
     assert "has different commits" in result.err
     assert "no file changed" in result.err
     assert (project / "spezi.toml").read_text(encoding="utf-8") == before
+
+
+def test_remove_of_a_transitive_upstream_names_its_direct_upstream(
+    kit: Kit, project: Path, tmp_path: Path
+) -> None:
+    """`remove` of a repository of a list `transitive` names the direct upstream (spec 000310)."""
+    more, _, _ = _repos(kit, tmp_path)
+    assert more.run(project, "add", MID, "main", "-r", "--raw").code == 0
+    result = more.run(project, "remove", BASE, "--raw")
+    assert result.code == 1
+    assert result.err == (
+        f"spezi: {BASE} is a transitive upstream of {MID}; remove {BASE} from its list"
+        " transitive; no file changed\n"
+    )
