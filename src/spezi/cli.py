@@ -506,7 +506,7 @@ def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
             (*(f"{MIGRATED}{d}" for d in ran), *limits, *install(Project.open(project.root)))
         )
     )
-    return (name,), f"added at {commit}", hints
+    return (name,), f"added {name} at {commit}", hints
 
 
 def _stop_on_conflict(trial: Project) -> None:
@@ -844,6 +844,12 @@ def main() -> None:
     or a password (spec 000384).
     """
     os.environ["GIT_TERMINAL_PROMPT"] = "0"
+    for stream in (sys.stdout, sys.stderr):
+        match stream:
+            case io.TextIOWrapper():
+                stream.reconfigure(errors="replace")
+            case _:
+                pass
     try:
         args = parser().parse_args()
     except _UsageError as error:
@@ -892,7 +898,7 @@ def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
         case _Mode.RAW, _ if getattr(args, "raw", False):
             sys.stderr.write(f"spezi: {text}\n")
         case _, True:
-            Console(stderr=True, highlight=False).print(
+            Console(stderr=True, highlight=False, soft_wrap=True).print(
                 stop_block(f"spezi {shlex.join(sys.argv[1:])}", text, Path.cwd()), markup=False
             )
         case _:

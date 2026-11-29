@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import stat
 import subprocess
 import sys
@@ -160,3 +161,12 @@ def test_code_asks_before_it_writes(project: Path) -> None:
     with pytest.raises(CancelledError):
         ide.setup(Project.open(project), ide.Editor.CODE, _Cancel([]))
     assert not (project / ".vscode").exists()
+
+
+def test_the_folder_has_the_mode_of_a_new_folder(kit: Kit, project: Path) -> None:
+    """The folder of the extension has the mode that the umask gives (spec 000388)."""
+    mask = os.umask(0)
+    os.umask(mask)
+    assert _run(kit, project, "setup-ide", "zed", "--raw").code == 0
+    mode = stat.S_IMODE((project / ".zed" / "spezi").stat().st_mode)
+    assert mode == 0o777 & ~mask

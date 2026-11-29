@@ -191,8 +191,10 @@ def write(project: Project, editor: Editor) -> tuple[str, ...]:
     """
     rel = FOLDERS[editor]
     with tempfile.TemporaryDirectory() as tmp:
-        hints = _fill(Path(tmp), project, editor)
-        replace_tree_all(Path(tmp), project.root / rel)
+        folder = Path(tmp) / "extension"
+        folder.mkdir()
+        hints = _fill(folder, project, editor)
+        replace_tree_all(folder, project.root / rel)
     ignore(project, rel)
     return hints
 

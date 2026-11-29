@@ -118,6 +118,8 @@ TEMPLATES = ".templates"
 FOLDER = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FILE_NAME = re.compile(r"^[0-9]{6}_[a-z0-9]+(-[a-z0-9]+)*\.md$")
 REPO = r"[a-z0-9.-]+\.[a-z]+(?:/[A-Za-z0-9_.-]+){2,}"
+SUFFIX_ERROR = "code_suffixes must start with a dot, for example .rs"
+"""The error of a file type without a dot (spec 000078, 000267)."""
 _TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
@@ -554,6 +556,25 @@ def _texts(data: Mapping[str, object], key: str, default: tuple[str, ...]) -> tu
     return tuple(cast("list[str]", items))
 
 
+def _suffixes(data: Mapping[str, object], default: frozenset[str]) -> frozenset[str]:
+    """Return the key `code_suffixes` of `spezi.toml` (spec 000078).
+
+    Args:
+        data: The table.
+        default: The value without the key.
+
+    Returns:
+        The file types.
+
+    Raises:
+        ConfigError: The value is no list of strings, or a string does not start with a dot.
+    """
+    suffixes = _texts(data, "code_suffixes", tuple(sorted(default)))
+    if not all(s.startswith(".") for s in suffixes):
+        raise ConfigError(f"spezi.toml: {SUFFIX_ERROR}")
+    return frozenset(suffixes)
+
+
 def _number(data: Mapping[str, object], key: str, default: int) -> int:
     """Return a whole-number key of `spezi.toml`.
 
@@ -727,9 +748,7 @@ def read_config(path: Path) -> Config:
         base_ref=_text(data, "base_ref", default.base_ref),
         forge=_forge(data),
         code_dirs=_texts(data, "code_dirs", default.code_dirs),
-        code_suffixes=frozenset(
-            _texts(data, "code_suffixes", tuple(sorted(default.code_suffixes)))
-        ),
+        code_suffixes=_suffixes(data, default.code_suffixes),
         max_elements=_number(data, "max_elements", default.max_elements),
         ste=_switch(data, "ste", default.ste),
         upstream={repo: _text(table, "ref", "") or None for repo, table in upstream.items()},

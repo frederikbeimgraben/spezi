@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
 from pathlib import Path
 
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 
 from spezi import mcp_server
 
@@ -36,3 +38,14 @@ def test_writing_tools_run_one_at_a_time(project: Path, monkeypatch: pytest.Monk
     for call in calls:
         call.join()
     assert most[0] == 1
+
+
+def test_a_tool_gives_the_error_of_the_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An error of the command reaches the agent with its text (spec 000233)."""
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ToolError) as stop:
+        asyncio.run(mcp_server.server.call_tool("check", {}))
+    assert not isinstance(stop.value, UnexpectedToolError)
+    assert "no spezi.toml here or above; run spezi init" in str(stop.value)
