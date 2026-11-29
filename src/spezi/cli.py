@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import shlex
 import sys
 from collections.abc import Callable, Mapping
 from enum import Enum, StrEnum, auto
@@ -72,7 +73,7 @@ from spezi.project import KIT_REPO, Forge, Project
 from spezi.review import init_summary, summary_lines
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
-from spezi.view import console, file_list, outcome, report, spec_text, table
+from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
 
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
@@ -353,7 +354,7 @@ def _check(
         lambda: Group(
             *(() if arranged is None else (outcome(*arranged),)),
             file_list(changed),
-            report(count, errors, warnings),
+            report(count, errors, warnings, project.root),
         ),
         lambda: (
             {**checked, "changed": data.changed(changed)}
@@ -822,16 +823,24 @@ def _os_text(error: OSError) -> str:
 
 
 def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
-    """Print the error of a command that stops, and exit (spec 000080, 000365).
+    """Print the error of a command that stops, and exit (spec 000080, 000365, 000382).
+
+    On a terminal, without `--raw` and `--json`, the error is a block like a Python traceback.
 
     Args:
         args: The parsed command line.
         text: The error.
         code: The exit code.
     """
-    match _mode(args):
-        case _Mode.JSON:
+    match _mode(args), sys.stderr.isatty():
+        case _Mode.JSON, _:
             sys.stdout.write(data.dumps({"error": text}))
+        case _Mode.RAW, _ if getattr(args, "raw", False):
+            sys.stderr.write(f"spezi: {text}\n")
+        case _, True:
+            Console(stderr=True, highlight=False).print(
+                stop_block(f"spezi {shlex.join(sys.argv[1:])}", text, Path.cwd()), markup=False
+            )
         case _:
             sys.stderr.write(f"spezi: {text}\n")
     sys.exit(code)

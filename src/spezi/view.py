@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 
 from rich.console import Console, Group
 from rich.markdown import Markdown
@@ -72,13 +74,14 @@ def spec_text(text: str) -> Group:
     )
 
 
-def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...]) -> Group:
-    """Return the errors in red, the warnings in yellow and a summary (spec 000076).
+def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...], root: Path) -> Group:
+    """Return a block for each error and warning, and a summary (spec 000076, 000382).
 
     Args:
         count: The counts of the rules of the project and of the copies.
         errors: The errors.
         warnings: The warnings (spec 000093).
+        root: The root of the project, the base of the paths.
 
     Returns:
         The report. The summary is green without errors and warnings, yellow with only
@@ -86,9 +89,114 @@ def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...]) -> 
     """
     mark, style = _summary_mark(errors, warnings)
     return Group(
-        *(Text.assemble(("✗ ", "bold red"), (e, "red")) for e in errors),
-        *(Text.assemble(("! ", "bold yellow"), (w, "yellow")) for w in warnings),
+        *(problem(e, root, warning=False) for e in errors),
+        *(problem(w, root, warning=True) for w in warnings),
         Text(f"{mark} {summary(count, errors, warnings)}", style=style),
+    )
+
+
+_AT_LINE = re.compile(r"(?P<path>[^:\s][^:\n]*):(?P<line>[0-9]+): (?P<message>.*)", re.DOTALL)
+"""An error or a warning with a file and a line."""
+
+_AT_FILE = re.compile(r"(?P<path>[^:\s][^:\n]*): (?P<message>.*)", re.DOTALL)
+"""An error or a warning that can start with a file."""
+
+
+def _place(text: str, root: Path) -> tuple[str | None, int | None, str]:
+    """Split an error or a warning into its file, its line and its message.
+
+    Args:
+        text: The error or the warning.
+        root: The base of a relative path.
+
+    Returns:
+        The path or None, the line or None, and the message.
+    """
+    at_line, at_file = _AT_LINE.fullmatch(text), _AT_FILE.fullmatch(text)
+    match at_line, at_file:
+        case re.Match(), _:
+            return at_line["path"], int(at_line["line"]), at_line["message"]
+        case None, re.Match() if (root / at_file["path"]).is_file():
+            return at_file["path"], None, at_file["message"]
+        case _:
+            return None, None, text
+
+
+def _line_text(path: Path, number: int) -> str:
+    """Return the text of one line of a file without spaces at its ends.
+
+    Args:
+        path: The file.
+        number: The number of the line, from 1.
+
+    Returns:
+        The text, or empty when the file has no such line or cannot be read.
+    """
+    try:
+        found = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return ""
+    return found[number - 1].strip() if 0 < number <= len(found) else ""
+
+
+def file_lines(text: str, root: Path) -> tuple[tuple[str, ...], str]:
+    """Return the `File` lines of an error or a warning, and its message (spec 000382).
+
+    Args:
+        text: The error or the warning.
+        root: The base of a relative path.
+
+    Returns:
+        The `File` line, the text of the line and the line of `^`, or none without a file, and
+        the message.
+    """
+    path, number, message = _place(text, root)
+    code = "" if path is None or number is None else _line_text(root / path, number)
+    head = (
+        ()
+        if path is None
+        else (f'  File "{path}"' + ("" if number is None else f", line {number}"),)
+    )
+    body = (f"    {code}", f"    {'^' * len(code)}") if code else ()
+    return (*head, *body), message
+
+
+def problem(text: str, root: Path, *, warning: bool) -> Text:
+    """Return the block of an error or a warning, as in a Python traceback (spec 000382).
+
+    Args:
+        text: The error or the warning.
+        root: The base of a relative path.
+        warning: True for a warning.
+
+    Returns:
+        The block. The last line is red for an error and yellow for a warning.
+    """
+    lines, message = file_lines(text, root)
+    kind, style = ("warning", "yellow") if warning else ("error", "red")
+    return Text.assemble(
+        *(f"{line}\n" for line in lines),
+        (f"{kind}: {message.removeprefix('warning: ')}", style),
+    )
+
+
+def stop_block(command: str, text: str, root: Path) -> Text:
+    """Return the block of an error that stops a command (spec 000382).
+
+    Args:
+        command: The command line, `spezi <arguments>`.
+        text: The error.
+        root: The base of a relative path.
+
+    Returns:
+        The `Command` line, the `File` lines when the error names a file and a line, and the
+        red line `error: <message>`.
+    """
+    lines, message = file_lines(text, root)
+    return Text.assemble(
+        f'  Command "{command}"\n',
+        *(f"{line}\n" for line in lines),
+        (f"error: {message}", "red"),
     )
 
 
