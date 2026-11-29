@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/migrations/test_migrations.py:test_a_migration_changes_nothing_twice
+  - tests/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_number_of_no_rule
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py

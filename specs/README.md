@@ -205,6 +205,7 @@ specs/
 | [F/cli/agents/000275](/specs/requirements/functional/cli/agents/000275_claude-file.md) | spezi init writes CLAUDE.md | approved |
 | [F/cli/agents/000276](/specs/requirements/functional/cli/agents/000276_claude-file-kept.md) | spezi init keeps a CLAUDE.md without the import | approved |
 | [F/cli/agents/000277](/specs/requirements/functional/cli/agents/000277_old-markers.md) | A migration gives an old block the new markers | approved |
+| [F/cli/agents/000354](/specs/requirements/functional/cli/agents/000354_block-markers-broken.md) | spezi stops at broken block markers | approved |
 | [F/cli/check/000065](/specs/requirements/functional/cli/check/000065_check-specs.md) | spezi check checks the specs | approved |
 | [F/cli/check/000093](/specs/requirements/functional/cli/check/000093_check-ste.md) | spezi check checks the rules of ASD-STE100 | approved |
 | [F/cli/check/000094](/specs/requirements/functional/cli/check/000094_own-references.md) | spezi check finds a reference to a rule of own in a file for projects | approved |
@@ -359,6 +360,7 @@ specs/
 | [F/cli/update/000300](/specs/requirements/functional/cli/update/000300_update-flake.md) | spezi update sets the flake input to the new commit | approved |
 | [F/cli/update/000301](/specs/requirements/functional/cli/update/000301_update-shell-hint.md) | spezi update tells to load the devShell again | approved |
 | [F/cli/update/000302](/specs/requirements/functional/cli/update/000302_update-stops.md) | spezi update stops in four cases | approved |
+| [F/cli/update/000357](/specs/requirements/functional/cli/update/000357_trial-links.md) | The trial copy holds the content behind a link | approved |
 | [NF/cli/startup/000095](/specs/requirements/non-functional/cli/startup/000095_load-only-needed-libraries.md) | A command loads only the libraries that it needs | approved |
 | [U/specs/lifecycle/000041](/specs/structures/specs/lifecycle/000041_status-life-cycle.md) | The status of a spec moves from draft to approved, replaced or removed | approved |
 | [U/specs/model/000040](/specs/structures/specs/model/000040_spec-model.md) | A spec has a front matter, a body and links to other specs | approved |
