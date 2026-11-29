@@ -2,7 +2,7 @@
 id: "000093"
 title: spezi check checks the rules of ASD-STE100
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
