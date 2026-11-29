@@ -1,16 +1,22 @@
-"""Tests of the MCP server (spec 000359)."""
+"""Tests of the MCP server (spec 000359, 000394, 000395)."""
 
 from __future__ import annotations
 
 import asyncio
+import json
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
+from conftest import Kit
 from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 
 from spezi import mcp_server
+from spezi.version import package_version
 
 
 def test_writing_tools_run_one_at_a_time(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -49,3 +55,72 @@ def test_a_tool_gives_the_error_of_the_command(
         asyncio.run(mcp_server.server.call_tool("check", {}))
     assert not isinstance(stop.value, UnexpectedToolError)
     assert "no spezi.toml here or above; run spezi init" in str(stop.value)
+
+
+def _answers(kit: Kit, lines: tuple[str, ...], last: int, cwd: Path) -> list[dict[str, object]]:
+    """Send lines to `spezi mcp` and return its answers up to the answer to one request.
+
+    Args:
+        kit: The kit.
+        lines: The lines for stdin.
+        last: The ID of the request whose answer is the last one to read.
+        cwd: The folder to run in.
+
+    Returns:
+        The answers.
+    """
+    with subprocess.Popen(
+        [sys.executable, "-m", "spezi", "mcp"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        cwd=cwd,
+        env=dict(kit.env),
+    ) as process:
+        assert process.stdin is not None
+        assert process.stdout is not None
+        process.stdin.write("".join(f"{line}\n" for line in lines))
+        process.stdin.flush()
+        answers: list[dict[str, object]] = []
+        while not answers or answers[-1].get("id") != last:
+            answers.append(json.loads(process.stdout.readline()))
+        process.stdin.close()
+        process.wait(timeout=60)
+    return answers
+
+
+_INITIALIZE = json.dumps(
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"},
+        },
+    }
+)
+
+
+def test_a_line_that_is_not_a_message_gets_an_error(kit: Kit, tmp_path: Path) -> None:
+    """A line that is not JSON gets -32700, and JSON that is not a message gets -32600."""
+    ping = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"})
+    answers = _answers(kit, (_INITIALIZE, "{broken", '{"a": 1}', ping), 2, tmp_path)
+    errors = [a["error"] for a in answers if "error" in a and a["id"] is None]
+    assert errors == [
+        {"code": -32700, "message": "Parse error"},
+        {"code": -32600, "message": "Invalid Request"},
+    ]
+    assert {"jsonrpc": "2.0", "id": 2, "result": {}} in answers
+
+
+def test_the_server_gives_the_version_of_the_package(kit: Kit, tmp_path: Path) -> None:
+    """The answer to `initialize` has the version of the package (spec 000395)."""
+    answers = _answers(kit, (_INITIALIZE,), 1, tmp_path)
+    result = answers[0]["result"]
+    assert isinstance(result, dict)
+    assert cast("dict[str, object]", result)["serverInfo"] == {
+        "name": "spezi",
+        "version": package_version(),
+    }

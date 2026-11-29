@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_lsp.py:test_a_request_before_initialize_gets_the_error_32002
 implementation:
   - src/spezi/lsp.py
 scope:

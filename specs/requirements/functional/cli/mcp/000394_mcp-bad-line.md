@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_mcp.py:test_a_line_that_is_not_a_message_gets_an_error
 implementation:
   - src/spezi/mcp_server.py
 scope:

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from lsprotocol import types
+from pygls.exceptions import JsonRpcServerNotInitialized
 from pygls.lsp.server import LanguageServer
 from pygls.uris import to_fs_path
 
@@ -146,6 +147,50 @@ def _root(ls: LanguageServer) -> Path:
         The root, or the current folder when the client gave none.
     """
     return Path(ls.workspace.root_path or Path.cwd()).resolve()
+
+
+def _ready(ls: LanguageServer) -> bool:
+    """Return whether the client initialized the server.
+
+    Args:
+        ls: The server.
+
+    Returns:
+        True after the request `initialize`.
+    """
+    try:
+        _ = ls.workspace
+    except RuntimeError:
+        return False
+    return True
+
+
+def _needs_ready(ls: LanguageServer) -> None:
+    """Stop a request that comes before `initialize` with the error -32002 (spec 000392).
+
+    Args:
+        ls: The server.
+
+    Raises:
+        JsonRpcServerNotInitialized: The client did not initialize the server.
+    """
+    match _ready(ls):
+        case True:
+            pass
+        case False:
+            raise JsonRpcServerNotInitialized
+
+
+def _on_disk(uri: str) -> bool:
+    """Return whether a document is a file, not for example an `untitled:` document (spec 000393).
+
+    Args:
+        uri: The URI of the document.
+
+    Returns:
+        True for a URI with the scheme `file`.
+    """
+    return uri.startswith("file:")
 
 
 def _path(uri: str) -> Path:
@@ -347,7 +392,7 @@ def target(
         project = Project.open(_root(ls))
     except ConfigError:
         return None
-    kind = _kind(project, path)
+    kind = _kind(project, path) if _on_disk(uri) else None
     text = ls.workspace.get_text_document(uri).source
     found = reference(kind, text, position.line, position.character) if kind else None
     match found:
@@ -390,8 +435,12 @@ def changed(ls: LanguageServer, params: types.DidChangeTextDocumentParams) -> No
         params: The parameters.
     """
     uri = params.text_document.uri
-    _cancel(uri)
-    state.pending[uri] = asyncio.ensure_future(_later(ls, uri))
+    match _ready(ls) and _on_disk(uri):
+        case True:
+            _cancel(uri)
+            state.pending[uri] = asyncio.ensure_future(_later(ls, uri))
+        case False:
+            pass
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_SAVE)
@@ -402,8 +451,12 @@ def saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
         ls: The server.
         params: The parameters.
     """
-    _cancel(params.text_document.uri)
-    _check_project(ls)
+    match _ready(ls):
+        case True:
+            _cancel(params.text_document.uri)
+            _check_project(ls)
+        case False:
+            pass
 
 
 @server.feature(types.TEXT_DOCUMENT_HOVER)
@@ -417,6 +470,7 @@ def hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
     Returns:
         The hover, or None.
     """
+    _needs_ready(ls)
     found = target(ls, params.text_document.uri, params.position)
     return (
         None
@@ -458,6 +512,7 @@ def definition(
         A link with the range of the reference when the client takes links, else the location,
         or None.
     """
+    _needs_ready(ls)
     start = types.Position(line=0, character=0)
     top = types.Range(start=start, end=start)
     match target(ls, params.text_document.uri, params.position), _links(ls):

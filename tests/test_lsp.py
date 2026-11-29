@@ -9,8 +9,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Protocol, cast
 
+import pytest
 from conftest import Kit, write_rule
 from lsprotocol import types
+from pygls.exceptions import JsonRpcException
 from pygls.lsp.client import LanguageClient
 
 type Seen = dict[str, list[types.Diagnostic]]
@@ -314,6 +316,63 @@ def test_the_link_marks_the_reference_in_the_code(kit: Kit, project: Path) -> No
                     ),
                 )
             ]
+
+    _run(test())
+
+
+def test_a_request_before_initialize_gets_the_error_32002(kit: Kit, project: Path) -> None:
+    """A request before `initialize` gets the error ServerNotInitialized (spec 000392)."""
+
+    async def test() -> None:
+        client = LanguageClient("test", "1")
+        typed = cast("_Client", client)
+        await typed.start_io(sys.executable, "-m", "spezi", "lsp", cwd=project, env=dict(kit.env))
+        try:
+            with pytest.raises(JsonRpcException) as stop:
+                await client.text_document_hover_async(
+                    types.HoverParams(
+                        text_document=types.TextDocumentIdentifier(uri=project.as_uri()),
+                        position=types.Position(line=0, character=0),
+                    )
+                )
+            assert stop.value.code == -32002
+        finally:
+            client.exit(None)
+            await client.stop()
+
+    _run(test())
+
+
+def test_an_untitled_document_gets_no_diagnostics(kit: Kit, project: Path) -> None:
+    """The server checks no document without a file, and gives it no hover (spec 000393)."""
+    assert kit.run(project, "install", "--raw").code == 0
+    uri = "untitled:Untitled-1"
+    text = "A name must be short, see §000999 (spec 000999).\n"
+
+    async def test() -> None:
+        async with _session(kit, project) as (client, seen):
+            client.text_document_did_open(
+                types.DidOpenTextDocumentParams(
+                    text_document=types.TextDocumentItem(
+                        uri=uri, language_id="markdown", version=1, text=text
+                    )
+                )
+            )
+            client.text_document_did_change(
+                types.DidChangeTextDocumentParams(
+                    text_document=types.VersionedTextDocumentIdentifier(uri=uri, version=2),
+                    content_changes=[types.TextDocumentContentChangeWholeDocument(text=text)],
+                )
+            )
+            hover = await client.text_document_hover_async(
+                types.HoverParams(
+                    text_document=types.TextDocumentIdentifier(uri=uri),
+                    position=types.Position(line=0, character=40),
+                )
+            )
+            await asyncio.sleep(1)
+            assert hover is None
+            assert not [u for u in seen if "untitled" in u.lower()], seen
 
     _run(test())
 

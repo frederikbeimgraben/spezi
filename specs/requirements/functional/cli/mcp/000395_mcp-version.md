@@ -2,9 +2,11 @@
 id: "000395"
 title: The MCP server gives the version of the program
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_mcp.py:test_the_server_gives_the_version_of_the_package
 implementation:
   - src/spezi/mcp_server.py
 scope:

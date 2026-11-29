@@ -5,6 +5,8 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+tests:
+  - tests/test_lsp.py:test_an_untitled_document_gets_no_diagnostics
 implementation:
   - src/spezi/lsp.py
 scope:
