@@ -95,7 +95,7 @@ jobs:
           path: out/*
 
   pypi:
-    needs: binary
+    needs: [vsix, binary]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: release
@@ -108,9 +108,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: src/spezi/data
       - name: write the own commit (spec 000376)
         run: git rev-parse HEAD > src/spezi/commit
       - run: python -m pip install build && python -m build
+      - name: the wheel holds the .vsix (spec 000091)
+        run: unzip -l dist/*.whl | grep -q 'spezi/data/spezi.vsix'
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   github:
