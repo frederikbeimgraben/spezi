@@ -220,7 +220,7 @@ specs/
 | [F/cli/check/000213](/specs/requirements/functional/cli/check/000213_check-line-order.md) | spezi check prints the errors before the warnings | approved |
 | [F/cli/check/000214](/specs/requirements/functional/cli/check/000214_check-count-line.md) | The last line of spezi check counts the rules and the findings | approved |
 | [F/cli/check/000215](/specs/requirements/functional/cli/check/000215_check-error-line.md) | An error line names the path and the line | approved |
-| [F/cli/check/000216](/specs/requirements/functional/cli/check/000216_check-path-line.md) | An error of a folder names only the path | draft |
+| [F/cli/check/000216](/specs/requirements/functional/cli/check/000216_check-path-line.md) | An error of a folder names only the path | approved |
 | [F/cli/check/000217](/specs/requirements/functional/cli/check/000217_check-exit-code.md) | spezi check exits with 1 for an error | approved |
 | [F/cli/check/000218](/specs/requirements/functional/cli/check/000218_check-no-write.md) | spezi check changes no file | approved |
 | [F/cli/check/000219](/specs/requirements/functional/cli/check/000219_check-offline.md) | spezi check needs no network | approved |

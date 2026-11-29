@@ -2,7 +2,7 @@
 id: "000216"
 title: An error of a folder names only the path
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
