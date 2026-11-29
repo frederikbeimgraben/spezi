@@ -729,6 +729,8 @@ def _install_kit_files(source: Path, project: Project, ref: str) -> None:
 def _refresh_mcp(project: Project, ref: str) -> None:
     """Write a missing entry `spezi`, or set the commit of its `nix run` of the kit (spec 000298).
 
+    The other keys of the entry, for example `env`, stay (spec 000298).
+
     Args:
         project: The project.
         ref: The new commit of the kit.
@@ -745,7 +747,11 @@ def _refresh_mcp(project: Project, ref: str) -> None:
         case True, _, _:
             write_mcp(project, ref)
         case False, "nix", ("run", str(old), *rest) if old.startswith(flake):
-            server = {"command": "nix", "args": ["run", f"{flake}{ref}", *rest]}
+            server = {
+                **cast("dict[str, object]", entry),
+                "command": "nix",
+                "args": ["run", f"{flake}{ref}", *rest],
+            }
             if server != entry:
                 write_text(
                     path,
@@ -1962,6 +1968,37 @@ def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path
         }
 
 
+def _changed_ci_file(project: Project, old: str, new: str) -> Mapping[Path, tuple[str, str]]:
+    """Return the CI file when a person changed it, with its text and its new text (spec 000298).
+
+    The file is changed when it is not the same as the CI file of the kit at `old` and not the
+    same as the new CI file.
+
+    Args:
+        project: The project.
+        old: The commit of the kit in `spezi.lock`.
+        new: The new commit of the kit.
+
+    Returns:
+        The local text and the new text of the CI file, or nothing.
+    """
+    job = ci_file(project.config.forge, project.config.on("ci"))
+    path = project.root / job[1] if job else None
+    if job is None or path is None or not path.is_file():
+        return {}
+    branch = project.config.base_ref.removeprefix("origin/")
+    local = path.read_text(encoding="utf-8")
+    fresh = package_data(job[0]).replace("{ref}", new).replace("{branch}", branch)
+    if local == fresh:
+        return {}
+    with checkout(KIT_REPO, old) as before:
+        olds = tuple(
+            f.read_text(encoding="utf-8").replace("{ref}", old).replace("{branch}", branch)
+            for f in before.glob(f"src/*/data/{job[0]}")
+        )
+    return {} if local in olds else {path: (local, fresh)}
+
+
 def _project_form(
     project: Project, path: Path, text: str, replaced: Mapping[str, tuple[str, ...]]
 ) -> str:
@@ -2003,7 +2040,7 @@ def _rel_files(folder: Path) -> tuple[Path, ...]:
 def _keep_answers(
     project: Project, changed: Mapping[Path, tuple[str, str]], ask: Ask
 ) -> Mapping[Path, str]:
-    """Ask for each changed template and skill: overwrite, keep or cancel (spec 000085).
+    """Ask for each changed template, skill and CI file: overwrite, keep or cancel (spec 000085).
 
     Args:
         project: The project.
@@ -2154,7 +2191,14 @@ def _update_review(
         ):
             raise CancelledError(f"cancelled; the copy of {repo} did not change")
         keep = (
-            _keep_answers(project, _changed_kit_files(project, source, entry.commit), ask)
+            _keep_answers(
+                project,
+                {
+                    **_changed_kit_files(project, source, entry.commit),
+                    **_changed_ci_file(project, entry.commit, commit),
+                },
+                ask,
+            )
             if repo == KIT_REPO and entry is not None
             else dict[Path, str]()
         )

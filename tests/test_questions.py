@@ -295,6 +295,28 @@ def test_update_stops_for_a_changed_template_without_a_terminal(kit: Kit, projec
     assert path.read_text(encoding="utf-8") == "my template\n"
 
 
+def test_update_keeps_a_changed_ci_file(kit: Kit, project: Path) -> None:
+    """Update shows the diff of a changed CI file, and keep keeps the file (spec 000298)."""
+    path = project / ".github/workflows/spezi.yml"
+    path.write_text(path.read_text(encoding="utf-8") + "# my step\n", encoding="utf-8")
+    script = Script([(), "keep"])
+    with inside(kit.env, project):
+        update(Project.open(project), "kit", None, script)
+    assert path.read_text(encoding="utf-8").endswith("# my step\n")
+    assert ".github/workflows/spezi.yml changed. What to do?" in script.asked
+
+
+def test_update_stops_for_a_changed_ci_file_without_a_terminal(kit: Kit, project: Path) -> None:
+    """Without a terminal, update stops for a changed CI file and keeps it (spec 000298)."""
+    path = project / ".github/workflows/spezi.yml"
+    text = path.read_text(encoding="utf-8") + "# my step\n"
+    path.write_text(text, encoding="utf-8")
+    result = kit.run(project, "update", "kit", "--raw")
+    assert result.code == 1
+    assert ".github/workflows/spezi.yml" in result.err
+    assert path.read_text(encoding="utf-8") == text
+
+
 def test_update_stops_for_a_removed_rule_without_a_terminal(kit: Kit, project: Path) -> None:
     """Without a terminal, update stops when the new version removes a rule that a rule names."""
     assert kit.run(project, "add", RULES_REPO, "main").code == 0

@@ -6,6 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
+  - tests/test_install.py:test_update_keeps_the_other_keys_of_the_mcp_entry
   - tests/test_questions.py:test_update_keeps_a_changed_template
   - tests/test_install.py:test_update_sets_the_commit_of_a_nix_run_entry
   - tests/test_install.py:test_update_keeps_a_different_mcp_entry
@@ -20,10 +21,11 @@ scope:
 # spezi update of the kit replaces the kit files
 
 For the kit, `spezi update` must also replace the templates, the skills and the CI files
-(spec 000066). A template or a skill that the user keeps (spec 000085) stays.
+(spec 000066). A template, a skill or a CI file that the user keeps (spec 000318) stays.
 
 When the entry `spezi` in `.mcp.json` is `nix run github:frederikbeimgraben/spezi/<commit>`
-(spec 000377), `spezi update` must set `<commit>` to the new kit commit. Without the entry, it must
+(spec 000377), `spezi update` must set `<commit>` to the new kit commit. It changes only `command`
+and `args`, and the other keys of the entry, for example `env`, stay. Without the entry, it must
 write the command that starts the program (spec 000377). A different entry stays.
 
 Reason: The project gets the new templates and skills with the new rules.
