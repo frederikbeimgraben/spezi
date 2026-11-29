@@ -2,9 +2,9 @@
 id: "000076"
 title: spezi formats its output for a terminal
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 tests:
   - tests/test_output.py:test_terminal_output_has_color
   - tests/test_output.py:test_a_migration_has_a_blue_mark
@@ -23,7 +23,7 @@ output:
 
 | Command | Formatted output |
 | --- | --- |
-| `check` | Each error in red, then each warning in yellow with `! ` (spec 000093), then the line with the counts (spec 000214). |
+| `check` | Each error as a block, then each warning (spec 000093) as a block (spec 000382), then the line with the counts (spec 000214). |
 | `list`, `search` | A table with the columns (spec 000229), with a color for each status. |
 | `show` | The front matter as YAML and the body as rendered Markdown. |
 | `resolve` | The long form in color. |
