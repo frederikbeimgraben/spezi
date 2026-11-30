@@ -4,10 +4,12 @@ title: A write with the same content is no change
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 tests:
   - tests/test_output.py:test_a_write_with_the_same_content_is_no_change
   - tests/test_output.py:test_install_does_not_write_a_file_with_the_same_content
+  - tests/test_output.py:test_a_file_with_its_first_content_again_is_no_change
+  - tests/test_output.py:test_a_file_deleted_and_written_again_is_no_change
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py

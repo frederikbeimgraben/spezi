@@ -4,7 +4,9 @@ title: The version comes from the git tag
 kind: workflow
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_lsp.py:test_the_server_gives_the_version_of_the_package
 implementation:
   - pyproject.toml
 scope:

@@ -122,25 +122,18 @@ def _has_function(path: Path, function: str) -> bool:
     )
 
 
-def _check_test(root: Path, rel: str, entry: str) -> tuple[str, ...]:
-    """Check one entry of `tests` (spec 000009, 000400).
+def _test_file(root: Path, entry: str) -> bool:
+    """Return True when an entry of `tests` names a test file of the project (spec 000009).
 
     Args:
         root: The root of the project.
-        rel: The place of the spec for the message.
         entry: The entry, `<path>:<function>`.
 
     Returns:
-        The error for an entry that names no test file, or no function of the file.
+        False for a bad form, a path outside the project or a missing file.
     """
     path = entry.split(":")[0]
-    match bool(_TEST_ENTRY.match(entry)) and _inside(path) and (root / path).is_file():
-        case False:
-            return (f"{rel}: tests entry {entry!r} names no test file (000009)",)
-        case True if _has_function(root / path, entry.split(":")[1]):
-            return ()
-        case _:
-            return (f"{rel}: tests entry {entry!r} names no test function (000400)",)
+    return bool(_TEST_ENTRY.match(entry)) and _inside(path) and (root / path).is_file()
 
 
 def _real_date(text: str) -> bool:
@@ -250,7 +243,11 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         *_check_kind_keys(ctx, spec),
         *_check_links(ctx, spec, "protocols", "P", "000032"),
         *_check_links(ctx, spec, "structures", "U", "000039"),
-        *(error for entry in tests for error in _check_test(ctx.project.root, rel, entry)),
+        *(
+            f"{rel}: tests entry {entry!r} names no test file (000009)"
+            for entry in tests
+            if not _test_file(ctx.project.root, entry)
+        ),
         *_check_implementation(ctx, spec),
         *(
             _paths(ctx, spec, "scope")
@@ -1161,6 +1158,28 @@ def _ste_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
     )
 
 
+def _test_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
+    """Return the warning for each entry of `tests` whose function is not in the file (spec 000400).
+
+    Args:
+        project: The project.
+        specs: The rules of the project.
+
+    Returns:
+        The warning lines.
+    """
+    return tuple(
+        _with_line(
+            project.root,
+            f"{where(project, s)}: tests entry {entry!r} names no test function (000400)",
+        ).replace(": tests entry", ": warning: tests entry", 1)
+        for s in specs
+        for entry in s.entries("tests") or ()
+        if _test_file(project.root, entry)
+        and not _has_function(project.root / entry.split(":")[0], entry.split(":")[1])
+    )
+
+
 def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     """Run every check. With `write`, write the index, its copy and `AGENTS.md` first.
 
@@ -1189,7 +1208,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     if write and agents is not None:
         write_text(agents_path, agents)
     raw = {s.short: s.status for s in copied}
-    warnings = _ste_findings(project, specs)
+    warnings = (*_test_findings(project, specs), *_ste_findings(project, specs))
     return (
         Count(len(specs), len(copied)),
         tuple(

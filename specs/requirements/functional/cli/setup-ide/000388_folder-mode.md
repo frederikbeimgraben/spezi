@@ -4,9 +4,10 @@ title: The folder of an editor extension has the mode of a new folder
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 tests:
   - tests/test_setup_ide.py:test_the_folder_has_the_mode_of_a_new_folder
+  - tests/test_setup_ide.py:test_a_read_only_source_gives_files_that_can_change
 implementation:
   - src/spezi/ide.py
 scope:

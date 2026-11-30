@@ -104,17 +104,19 @@ def test_check_finds_a_missing_test_function(kit: Kit, project: Path) -> None:
         "tests/test_a.py:TestA.test_in",
         "tests/a.test.ts:names_short",
         "tests/test_a.py:test_gone",
-        "tests/a.test.ts:names",
+        "tests/a.test.ts:short",
     )
     path = _rule(project)
     text = path.read_text(encoding="utf-8")
-    head, rest = text.split("scope:", 1)
     listed = "".join(f"  - {entry}\n" for entry in entries)
-    path.write_text(f"{head}tests:\n{listed}scope:{rest}", encoding="utf-8")
+    path.write_text(text.replace("implementation:", f"tests:\n{listed}implementation:"), "utf-8")
     result = kit.run(project, "install", "--raw")
-    assert result.code == 1
-    found = re.findall(r"tests entry '([^']+)' names no test function \(000400\)", result.out)
-    assert found == list(entries[2:])
+    assert result.code == 0, result.out + result.err
+    found = re.findall(
+        r":(\d+): warning: tests entry '([^']+)' names no test function \(000400\)", result.out
+    )
+    assert found == [("11", entries[2]), ("12", entries[3])]
+    assert result.out.endswith("0 errors, 2 warnings\n")
 
 
 def test_check_finds_a_stale_index(kit: Kit, project: Path) -> None:

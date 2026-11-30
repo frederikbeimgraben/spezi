@@ -4,9 +4,11 @@ title: A copy leaves out the own folders of its repository
 kind: convention
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
   - tests/test_kit.py:test_init_leaves_out_the_own_folders_of_the_kit
+  - tests/test_questions.py:test_add_shows_no_rule_of_an_own_folder
+  - tests/test_questions.py:test_update_shows_no_rule_of_an_own_folder
 implementation:
   - src/spezi/changes.py
   - src/spezi/check.py
