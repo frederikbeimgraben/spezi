@@ -100,6 +100,49 @@ def _inside(path: str) -> bool:
     return bool(path) and not PurePosixPath(path).is_absolute() and min(depth, default=0) >= 0
 
 
+def _has_function(path: Path, function: str) -> bool:
+    """Return True when a test file has a function (spec 000400).
+
+    Args:
+        path: The test file.
+        function: The function of the entry.
+
+    Returns:
+        True for a `def` of the name in a Python file, or for the name as a full word in each
+        other file. The name is the part after the last `.`.
+    """
+    name = re.escape(function.rsplit(".", 1)[-1])
+    pattern = (
+        rf"^[ \t]*(?:async[ \t]+)?def[ \t]+{name}\("
+        if path.suffix == ".py"
+        else rf"(?<![A-Za-z0-9_]){name}(?![A-Za-z0-9_])"
+    )
+    return bool(
+        re.search(pattern, path.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+    )
+
+
+def _check_test(root: Path, rel: str, entry: str) -> tuple[str, ...]:
+    """Check one entry of `tests` (spec 000009, 000400).
+
+    Args:
+        root: The root of the project.
+        rel: The place of the spec for the message.
+        entry: The entry, `<path>:<function>`.
+
+    Returns:
+        The error for an entry that names no test file, or no function of the file.
+    """
+    path = entry.split(":")[0]
+    match bool(_TEST_ENTRY.match(entry)) and _inside(path) and (root / path).is_file():
+        case False:
+            return (f"{rel}: tests entry {entry!r} names no test file (000009)",)
+        case True if _has_function(root / path, entry.split(":")[1]):
+            return ()
+        case _:
+            return (f"{rel}: tests entry {entry!r} names no test function (000400)",)
+
+
 def _real_date(text: str) -> bool:
     """Return True for a date of the calendar in the form YYYY-MM-DD (spec 000009).
 
@@ -207,13 +250,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         *_check_kind_keys(ctx, spec),
         *_check_links(ctx, spec, "protocols", "P", "000032"),
         *_check_links(ctx, spec, "structures", "U", "000039"),
-        *(
-            f"{rel}: tests entry {entry!r} names no test file (000009)"
-            for entry in tests
-            if not _TEST_ENTRY.match(entry)
-            or not _inside(entry.split(":")[0])
-            or not (ctx.project.root / entry.split(":")[0]).is_file()
-        ),
+        *(error for entry in tests for error in _check_test(ctx.project.root, rel, entry)),
         *_check_implementation(ctx, spec),
         *(
             _paths(ctx, spec, "scope")

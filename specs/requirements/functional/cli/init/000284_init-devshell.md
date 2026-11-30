@@ -7,8 +7,6 @@ owner: frederikbeimgraben
 updated: 2026-11-29
 replaced_by:
   - "000369"
-tests:
-  - tests/test_kit.py:test_init_keeps_an_existing_flake
 scope:
   - src/spezi/
 ---
