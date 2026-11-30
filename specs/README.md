@@ -317,7 +317,7 @@ specs/
 | [000246](/specs/requirements/functional/cli/output/000246_mcp-changed.md) | The MCP tools return the list of files | approved |
 | [000247](/specs/requirements/functional/cli/output/000247_raw-json.md) | --json and --raw do not go together | approved |
 | [000248](/specs/requirements/functional/cli/output/000248_rule-object.md) | A rule object has five keys | approved |
-| [000249](/specs/requirements/functional/cli/output/000249_error-object.md) | An error object has four keys | approved |
+| [000249](/specs/requirements/functional/cli/output/000249_error-object.md) | An error object has four keys | draft |
 | [000250](/specs/requirements/functional/cli/output/000250_changed-object.md) | An object of changed has a mark and a path | approved |
 | [000251](/specs/requirements/functional/cli/output/000251_json-stop.md) | A stop with --json gives an error object | approved |
 | [000252](/specs/requirements/functional/cli/output/000252_json-path.md) | A path in JSON is relative | approved |
@@ -328,6 +328,7 @@ specs/
 | [000382](/specs/requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | approved |
 | [000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
+| [000403](/specs/requirements/functional/cli/output/000403_rule-in-message.md) | A message names a rule that the project can read | draft |
 | [000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
