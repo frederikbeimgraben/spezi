@@ -118,6 +118,8 @@ def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
 def _copy_one(source: Path, target: Path) -> None:
     """Copy one file, with its folders: the content behind a link, or a link without a target.
 
+    The copy of a file gets the write permission of the owner, so that the trial run can change it.
+
     Args:
         source: The file.
         target: The new file.
@@ -126,6 +128,7 @@ def _copy_one(source: Path, target: Path) -> None:
     match source.is_file(), source.is_symlink():
         case True, _:
             shutil.copy2(source, target)
+            target.chmod(stat.S_IMODE(target.stat().st_mode) | stat.S_IWUSR)
         case False, True:
             target.symlink_to(os.readlink(source))
         case _:
