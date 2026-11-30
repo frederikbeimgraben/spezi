@@ -4,7 +4,10 @@ title: A reference to a rule of a different repository names the repository
 kind: convention
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_spec_references.py:test_a_text_of_the_kit_gets_the_foreign_form
+  - tests/test_kit.py:test_init_gives_the_skills_the_foreign_short_form
 implementation:
   - src/spezi/check.py
 scope:

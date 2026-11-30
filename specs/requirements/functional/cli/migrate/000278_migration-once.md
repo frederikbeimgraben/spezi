@@ -4,10 +4,11 @@ title: A migration changes only the old format
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
   - tests/migrations/test_migrations.py:test_a_migration_changes_nothing_twice
   - tests/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_number_of_no_rule
+  - tests/migrations/test_migrations.py:test_migration_5_keeps_a_changed_ci_file
 implementation:
   - src/spezi/migrations/
   - src/spezi/kit.py

@@ -235,6 +235,7 @@ specs/
 | [F/cli/check/000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
 | [F/cli/check/000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
 | [F/cli/check/000385](/specs/requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
+| [F/cli/check/000400](/specs/requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [F/cli/configure/000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [F/cli/configure/000264](/specs/requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [F/cli/configure/000265](/specs/requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |

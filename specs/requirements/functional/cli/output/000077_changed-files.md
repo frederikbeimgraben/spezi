@@ -4,10 +4,12 @@ title: spezi lists the files that a command changes
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
   - tests/test_output.py:test_changed_files_are_sorted_and_relative
   - tests/test_output.py:test_a_write_with_the_same_content_is_no_change
+  - tests/test_configure.py:test_remove_lists_no_unchanged_file
+  - tests/test_transitive.py:test_remove_lists_no_unchanged_transitive_file
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py

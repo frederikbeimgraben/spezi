@@ -93,6 +93,32 @@ def test_check_finds_a_missing_key(kit: Kit, project: Path) -> None:
     assert "front matter keys" in result.out
 
 
+def test_check_finds_a_missing_test_function(kit: Kit, project: Path) -> None:
+    """A `tests` entry needs its function in the file (spec 000400)."""
+    (project / "tests").mkdir()
+    (project / "tests" / "test_a.py").write_text(
+        "# test_gone\nclass TestA:\n    async def test_in(self) -> None: ...\n", encoding="utf-8"
+    )
+    (project / "tests" / "a.test.ts").write_text('test("names_short", () => {});\n', "utf-8")
+    entries = (
+        "tests/test_a.py:TestA.test_in",
+        "tests/a.test.ts:names_short",
+        "tests/test_a.py:test_gone",
+        "tests/a.test.ts:short",
+    )
+    path = _rule(project)
+    text = path.read_text(encoding="utf-8")
+    listed = "".join(f"  - {entry}\n" for entry in entries)
+    path.write_text(text.replace("implementation:", f"tests:\n{listed}implementation:"), "utf-8")
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    found = re.findall(
+        r":(\d+): warning: tests entry '([^']+)' names no test function \(000400\)", result.out
+    )
+    assert found == [("11", entries[2]), ("12", entries[3])]
+    assert result.out.endswith("0 errors, 2 warnings\n")
+
+
 def test_check_finds_a_stale_index(kit: Kit, project: Path) -> None:
     """`specs check` fails when the index is not current."""
     (project / "specs" / "README.md").write_text("changed\n", encoding="utf-8")
