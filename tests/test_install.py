@@ -232,6 +232,23 @@ def test_start_command_is_nix_run_for_a_program_in_the_store(
     )
 
 
+def test_start_command_skips_the_store_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A folder of the Nix store on `PATH` does not count as `PATH` (spec 000377)."""
+    path = _program(tmp_path / "store" / "x-spezi" / "bin")
+    monkeypatch.setattr(start, "NIX_STORE", tmp_path / "store")
+    monkeypatch.setattr(sys, "argv", [str(path)])
+    monkeypatch.setenv("PATH", str(path.parent))
+    commit = "f" * 40
+    assert start_command(commit) == (
+        "nix",
+        "run",
+        f"github:frederikbeimgraben/spezi/{commit}",
+        "--",
+    )
+
+
 def test_start_command_is_the_path_of_a_different_program(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -250,6 +267,32 @@ def test_start_command_is_the_path_of_a_program_with_a_different_name(
     monkeypatch.setattr(sys, "argv", [str(path)])
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     assert start_command("c" * 40) == (str(path),)
+
+
+def test_start_command_is_spezi_for_a_binary_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A binary that starts with the name `spezi` from `PATH` gives `spezi` (spec 000377)."""
+    path = _program(tmp_path / "bin")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(path))
+    monkeypatch.setattr(sys, "argv", ["spezi"])
+    monkeypatch.setenv("PATH", str(path.parent))
+    assert start_command("e" * 40) == ("spezi",)
+
+
+def test_start_command_is_the_path_of_a_binary_with_a_release_name_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A binary with a release name from `PATH` gives the path of the binary (spec 000377)."""
+    path = _program(tmp_path / "bin").rename(tmp_path / "bin" / "spezi-linux-x86_64")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(path))
+    monkeypatch.setattr(sys, "argv", ["spezi-linux-x86_64"])
+    monkeypatch.setenv("PATH", str(path.parent))
+    assert start_command("e" * 40) == (str(path),)
 
 
 def test_start_command_is_spezi_for_a_module_of_python(
