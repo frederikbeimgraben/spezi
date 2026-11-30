@@ -11,6 +11,7 @@ tests:
   - tests/test_spinner.py:test_a_short_step_shows_nothing
   - tests/test_spinner.py:test_a_command_without_the_spinner_writes_nothing
   - tests/test_spinner.py:test_the_spinner_shows_only_on_a_terminal_without_raw_and_json
+  - tests/test_spinner.py:test_the_spinner_stops_before_the_history_of_the_kit_is_used
 implementation:
   - src/spezi/spinner.py
   - src/spezi/kit.py
