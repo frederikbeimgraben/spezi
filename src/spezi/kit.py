@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
@@ -293,6 +293,39 @@ def version(name: str) -> tuple[int, ...] | None:
     return tuple(int(p) for p in name.removeprefix("v").split(".")) if VERSION.match(name) else None
 
 
+def _tag_commits(repo: str) -> Mapping[str, str]:
+    """Return the commit of each tag of a repository.
+
+    Args:
+        repo: The repository as `<host>/<group>/.../<repo>`.
+
+    Returns:
+        The commit of each tag, by the name of the tag. An annotated tag gives its commit.
+    """
+    with step(f"reading the tags of {repo}"):
+        tags = run_command("git", "ls-remote", "--tags", f"https://{repo}.git")
+    pairs = (line.split("\t", 1) for line in tags.splitlines() if "\t" in line)
+    named = sorted(
+        ((ref.removeprefix("refs/tags/"), sha) for sha, ref in pairs),
+        key=lambda pair: pair[0].endswith("^{}"),
+    )
+    return {name.removesuffix("^{}"): sha for name, sha in named}
+
+
+def _versions(names: Iterable[str]) -> tuple[str, ...]:
+    """Return the version tags of the names, the highest version first.
+
+    Args:
+        names: The names of the tags.
+
+    Returns:
+        The names of the tags with a version.
+    """
+    return tuple(
+        sorted((n for n in names if VERSION.match(n)), key=lambda n: version(n) or (), reverse=True)
+    )
+
+
 def _version_tags(repo: str) -> tuple[str, ...]:
     """Return the version tags of a repository, the highest version first.
 
@@ -302,12 +335,7 @@ def _version_tags(repo: str) -> tuple[str, ...]:
     Returns:
         The names of the tags.
     """
-    with step(f"reading the tags of {repo}"):
-        tags = run_command("git", "ls-remote", "--tags", "--refs", f"https://{repo}.git")
-    names = (line.partition("refs/tags/")[2] for line in tags.splitlines())
-    return tuple(
-        sorted((n for n in names if VERSION.match(n)), key=lambda n: version(n) or (), reverse=True)
-    )
+    return _versions(_tag_commits(repo))
 
 
 def _default_branch(repo: str) -> str | None:
@@ -1712,7 +1740,7 @@ class InitPlan:
 
 @contextmanager
 def planned_init(root: Path, forge: Forge | None, ask: Ask | None = None) -> Generator[InitPlan]:
-    """Check the project, check out the kit at its highest tag and ask the questions of `init`.
+    """Check the project, check out the kit (spec 000066) and ask the questions of `init`.
 
     Args:
         root: The root of the project.
@@ -1729,16 +1757,78 @@ def planned_init(root: Path, forge: Forge | None, ask: Ask | None = None) -> Gen
         raise KitError("the project must not be the kit itself")
     if config_file(root).exists():
         raise KitError(f"{config_file(root).name} exists; run spezi install or spezi update")
-    ref = default_ref(KIT_REPO)
-    with lazy_history() as history, checkout(KIT_REPO, ref) as source:
-        commit = run_command("git", "-C", str(source), "rev-parse", "HEAD").strip()
-        check_program(history, commit)
-        if not templates(source).is_dir():
-            raise KitError(f"the kit at {commit} has no templates; it is too old")
-        warnings = subfolder_warning(root)
-        start = _ask_start(root, forge, ask or Proposals(), known_repositories(), warnings)
-        check_forge(root, start.forge, "ci" in start.features)
-        yield InitPlan(source, ref, commit, start, (*warnings, *_kept(root, source, start)))
+    with lazy_history() as history:
+        ref, at = _init_kit(history)
+        with checkout(KIT_REPO, at) as source:
+            yield from _init_plan(root, forge, ask, history, (source, ref))
+
+
+def _init_kit(history: History) -> tuple[str, str]:
+    """Return the `ref` of the kit for `init` and the commit or ref to check out (spec 000066).
+
+    Args:
+        history: Returns a clone of the kit with its history.
+
+    Returns:
+        The `ref` for `spezi.toml`, and the own commit or the `ref`.
+
+    Raises:
+        KitError: The kit has no default branch.
+    """
+    own = kit_rev()
+    match own if own is not None and contains(history(), own, own) else None:
+        case str() as commit:
+            tags = _tag_commits(KIT_REPO)
+            named = _versions(n for n, c in tags.items() if c == commit)
+            return (named[0] if named else _branch_of_kit(), commit)
+        case None:
+            ref = default_ref(KIT_REPO)
+            return ref, ref
+
+
+def _branch_of_kit() -> str:
+    """Return the default branch of the kit.
+
+    Returns:
+        The name of the branch.
+
+    Raises:
+        KitError: The kit has no default branch.
+    """
+    match _default_branch(KIT_REPO):
+        case str() as branch:
+            return branch
+        case None:
+            raise KitError(f"{KIT_REPO} has no default branch")
+
+
+def _init_plan(
+    root: Path, forge: Forge | None, ask: Ask | None, history: History, kit: tuple[Path, str]
+) -> Generator[InitPlan]:
+    """Check the checkout of the kit and ask the questions of `init`.
+
+    Args:
+        root: The root of the project.
+        forge: `github`, `gitlab`, `codeberg`, or None to ask or to read `git remote origin`.
+        ask: The questions, or None to take the proposals.
+        history: Returns a clone of the kit with its history.
+        kit: The checkout of the kit and the `ref` for `spezi.toml`.
+
+    Yields:
+        The plan.
+
+    Raises:
+        KitError: The program is older than the kit, or the kit has no templates.
+    """
+    source, ref = kit
+    commit = run_command("git", "-C", str(source), "rev-parse", "HEAD").strip()
+    check_program(history, commit)
+    if not templates(source).is_dir():
+        raise KitError(f"the kit at {commit} has no templates; it is too old")
+    warnings = subfolder_warning(root)
+    start = _ask_start(root, forge, ask or Proposals(), known_repositories(), warnings)
+    check_forge(root, start.forge, "ci" in start.features)
+    yield InitPlan(source, ref, commit, start, (*warnings, *_kept(root, source, start)))
 
 
 def write_init(root: Path, plan: InitPlan) -> Project:
