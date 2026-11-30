@@ -96,3 +96,22 @@ def test_a_failed_remove_restores_the_project(kit: Kit, project: Path) -> None:
     assert result.err.strip().endswith("; no file changed"), result.err
     assert {n: (project / n).read_text(encoding="utf-8") for n in names} == before
     assert (project / "specs/.upstream" / RULES_REPO).is_dir()
+
+
+def test_apply_gives_the_owner_the_write_permission(tmp_path: Path) -> None:
+    """A folder and a file without the write permission of the owner get it (spec 000349)."""
+    folder = tmp_path / "skills"
+    folder.mkdir()
+    (folder / "a.md").write_text("old\n", encoding="utf-8")
+    (folder / "b.md").write_text("old\n", encoding="utf-8")
+    subprocess.run(("git", "init", "-q"), cwd=tmp_path, check=True)
+    subprocess.run(("git", "add", "-A"), cwd=tmp_path, check=True)
+    (folder / "a.md").chmod(0o444)
+    folder.chmod(0o555)
+    with trial_copy(tmp_path) as trial:
+        (trial.root / "skills" / "a.md").write_text("new\n", encoding="utf-8")
+        (trial.root / "skills" / "b.md").unlink()
+        apply(tmp_path, trial, differences(tmp_path, trial))
+    assert folder.stat().st_mode & 0o200
+    assert (folder / "a.md").read_text(encoding="utf-8") == "new\n"
+    assert not (folder / "b.md").exists()

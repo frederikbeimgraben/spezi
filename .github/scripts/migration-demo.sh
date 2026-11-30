@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Migrate one demo project from one start commit with the program of this checkout (W 000090).
+# The demo init also updates with --yes (W 000402).
 # Usage: migration-demo.sh <start commit> <kit|init|replaces>
 set -euo pipefail
 
@@ -69,6 +70,26 @@ EOF
 
 git -C "$dir" add -A
 commit start
+if [ "$demo" = init ]; then
+  # W 000402: spezi update --yes in a copy of the demo, before its migration. The kit on GitHub
+  # comes from this checkout, so that the update takes the commit of the pull request.
+  update=$(mktemp -d)
+  cp -a "$dir/." "$update"
+  head=$(git -C "$kit" rev-parse HEAD)
+  (cd "$update" && GIT_CONFIG_COUNT=1 \
+    GIT_CONFIG_KEY_0="url.$kit.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/frederikbeimgraben/spezi.git \
+    nix run "$kit" -- update kit "$head" --yes --raw)
+  git -C "$update" add -A
+  commit_update() { git -C "$update" -c user.name=ci -c user.email=ci@example.invalid commit -q --allow-empty -m "$1"; }
+  commit_update updated
+  (cd "$update" && nix run "$kit" -- install --raw)
+  changed=$(git -C "$update" status --porcelain)
+  if [ -n "$changed" ]; then
+    echo "spezi install changed files after spezi update:" >&2
+    echo "$changed" >&2
+    exit 1
+  fi
+fi
 if [ "$demo" = replaces ]; then
   (cd "$dir" && nix run "$kit" -- install --raw)
   git -C "$dir" add -A

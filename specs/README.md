@@ -410,6 +410,7 @@ specs/
 | [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
 | [W/kit/migrations/000203](/specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
+| [W/kit/migrations/000402](/specs/workflow/kit/migrations/000402_update-demo.md) | A demo from init updates with --yes | approved |
 | [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |
 | [W/kit/release/000205](/specs/workflow/kit/release/000205_pr-builds-only.md) | A pull request builds and tests the release | approved |
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after the binaries, the wheel and the tests pass | approved |

@@ -4,7 +4,7 @@ title: The questions of spezi update
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 tests:
   - tests/test_questions.py:test_update_keeps_a_changed_ci_file
   - tests/test_questions.py:test_update_stops_for_a_changed_ci_file_without_a_terminal
@@ -30,6 +30,11 @@ scope:
 | A project rule in force names a rule of the repository in `replaces` or in its text. The new version replaces or removes that rule. Update anyway? | No, with a risk. The question lists each such reference. |
 | For the kit: a template, a skill or the CI file is not the same as in the kit at the commit of `spezi.lock`. It is also not the same as in the new kit. Overwrite, keep or cancel? | A risk. The question shows the diff from the file of the project to the file of the new kit. `keep` keeps the file of the project. |
 
-Reason: A change that can break the project needs the answer of a person.
+The migrations (spec 000081) that the project needs can change a file of the kit. Then the file
+counts as the same as in the kit at the commit of `spezi.lock` when it is equal to that file after
+these migrations. For this comparison, the migrations run in a temporary copy of the project.
+
+Reason: A change that can break the project needs the answer of a person. A migration changes the
+files of the kit, and a person did not make that change.
 
 Test: `tests/test_questions.py`.
