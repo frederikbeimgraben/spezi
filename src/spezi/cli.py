@@ -231,7 +231,7 @@ def parser() -> argparse.ArgumentParser:
     create.add_argument(
         "--scope", action="append", required=True, metavar="path", help="a path of the rule"
     )
-    commands.add_parser("resolve", help="print the long form of a rule ID").add_argument("id")
+    commands.add_parser("resolve", help="print the path of a rule").add_argument("id")
     commands.add_parser("show", help="print the full text of a spec").add_argument("id")
     commands.add_parser("list", help="list every rule, or the rules of one kind").add_argument(
         "kind", nargs="?", help="a kind name or a kind letter"
@@ -806,10 +806,11 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
         case _Command.RESOLVE:
             project = Project.open()
             spec = queries.find(project, args.id)
+            path = queries.path_of(project, spec)
             return _emit(
                 mode,
-                lambda: spec.long,
-                lambda: Text(spec.long, style="bold cyan"),
+                lambda: path,
+                lambda: Text(path, style="bold cyan"),
                 lambda: data.rule(project, spec),
             )
         case _Command.SHOW:

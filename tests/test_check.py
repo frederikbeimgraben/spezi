@@ -44,12 +44,13 @@ def test_check_changes_no_file(kit: Kit, project: Path) -> None:
 
 
 def test_install_writes_the_index(kit: Kit, project: Path) -> None:
-    """`specs install` writes the index."""
+    """`specs install` writes the index with the short form of each ID (spec 000007)."""
     _rule(project)
     result = kit.run(project, "install", "--raw")
     index = (project / "specs" / "README.md").read_text(encoding="utf-8")
     assert result.code == 0, result.out
-    assert "S/code/names/000100" in index
+    assert "| [000100](/specs/style/code/names/000100_" in index
+    assert "S/code/names" not in index
 
 
 def test_a_pipe_in_a_title_keeps_the_columns_of_the_index(kit: Kit, project: Path) -> None:

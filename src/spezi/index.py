@@ -89,7 +89,7 @@ def row(spec: Spec) -> str:
     """
     folder = f"specs/.upstream/{spec.repo}" if spec.repo else "specs"
     title = spec.title.replace("|", "\\|")
-    return f"| [{spec.long}](/{folder}/{spec.rel.as_posix()}) | {title} | {spec.status} |"
+    return f"| [{spec.short}](/{folder}/{spec.rel.as_posix()}) | {title} | {spec.status} |"
 
 
 def index(
@@ -141,7 +141,7 @@ def index(
                 "The rules of different repositories that apply to this project (spec 000049).",
                 "",
                 *(
-                    (*head, *(row(s) for s in sorted(upstream, key=lambda s: s.long)))
+                    (*head, *(row(s) for s in sorted(upstream, key=lambda s: s.order)))
                     if upstream
                     else ("No rules.",)
                 ),

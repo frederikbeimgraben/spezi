@@ -179,10 +179,10 @@ def remove(repo: str) -> str:
 @server.tool()
 @_plain
 def resolve(ref: str) -> str:
-    """Return the long form of a rule ID, for example 000012 or github.com/o/r:000012.
+    """Return the path of a rule, for example for 000012 or github.com/o/r:000012.
 
     Args:
-        ref: The short or the long ID.
+        ref: The short form.
     """
     return queries.resolve(Project.open(), ref)
 
@@ -193,7 +193,7 @@ def show(ref: str) -> str:
     """Return the full text of a spec.
 
     Args:
-        ref: The short or the long ID.
+        ref: The short form.
     """
     return queries.show(Project.open(), ref)
 

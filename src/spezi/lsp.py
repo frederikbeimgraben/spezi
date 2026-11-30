@@ -410,9 +410,9 @@ def _hover_text(spec: Spec) -> str:
         spec: The rule.
 
     Returns:
-        The long form, the status, the title and the text after the front matter, as Markdown.
+        The short form, the status, the title and the text after the front matter, as Markdown.
     """
-    return f"`{spec.long}` ({spec.status})\n\n**{spec.title}**\n\n---\n\n{spec.body.strip()}\n"
+    return f"`{spec.short}` ({spec.status})\n\n**{spec.title}**\n\n---\n\n{spec.body.strip()}\n"
 
 
 @server.feature(types.INITIALIZED)

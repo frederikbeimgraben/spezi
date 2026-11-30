@@ -53,8 +53,8 @@ def test_init_writes_agents_and_claude(kit: Kit, project: Path) -> None:
     agents = (project / "AGENTS.md").read_text(encoding="utf-8")
     assert (project / "CLAUDE.md").read_text(encoding="utf-8") == "@AGENTS.md\n"
     assert agents.startswith(BEGIN)
-    assert "spezi:A/work/questions/000043" in agents
-    assert "spezi:W/specs/process/000001" in agents
+    assert "spezi:000043" in agents
+    assert "spezi:000001" in agents
     assert ":S/" not in agents and ":F/" not in agents
 
 
@@ -74,7 +74,7 @@ def test_the_block_keeps_the_text_around_it(kit: Kit, project: Path) -> None:
     text = path.read_text(encoding="utf-8")
     assert text.startswith("# Head\n\n" + BEGIN)
     assert text.endswith("\n# Tail\n")
-    assert "example.com/team/rules:A/work/tests/000002" in text
+    assert "example.com/team/rules:000002" in text
 
 
 def test_broken_markers_stop_install(kit: Kit, project: Path) -> None:

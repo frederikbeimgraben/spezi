@@ -64,7 +64,7 @@ There are three ways to run the command:
 | `configure [<key> <value>]` | Changes `spezi.toml` in a menu, or sets one key such as `features.mcp false`, then installs (spec 000086). |
 | `remove <repo>` | Removes the copy of a different repository, then installs (spec 000087). |
 | `new <kind> <area>/<topic> <name> "<title>" --scope <path>... [--owner <login>]` | Makes a new spec from its template, with the next number and the paths of `scope`. |
-| `resolve <id>` | Prints the long form of an ID, for example `C/specs/format/000012` for `000012`. |
+| `resolve <id>` | Prints the path of a rule, for example `specs/conventions/specs/format/000017_spec-reference.md` for `000017`. |
 | `show <id>` | Prints the full text of a spec. |
 | `list` | Lists every rule. |
 | `search <text>` | Lists the rules that hold a text. |

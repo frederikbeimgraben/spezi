@@ -13,7 +13,7 @@ class _QueryError(SpeziError):
 
 
 def find(project: Project, ref: str) -> Spec:
-    """Return the spec of a short or a long ID.
+    """Return the spec of a short form (spec 000047).
 
     Args:
         project: The project.
@@ -32,16 +32,29 @@ def find(project: Project, ref: str) -> Spec:
 
 
 def resolve(project: Project, ref: str) -> str:
-    """Return the long form of a short or a long ID (spec 000047).
+    """Return the path of a rule, relative to the root of the project (spec 000070).
 
     Args:
         project: The project.
-        ref: The ID.
+        ref: The short form.
 
     Returns:
-        The long form.
+        The path.
     """
-    return find(project, ref).long
+    return path_of(project, find(project, ref))
+
+
+def path_of(project: Project, spec: Spec) -> str:
+    """Return the path of a spec file, relative to the root of the project.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The path.
+    """
+    return spec.path.resolve().relative_to(project.root.resolve()).as_posix()
 
 
 def show(project: Project, ref: str) -> str:
@@ -49,7 +62,7 @@ def show(project: Project, ref: str) -> str:
 
     Args:
         project: The project.
-        ref: The short or the long ID.
+        ref: The short form.
 
     Returns:
         The text of the file.
