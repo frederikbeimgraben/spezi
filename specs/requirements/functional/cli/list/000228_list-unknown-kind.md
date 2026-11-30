@@ -4,7 +4,9 @@ title: spezi list stops for an unknown kind
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_queries.py:test_list_filters_by_kind
 implementation:
   - src/spezi/queries.py
   - src/spezi/cli.py
@@ -19,4 +21,4 @@ scope:
 
 Reason: An empty list looks like a kind without rules.
 
-Test: Review.
+Test: `tests/test_queries.py`.

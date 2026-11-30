@@ -4,7 +4,9 @@ title: The MCP tool configure takes a key and a value
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_mcp.py:test_the_tool_configure_takes_a_key_and_a_value
 implementation:
   - src/spezi/mcp_server.py
 scope:
@@ -18,4 +20,4 @@ The MCP tool `configure` must take a key and a value, as `spezi configure <key> 
 
 Reason: An MCP tool cannot show a menu.
 
-Test: Review.
+Test: `tests/test_mcp.py`.

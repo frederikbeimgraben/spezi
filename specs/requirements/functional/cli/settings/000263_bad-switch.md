@@ -4,7 +4,9 @@ title: An unknown switch is an error
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
+tests:
+  - tests/test_settings.py:test_a_bad_switch_stops_each_command
 implementation:
   - src/spezi/project.py
   - src/spezi/install.py
@@ -24,4 +26,4 @@ A key of `[features]` that is not in the table of the switches (spec 000084) mus
 
 Reason: A wrong letter in a switch name otherwise has no effect.
 
-Test: Review.
+Test: `tests/test_settings.py`.

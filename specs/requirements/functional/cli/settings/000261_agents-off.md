@@ -4,7 +4,9 @@ title: With agents off, spezi check skips the block
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_settings.py:test_check_skips_the_block_with_agents_off
 implementation:
   - src/spezi/project.py
   - src/spezi/install.py
@@ -24,4 +26,4 @@ When the switch `agents` is off (spec 000084), `spezi check` must not check the 
 
 Reason: Without the part, the project has no block.
 
-Test: Review.
+Test: `tests/test_settings.py`.
