@@ -2,7 +2,7 @@
 id: "000094"
 title: spezi check finds a reference to a rule of own in a file for projects
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:

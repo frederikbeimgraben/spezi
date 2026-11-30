@@ -2,7 +2,7 @@
 id: "000183"
 title: Only init, add and update change transitive
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

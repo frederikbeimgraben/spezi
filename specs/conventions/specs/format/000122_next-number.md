@@ -2,7 +2,7 @@
 id: "000122"
 title: A new rule gets the highest number plus one
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:

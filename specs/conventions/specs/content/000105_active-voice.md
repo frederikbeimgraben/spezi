@@ -2,7 +2,7 @@
 id: "000105"
 title: A spec uses the active voice
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

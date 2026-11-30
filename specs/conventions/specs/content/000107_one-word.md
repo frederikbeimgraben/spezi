@@ -2,7 +2,7 @@
 id: "000107"
 title: A spec uses one word for one thing
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

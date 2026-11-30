@@ -2,7 +2,7 @@
 id: "000164"
 title: Only these commands change a copy
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

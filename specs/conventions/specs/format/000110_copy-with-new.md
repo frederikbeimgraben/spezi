@@ -2,7 +2,7 @@
 id: "000110"
 title: spezi new makes the copy of the template
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

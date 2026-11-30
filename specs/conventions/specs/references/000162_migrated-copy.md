@@ -2,7 +2,7 @@
 id: "000162"
 title: A copy of an older kit holds the migrated rules
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:

@@ -2,7 +2,7 @@
 id: "000104"
 title: A description has at most 25 words
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

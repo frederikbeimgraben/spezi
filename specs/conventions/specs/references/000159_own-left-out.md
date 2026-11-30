@@ -2,7 +2,7 @@
 id: "000159"
 title: A copy leaves out the own folders of its repository
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:

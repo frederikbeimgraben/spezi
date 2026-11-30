@@ -2,7 +2,7 @@
 id: "000106"
 title: One sentence holds one instruction
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:
