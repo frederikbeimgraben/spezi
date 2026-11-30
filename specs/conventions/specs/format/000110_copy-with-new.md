@@ -2,9 +2,9 @@
 id: "000110"
 title: spezi new makes the copy of the template
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 implementation:
   - specs/
 scope:
@@ -14,7 +14,7 @@ scope:
 # spezi new makes the copy of the template
 
 A person or an agent must make the copy of the template (spec 000008) with
-`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000069).
+`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>`.
 
 Reason: The command gives the next free number (spec 000013), so that nobody must count by hand.
 

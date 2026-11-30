@@ -2,9 +2,9 @@
 id: "000173"
 title: Only six commands write spezi.lock
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 implementation:
   - src/spezi/lock.py
   - src/spezi/check.py
@@ -18,7 +18,7 @@ scope:
 
 A command other than `spezi install`, `spezi update`, `spezi add`, `spezi init`,
 `spezi configure` and `spezi remove` must not write `spezi.lock`
-(spec 000082, 000083, 000087, 000292).
+(spec 000082).
 
 Reason: Each of these commands changes or loads a copy, and the lock must agree with the copies.
 

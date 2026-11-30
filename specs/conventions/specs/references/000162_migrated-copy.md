@@ -2,9 +2,9 @@
 id: "000162"
 title: A copy of an older kit holds the migrated rules
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
   - tests/migrations/test_migrations.py:test_migration_5_renames_the_kit_in_a_copy
 implementation:
@@ -19,7 +19,7 @@ scope:
 # A copy of an older kit holds the migrated rules
 
 When the repository uses an older kit, the copy (spec 000048) must hold its rules after the
-migrations (spec 000081). Else the copy must hold the rules with no change.
+migrations. Else the copy must hold the rules with no change.
 
 Reason: The check of the project reads every rule in the current format.
 

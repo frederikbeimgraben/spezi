@@ -58,11 +58,11 @@ specs/
 | [000101](/specs/conventions/specs/content/000101_no-tickets.md) | A spec does not refer to tickets, pull requests or threads | approved |
 | [000102](/specs/conventions/specs/content/000102_english.md) | A spec is in English | approved |
 | [000103](/specs/conventions/specs/content/000103_instruction-length.md) | An instruction has at most 20 words | approved |
-| [000104](/specs/conventions/specs/content/000104_description-length.md) | A description has at most 25 words | approved |
-| [000105](/specs/conventions/specs/content/000105_active-voice.md) | A spec uses the active voice | approved |
-| [000106](/specs/conventions/specs/content/000106_one-instruction.md) | One sentence holds one instruction | approved |
-| [000107](/specs/conventions/specs/content/000107_one-word.md) | A spec uses one word for one thing | approved |
-| [000108](/specs/conventions/specs/content/000108_no-ing.md) | A spec uses no -ing form as a noun or an adjective | approved |
+| [000104](/specs/conventions/specs/content/000104_description-length.md) | A description has at most 25 words | draft |
+| [000105](/specs/conventions/specs/content/000105_active-voice.md) | A spec uses the active voice | draft |
+| [000106](/specs/conventions/specs/content/000106_one-instruction.md) | One sentence holds one instruction | draft |
+| [000107](/specs/conventions/specs/content/000107_one-word.md) | A spec uses one word for one thing | draft |
+| [000108](/specs/conventions/specs/content/000108_no-ing.md) | A spec uses no -ing form as a noun or an adjective | draft |
 | [000346](/specs/conventions/specs/content/000346_measurable-words.md) | A rule gives a value for a quality word | approved |
 | [000042](/specs/conventions/specs/decisions/000042_whole-decision.md) | A decision spec has fixed sections | approved |
 | [000109](/specs/conventions/specs/decisions/000109_one-decision.md) | A decision spec records one decision | approved |
@@ -76,7 +76,7 @@ specs/
 | [000015](/specs/conventions/specs/format/000015_labels.md) | Labels in a rule are fixed | approved |
 | [000016](/specs/conventions/specs/format/000016_file-name.md) | The file name is number and name | approved |
 | [000017](/specs/conventions/specs/format/000017_spec-reference.md) | Code refers to a rule with (spec <number>) | approved |
-| [000110](/specs/conventions/specs/format/000110_copy-with-new.md) | spezi new makes the copy of the template | approved |
+| [000110](/specs/conventions/specs/format/000110_copy-with-new.md) | spezi new makes the copy of the template | draft |
 | [000111](/specs/conventions/specs/format/000111_front-matter-block.md) | A spec starts with a front matter block | approved |
 | [000112](/specs/conventions/specs/format/000112_valid-yaml.md) | The front matter is valid YAML | approved |
 | [000113](/specs/conventions/specs/format/000113_no-other-keys.md) | The front matter has no other keys | approved |
@@ -88,13 +88,13 @@ specs/
 | [000119](/specs/conventions/specs/format/000119_body-order.md) | The body has the title, the rule text and the labels | approved |
 | [000120](/specs/conventions/specs/format/000120_no-other-headings.md) | A spec uses no other headings | approved |
 | [000121](/specs/conventions/specs/format/000121_id-from-path.md) | The file does not hold the rule ID | approved |
-| [000122](/specs/conventions/specs/format/000122_next-number.md) | A new rule gets the highest number plus one | approved |
+| [000122](/specs/conventions/specs/format/000122_next-number.md) | A new rule gets the highest number plus one | draft |
 | [000123](/specs/conventions/specs/format/000123_renumber-on-conflict.md) | The later pull request gives its specs new numbers | approved |
 | [000124](/specs/conventions/specs/format/000124_never-reuse.md) | A number is never used again | approved |
 | [000125](/specs/conventions/specs/format/000125_move-references.md) | A move changes every reference in the same pull request | removed |
 | [000126](/specs/conventions/specs/format/000126_label-paragraph.md) | A label starts its own paragraph | approved |
 | [000127](/specs/conventions/specs/format/000127_labels-last.md) | The labels come after the rule text and the sections | approved |
-| [000128](/specs/conventions/specs/format/000128_reference-list.md) | One reference can hold a list of rules | approved |
+| [000128](/specs/conventions/specs/format/000128_reference-list.md) | One reference can hold a list of rules | draft |
 | [000129](/specs/conventions/specs/format/000129_no-range.md) | A reference holds no range of numbers | approved |
 | [000130](/specs/conventions/specs/format/000130_no-bare-number.md) | A Markdown file has no rule number outside a reference | approved |
 | [000199](/specs/conventions/specs/format/000199_new-key-same-pr.md) | A new key of the front matter changes the model in the same pull request | approved |
@@ -103,8 +103,8 @@ specs/
 | [000004](/specs/conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | approved |
 | [000005](/specs/conventions/specs/layout/000005_folder-names.md) | Folder names are lower case kebab case | approved |
 | [000006](/specs/conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |
-| [000007](/specs/conventions/specs/layout/000007_index.md) | The index lists every rule | approved |
-| [000051](/specs/conventions/specs/layout/000051_project-rules-only.md) | specs/ holds the rules of the project and the files of the kit | approved |
+| [000007](/specs/conventions/specs/layout/000007_index.md) | The index lists every rule | draft |
+| [000051](/specs/conventions/specs/layout/000051_project-rules-only.md) | specs/ holds the rules of the project and the files of the kit | draft |
 | [000131](/specs/conventions/specs/layout/000131_kind-order.md) | A rule goes to the first kind that applies | approved |
 | [000132](/specs/conventions/specs/layout/000132_area-topic.md) | Below the kind folder are the area and the topic | approved |
 | [000133](/specs/conventions/specs/layout/000133_topic-folder.md) | A rule is in the topic folder that it controls | approved |
@@ -145,12 +145,12 @@ specs/
 | [000156](/specs/conventions/specs/references/000156_reference-in-force.md) | A reference names a rule in force | approved |
 | [000157](/specs/conventions/specs/references/000157_include-limits.md) | include limits the copy to its folders | approved |
 | [000158](/specs/conventions/specs/references/000158_include-folder-form.md) | A folder of include is a path of kebab-case folders | approved |
-| [000159](/specs/conventions/specs/references/000159_own-left-out.md) | A copy leaves out the own folders of its repository | approved |
+| [000159](/specs/conventions/specs/references/000159_own-left-out.md) | A copy leaves out the own folders of its repository | draft |
 | [000160](/specs/conventions/specs/references/000160_include-wins.md) | include wins over own | approved |
 | [000161](/specs/conventions/specs/references/000161_no-hidden-folders.md) | A copy leaves out the hidden folders | approved |
-| [000162](/specs/conventions/specs/references/000162_migrated-copy.md) | A copy of an older kit holds the migrated rules | approved |
+| [000162](/specs/conventions/specs/references/000162_migrated-copy.md) | A copy of an older kit holds the migrated rules | draft |
 | [000163](/specs/conventions/specs/references/000163_copy-not-by-hand.md) | Nobody changes a file of a copy by hand | approved |
-| [000164](/specs/conventions/specs/references/000164_copy-commands.md) | Only these commands change a copy | approved |
+| [000164](/specs/conventions/specs/references/000164_copy-commands.md) | Only these commands change a copy | draft |
 | [000165](/specs/conventions/specs/references/000165_gitattributes-line.md) | gitattributes keeps the line ends of the copies | approved |
 | [000166](/specs/conventions/specs/references/000166_install-adds-line.md) | spezi install adds the line to gitattributes | approved |
 | [000167](/specs/conventions/specs/references/000167_keep-line.md) | No command removes the line of gitattributes | approved |
@@ -159,7 +159,7 @@ specs/
 | [000170](/specs/conventions/specs/references/000170_no-reference-to-replaced.md) | A reference does not point to a replaced rule | approved |
 | [000171](/specs/conventions/specs/references/000171_report-contradiction.md) | An agent reports a contradiction to the owner | approved |
 | [000172](/specs/conventions/specs/references/000172_ref-form.md) | ref names a tag, a branch or a commit | approved |
-| [000173](/specs/conventions/specs/references/000173_lock-writers.md) | Only six commands write spezi.lock | approved |
+| [000173](/specs/conventions/specs/references/000173_lock-writers.md) | Only six commands write spezi.lock | draft |
 | [000174](/specs/conventions/specs/references/000174_lock-not-by-hand.md) | Nobody changes spezi.lock by hand | approved |
 | [000175](/specs/conventions/specs/references/000175_lock-check.md) | spezi check finds a lock that does not agree | approved |
 | [000176](/specs/conventions/specs/references/000176_transitive-cases.md) | Each repository of transitive gets a copy or a skip | approved |
@@ -169,7 +169,7 @@ specs/
 | [000180](/specs/conventions/specs/references/000180_commit-conflict.md) | Two commits of a transitive upstream are an error | approved |
 | [000181](/specs/conventions/specs/references/000181_direct-table-wins.md) | A direct table removes the conflict of two commits | approved |
 | [000182](/specs/conventions/specs/references/000182_transitive-same-rules.md) | A copy of a transitive upstream follows the copy rules | approved |
-| [000183](/specs/conventions/specs/references/000183_transitive-commands.md) | Only init, add and update change transitive | approved |
+| [000183](/specs/conventions/specs/references/000183_transitive-commands.md) | Only init, add and update change transitive | draft |
 | [000033](/specs/conventions/specs/structures/000033_whole-structure.md) | A structure spec has fixed sections | approved |
 | [000034](/specs/conventions/specs/structures/000034_mermaid-diagram.md) | The diagram is one Mermaid block of a fixed type | approved |
 | [000035](/specs/conventions/specs/structures/000035_elements-table.md) | Each element of the diagram has a row in the element table | approved |
@@ -192,7 +192,7 @@ specs/
 | [000196](/specs/conventions/specs/structures/000196_planned-structure.md) | A planned structure is a draft without implementation | approved |
 | [000197](/specs/conventions/specs/structures/000197_no-empty-structures.md) | A spec without a structure has no key structures | approved |
 | [000198](/specs/conventions/specs/structures/000198_structures-in-force.md) | Each entry of structures is in force | approved |
-| [000369](/specs/decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
+| [000369](/specs/decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | draft |
 | [000068](/specs/requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [000303](/specs/requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |
 | [000304](/specs/requirements/functional/cli/add/000304_repo-name.md) | A repository name has a host and one or more groups | approved |
@@ -214,7 +214,7 @@ specs/
 | [000354](/specs/requirements/functional/cli/agents/000354_block-markers-broken.md) | spezi stops at broken block markers | approved |
 | [000065](/specs/requirements/functional/cli/check/000065_check-specs.md) | spezi check checks the specs | approved |
 | [000093](/specs/requirements/functional/cli/check/000093_check-ste.md) | spezi check checks the rules of ASD-STE100 | approved |
-| [000094](/specs/requirements/functional/cli/check/000094_own-references.md) | spezi check finds a reference to a rule of own in a file for projects | approved |
+| [000094](/specs/requirements/functional/cli/check/000094_own-references.md) | spezi check finds a reference to a rule of own in a file for projects | draft |
 | [000209](/specs/requirements/functional/cli/check/000209_check-copies-agree.md) | spezi check checks the settings, the lock and the copies | approved |
 | [000210](/specs/requirements/functional/cli/check/000210_check-references.md) | spezi check checks each reference to a rule | approved |
 | [000211](/specs/requirements/functional/cli/check/000211_check-unreadable-copy.md) | spezi check reports a rule of a copy that it cannot read | approved |

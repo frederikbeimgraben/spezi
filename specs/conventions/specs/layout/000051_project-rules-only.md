@@ -2,9 +2,9 @@
 id: "000051"
 title: specs/ holds the rules of the project and the files of the kit
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 implementation:
   - src/spezi/project.py
 scope:
@@ -21,8 +21,7 @@ All files of the kit in `specs/` that are not rules must be in these places:
 | `specs/.upstream/` | The copies of the rules of different repositories (spec 000048). |
 | `specs/.templates/` | The templates for a new spec (spec 000008). |
 
-The rules are in the kind folders (spec 000004). The settings are in `spezi.toml`
-(spec 000078).
+The rules are in the kind folders (spec 000004). The settings are in `spezi.toml`.
 
 Reason: All files of the specs are in one folder. The hidden folders keep the files of the kit,
 which change with `spezi update`, out of the way of a reader of the rules.

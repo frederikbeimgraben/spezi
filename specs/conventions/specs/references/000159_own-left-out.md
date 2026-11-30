@@ -2,7 +2,7 @@
 id: "000159"
 title: A copy leaves out the own folders of its repository
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
@@ -20,7 +20,7 @@ scope:
 
 # A copy leaves out the own folders of its repository
 
-When the `spezi.toml` of the repository has `own` (spec 000078), the copy (spec 000048) must not
+When the `spezi.toml` of the repository has `own`, the copy (spec 000048) must not
 hold the folders below `specs/` that `own` names. An example is `own = ["requirements/"]`.
 
 Reason: These folders hold the rules that apply only to the repository itself.

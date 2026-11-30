@@ -2,9 +2,9 @@
 id: "000183"
 title: Only init, add and update change transitive
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 implementation:
   - src/spezi/transitive.py
   - src/spezi/kit.py
@@ -16,8 +16,7 @@ scope:
 
 # Only init, add and update change transitive
 
-Only `spezi init`, `spezi add` and `spezi update` must change `transitive`
-(spec 000316, 000317, 000318).
+Only `spezi init`, `spezi add` and `spezi update` must change `transitive`.
 
 Reason: These commands ask the user which transitive upstreams to copy.
 
