@@ -348,7 +348,7 @@ specs/
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
 | [F/cli/questions/000321](/specs/requirements/functional/cli/questions/000321_init-no-write-before-run.md) | spezi init writes no file before Run? | approved |
-| [F/cli/questions/000349](/specs/requirements/functional/cli/questions/000349_trial-run.md) | spezi update and spezi add run first in a temporary copy | approved |
+| [F/cli/questions/000349](/specs/requirements/functional/cli/questions/000349_trial-run.md) | spezi update and spezi add run first in a temporary copy | draft |
 | [F/cli/questions/000350](/specs/requirements/functional/cli/questions/000350_one-run-question.md) | spezi update and spezi add ask Run? one time | approved |
 | [F/cli/questions/000351](/specs/requirements/functional/cli/questions/000351_nothing-to-update.md) | spezi update without a change does not ask Run? | approved |
 | [F/cli/questions/000352](/specs/requirements/functional/cli/questions/000352_summary-repositories.md) | The summary gives one part for each repository | approved |
