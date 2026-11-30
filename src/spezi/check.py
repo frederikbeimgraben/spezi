@@ -875,6 +875,32 @@ def _project_files(project: Project) -> Iterable[Path]:
     )
 
 
+def _in_own(ctx: Context, spec: Spec) -> bool:
+    """Return True when a rule of the project is below a folder of `own`.
+
+    Args:
+        ctx: The context of the check.
+        spec: The rule of the project.
+
+    Returns:
+        True for a rule below a folder of `own` (spec 000159).
+    """
+    rel = spec.path.relative_to(ctx.project.specs_dir).as_posix()
+    return any(rel.startswith(f"{o.strip('/')}/") for o in ctx.project.config.own)
+
+
+def _copied_specs(ctx: Context) -> Iterable[Path]:
+    """Return the rules of the project that a copy of the project holds (spec 000094).
+
+    Args:
+        ctx: The context of the check.
+
+    Returns:
+        The files of the rules outside the folders of `own`, sorted.
+    """
+    return sorted(spec.path for spec in ctx.local.values() if not _in_own(ctx, spec))
+
+
 def _own_rule(ctx: Context, ref: str) -> bool:
     """Return True when a short form names a rule of the project in a folder of `own`.
 
@@ -887,8 +913,7 @@ def _own_rule(ctx: Context, ref: str) -> bool:
     """
     repo, _, number = ref.rpartition(":")
     spec = ctx.local.get(number) if repo in ("", ctx.project.config.repo) else None
-    rel = spec.path.relative_to(ctx.project.specs_dir).as_posix() if spec else ""
-    return any(rel.startswith(f"{o.strip('/')}/") for o in ctx.project.config.own)
+    return spec is not None and _in_own(ctx, spec)
 
 
 def _own_refs(ctx: Context) -> Errors:
@@ -902,7 +927,7 @@ def _own_refs(ctx: Context) -> Errors:
     """
     return tuple(
         f"{rel}:{text.count(chr(10), 0, item.start) + 1}: (spec {item.text}) names a rule of own"
-        for path in _project_files(ctx.project)
+        for path in (*_project_files(ctx.project), *_copied_specs(ctx))
         for rel in (path.relative_to(ctx.project.root).as_posix(),)
         for text in (
             prose(source(path, "ignore"), rel) if path.suffix == ".md" else source(path, "ignore"),
