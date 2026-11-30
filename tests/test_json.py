@@ -8,15 +8,14 @@ from typing import cast
 
 from conftest import Kit
 
-LONG = "github.com/frederikbeimgraben/spezi:W/specs/process/000001"
+SHORT = "github.com/frederikbeimgraben/spezi:000001"
 PATH = (
     "specs/.upstream/github.com/frederikbeimgraben/spezi/workflow/specs/process/"
     "000001_precedence.md"
 )
 RULE = {
     "kind": "W",
-    "id": "github.com/frederikbeimgraben/spezi:000001",
-    "long": LONG,
+    "id": SHORT,
     "status": "approved",
     "title": "A spec wins over other guidance",
     "path": PATH,
@@ -42,15 +41,15 @@ def test_list_and_resolve_give_rules(kit: Kit, project: Path) -> None:
     listed = _json(kit, project, "list")
     assert isinstance(listed, list)
     assert RULE in listed
-    assert _json(kit, project, "resolve", LONG) == RULE
+    assert _json(kit, project, "resolve", SHORT) == RULE
 
 
 def test_show_gives_meta_and_body(kit: Kit, project: Path) -> None:
     """`specs show` gives the front matter as an object and the body."""
-    shown = _json(kit, project, "show", LONG)
+    shown = _json(kit, project, "show", SHORT)
     assert isinstance(shown, dict)
     fields = cast("dict[str, object]", shown)
-    assert fields["long"] == LONG
+    assert "long" not in fields
     assert fields["path"] == PATH
     assert cast("dict[str, object]", fields["meta"])["status"] == "approved"
     assert str(fields["body"]).lstrip().startswith("# A spec wins over other guidance")

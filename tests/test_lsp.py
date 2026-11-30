@@ -222,7 +222,7 @@ def _referring(kit: Kit, project: Path) -> tuple[Path, Path]:
 
 
 def test_the_hover_shows_the_rule(kit: Kit, project: Path) -> None:
-    """The hover over a reference shows the long form, the title, the status and the text."""
+    """The hover over a reference shows the short form, the title, the status and the text."""
     _, other = _referring(kit, project)
 
     async def test() -> None:
@@ -237,7 +237,8 @@ def test_the_hover_shows_the_rule(kit: Kit, project: Path) -> None:
             assert hover is not None
             assert isinstance(hover.contents, types.MarkupContent)
             text = hover.contents.value
-            assert "S/code/names/000100" in text
+            assert "`000100` (" in text
+            assert "S/code/names" not in text
             assert "Rule short-names" in text
             assert "approved" in text
             assert "A name must be short." in text

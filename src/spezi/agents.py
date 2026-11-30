@@ -59,7 +59,7 @@ def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:
     """
     rules = (
         *sorted(_rules(specs), key=lambda s: s.full_id),
-        *sorted(_rules(upstream), key=lambda s: s.long),
+        *sorted(_rules(upstream), key=lambda s: s.order),
     )
     return "\n".join(
         (

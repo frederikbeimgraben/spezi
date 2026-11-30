@@ -31,7 +31,7 @@ def dumps(value: Json) -> str:
 
 
 def rule(project: Project, spec: Spec) -> Json:
-    """Return one rule as in `spezi list`, with its long form and its path.
+    """Return one rule as in `spezi list`, with its path.
 
     Args:
         project: The project.
@@ -43,7 +43,6 @@ def rule(project: Project, spec: Spec) -> Json:
     return {
         "kind": spec.prefix,
         "id": spec.short,
-        "long": spec.long,
         "status": spec.status,
         "title": spec.title,
         "path": spec.path.resolve().relative_to(project.root.resolve()).as_posix(),
@@ -79,7 +78,6 @@ def spec_text(project: Project, spec: Spec) -> Json:
         The object.
     """
     return {
-        "long": spec.long,
         "path": spec.path.resolve().relative_to(project.root.resolve()).as_posix(),
         "meta": {key: _value(spec.meta[key]) for key in spec.keys if key in spec.meta},
         "body": spec.body,

@@ -1,12 +1,13 @@
 ---
 id: "000070"
-title: spezi resolve prints the long form of an ID
+title: spezi resolve prints the path of a rule
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
-  - tests/test_queries.py:test_resolve_prints_the_long_form
+  - tests/test_queries.py:test_resolve_prints_the_path
+  - tests/test_queries.py:test_resolve_and_show_stop_for_a_long_form
 implementation:
   - src/spezi/queries.py
   - src/spezi/project.py
@@ -14,11 +15,13 @@ scope:
   - src/spezi/
 ---
 
-# spezi resolve prints the long form of an ID
+# spezi resolve prints the path of a rule
 
-`spezi resolve <id>` must print the long form (spec 000047) for a short or a long form, for
-example `C/specs/format/000012` for `000012`.
+`spezi resolve <id>` must print the path of the spec file of the rule, relative to the root of
+the project, for example `specs/conventions/specs/format/000012_rule-id.md` for `000012`.
+`<id>` is a short form (spec 000047). For a different form, the command must stop with the
+error `<id> names no rule`.
 
-Reason: An agent gets the kind and the place of a rule without a search.
+Reason: An agent opens the file of a rule without a search.
 
 Test: `tests/test_queries.py`.

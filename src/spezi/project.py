@@ -125,7 +125,6 @@ _TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
-LONG = re.compile(rf"^(?:({REPO}):)?({LONG_LOCAL})$")
 
 type Meta = Mapping[str, str | tuple[str, ...]]
 
@@ -233,7 +232,8 @@ class Spec:
     Attributes:
         path: The path of the file.
         base: The folder that holds the kind folders.
-        full_id: The local part of the long form, for example `C/specs/format/000012`.
+        full_id: The kind letter, the folders and the number, for example `C/specs/format/000012`.
+            Only for the order of the index (spec 000007).
         meta: The keys of the front matter.
         keys: The keys of the front matter in their order.
         body: The Markdown text after the front matter.
@@ -269,8 +269,8 @@ class Spec:
         return f"{self.repo}:{self.number}" if self.repo else self.number
 
     @property
-    def long(self) -> str:
-        """Return the long form of the ID (spec 000047)."""
+    def order(self) -> str:
+        """Return the key of the order of the index (spec 000007)."""
         return f"{self.repo}:{self.full_id}" if self.repo else self.full_id
 
     @property
@@ -923,20 +923,20 @@ class Project:
         return (*self.load()[0], *self.load_upstream())
 
     def find(self, ref: str) -> Spec | None:
-        """Return the spec of a short or a long ID (spec 000047).
+        """Return the spec of a short form (spec 000047).
 
         Args:
-            ref: The ID, for example `000012` or `github.com/o/r:C/specs/format/000012`.
+            ref: The short form, for example `000012` or `github.com/o/r:000012`.
 
         Returns:
             The spec, or None when no rule has this ID.
         """
-        match = SHORT.match(ref) or LONG.match(ref)
+        match = SHORT.match(ref)
         if match is None:
             return None
-        repo, rest = match.group(1) or "", match.group(2)
+        repo, number = match.group(1) or "", match.group(2)
         pool = self.load_upstream() if repo else self.load()[0]
-        return next((s for s in pool if s.repo == repo and rest in (s.number, s.full_id)), None)
+        return next((s for s in pool if s.repo == repo and s.number == number), None)
 
 
 def kit_source() -> Path:

@@ -6,16 +6,25 @@ from pathlib import Path
 
 from conftest import Kit
 
-LONG = "github.com/frederikbeimgraben/spezi:W/specs/process/000001"
+SHORT = "github.com/frederikbeimgraben/spezi:000001"
+PATH = (
+    "specs/.upstream/github.com/frederikbeimgraben/spezi/workflow/specs/process/"
+    "000001_precedence.md"
+)
 
 
-def test_resolve_prints_the_long_form(kit: Kit, project: Path) -> None:
-    """`specs resolve` prints the long form for a short and a long form."""
-    assert (
-        kit.run(project, "resolve", "github.com/frederikbeimgraben/spezi:000001", "--raw").out
-        == f"{LONG}\n"
-    )
-    assert kit.run(project, "resolve", LONG, "--raw").out == f"{LONG}\n"
+def test_resolve_prints_the_path(kit: Kit, project: Path) -> None:
+    """`specs resolve` prints the path of the rule for its short form (spec 000070)."""
+    assert kit.run(project, "resolve", SHORT, "--raw").out == f"{PATH}\n"
+
+
+def test_resolve_and_show_stop_for_a_long_form(kit: Kit, project: Path) -> None:
+    """`specs resolve` and `specs show` take only the short form (spec 000070, 000071)."""
+    long = "github.com/frederikbeimgraben/spezi:W/specs/process/000001"
+    for command in ("resolve", "show"):
+        result = kit.run(project, command, long, "--raw")
+        assert result.code == 1
+        assert f"{long} names no rule" in result.err
 
 
 def test_resolve_stops_for_an_unknown_id(kit: Kit, project: Path) -> None:
@@ -32,7 +41,7 @@ def test_show_prints_the_full_text(kit: Kit, project: Path) -> None:
         / "specs/.upstream/github.com/frederikbeimgraben/spezi/workflow/specs/process"
         / "000001_precedence.md"
     )
-    assert kit.run(project, "show", LONG, "--raw").out == path.read_text(encoding="utf-8")
+    assert kit.run(project, "show", SHORT, "--raw").out == path.read_text(encoding="utf-8")
 
 
 def test_show_stops_for_an_unknown_id(kit: Kit, project: Path) -> None:
