@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_configure.py:test_remove_keeps_the_comments_of_the_other_tables
+  - tests/test_configure.py:test_add_then_remove_gives_the_same_text
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py

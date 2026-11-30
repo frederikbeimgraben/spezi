@@ -14,7 +14,7 @@ from script import Script, inside
 from spezi.ask import CancelledError
 from spezi.configure import NO_CHOICES, configure
 from spezi.project import Project
-from spezi.settings import SettingError, drop_repo, parse_value, set_key
+from spezi.settings import SettingError, drop_repo, parse_value, set_key, set_repo
 
 
 def _config(root: Path) -> dict[str, object]:
@@ -194,6 +194,21 @@ def test_remove_keeps_the_comments_of_the_other_tables() -> None:
     last = tomlkit.parse(text)
     drop_repo(last, "d/e/f")
     assert tomlkit.dumps(last).endswith('ref = "main"\n\n#keep: next\n#  at the end\n')
+
+
+def test_add_then_remove_gives_the_same_text() -> None:
+    """A table that goes away at the end of the file takes its empty line with it (spec 000309)."""
+    for text in (
+        '[project]\nname = "x"\n\n[upstream."k/k/k"]\nref = "main"\n',
+        '[project]\nname = "x"\n',
+        '[upstream."k/k/k"]\nref = "main"\n\n# c\n',
+        "",
+    ):
+        added = tomlkit.parse(text)
+        set_repo(added, "a/b/c", "main", ())
+        removed = tomlkit.parse(tomlkit.dumps(added))
+        drop_repo(removed, "a/b/c")
+        assert tomlkit.dumps(removed) == text
 
 
 def test_remove_stops_for_the_kit(kit: Kit, project: Path) -> None:
