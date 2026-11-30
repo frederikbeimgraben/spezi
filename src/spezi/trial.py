@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import tempfile
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -319,12 +320,29 @@ def _apply_one(root: Path, trial: Trial, mark: Mark, rel: str) -> None:
         mark: The mark of the change.
         rel: The path from the root.
     """
+    _owner_writes(root, root / rel)
     match mark:
         case Mark.DELETED:
             delete_file(root / rel)
             _prune(root, (root / rel).parent)
         case _:
             copy_file(trial.root / rel, root / rel)
+
+
+def _owner_writes(root: Path, path: Path) -> None:
+    """Give a file and each folder above it in the project the write permission of the owner.
+
+    Spec 000349. Old versions of the kit wrote some folders and files without it.
+
+    Args:
+        root: The root of the project.
+        path: The file.
+    """
+    for found in (path, *path.parents):
+        if found.is_relative_to(root) and found.exists() and not found.is_symlink():
+            mode = found.stat().st_mode
+            if not mode & stat.S_IWUSR:
+                found.chmod(stat.S_IMODE(mode) | stat.S_IWUSR)
 
 
 def apply(root: Path, trial: Trial, changes: tuple[Change, ...]) -> None:
