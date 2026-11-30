@@ -2,7 +2,7 @@
 id: "000402"
 title: A demo from init updates with --yes
 kind: workflow
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

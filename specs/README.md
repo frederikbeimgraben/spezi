@@ -344,7 +344,7 @@ specs/
 | [F/cli/questions/000315](/specs/requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
 | [F/cli/questions/000316](/specs/requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
 | [F/cli/questions/000317](/specs/requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
-| [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | draft |
+| [F/cli/questions/000318](/specs/requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [F/cli/questions/000319](/specs/requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [F/cli/questions/000320](/specs/requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
 | [F/cli/questions/000321](/specs/requirements/functional/cli/questions/000321_init-no-write-before-run.md) | spezi init writes no file before Run? | approved |
@@ -410,7 +410,7 @@ specs/
 | [W/kit/migrations/000090](/specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
 | [W/kit/migrations/000203](/specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
-| [W/kit/migrations/000402](/specs/workflow/kit/migrations/000402_update-demo.md) | A demo from init updates with --yes | draft |
+| [W/kit/migrations/000402](/specs/workflow/kit/migrations/000402_update-demo.md) | A demo from init updates with --yes | approved |
 | [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |
 | [W/kit/release/000205](/specs/workflow/kit/release/000205_pr-builds-only.md) | A pull request builds and tests the release | approved |
 | [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after the binaries, the wheel and the tests pass | approved |
