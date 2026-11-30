@@ -6,6 +6,15 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
+authors = [{ name = "Frederik Beimgraben" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = [
     "jsonschema>=4",
     "mcp>=2,<3",
@@ -16,6 +25,11 @@ dependencies = [
     "rich-argparse>=1.8",
     "tomlkit>=0.13",
 ]
+
+[project.urls]
+Repository = "https://github.com/frederikbeimgraben/spezi"
+Issues = "https://github.com/frederikbeimgraben/spezi/issues"
+Changelog = "https://github.com/frederikbeimgraben/spezi/releases"
 
 [project.scripts]
 spezi = "spezi.cli:main"

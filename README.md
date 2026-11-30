@@ -42,7 +42,6 @@ One rule tells which kind a rule gets (spec 000004).
 | `.mcp.json` | The MCP server `spezi`. |
 | `.github/workflows/spezi.yml`, `.gitlab/ci/spezi.yml` (included from `.gitlab-ci.yml`) or `.forgejo/workflows/spezi.yml` | The CI job. |
 | `AGENTS.md`, `CLAUDE.md` | The rules for agents, written by `spezi install`, and the import `@AGENTS.md` (spec 000079). |
-| `flake.nix`, `flake.lock`, `.envrc` | The devShell with the command `spezi` at the commit of the kit (spec 000066). |
 
 ## Commands
 
@@ -54,8 +53,8 @@ nix run github:frederikbeimgraben/spezi/<commit> -- <command>
 | --- | --- |
 | `check` | Checks the specs and the references to rules. It changes no file. |
 | `install` | Loads each copy that does not agree with `spezi.lock`, writes each missing file of the kit, the index and `AGENTS.md`, then checks. It changes no version (spec 000083). |
-| `init [<dir>] [--forge github\|gitlab\|codeberg]` | Asks for the settings and the known repositories to add, then adds the kit to a project, and a devShell with the command when the project has no `flake.nix`. |
-| `update [<repo> [<ref>]] [-r]` | Resolves the `ref` of each repository, or of one, again and replaces its copy. With `<ref>`, it first sets `ref` in `spezi.toml`. `<repo>` can be `kit`. For the kit, it also replaces the templates, the skills, the CI file, the MCP server entry and the input `spezi` in `flake.nix`. |
+| `init [<dir>] [--forge github\|gitlab\|codeberg]` | Asks for the settings and the known repositories to add, then adds the kit to a project. It writes no `flake.nix`, and it shows the lines to add (spec 000370). |
+| `update [<repo> [<ref>]] [-r]` | Resolves the `ref` of each repository, or of one, again and replaces its copy. With `<ref>`, it first sets `ref` in `spezi.toml`. `<repo>` can be `kit`. For the kit, it also replaces the templates, the skills, the CI file and the MCP server entry. It tells the new commit for the input `spezi` of a `flake.nix` (spec 000300). |
 | `add [<repo> [<ref>]] [--include <folder>]... [-r]` | Adds the copy of the rules of a different repository, at `<ref>` or at its tag with the highest version. Without `<repo>`, it offers the known repositories of `repositories/` (spec 000381). |
 | `configure [<key> <value>]` | Changes `spezi.toml` in a menu, or sets one key such as `features.mcp false`, then installs (spec 000086). |
 | `remove <repo>` | Removes the copy of a different repository, then installs (spec 000087). |
@@ -76,8 +75,7 @@ known repositories that the user chooses. `repo` in `spezi.toml` names the
 project, so that a cycle of upstreams stops (spec 000092).
 
 A project runs the command at the commit of the kit in `spezi.lock`. `init` and `update` write
-this commit into the CI file, into `.mcp.json` and into the input `spezi` of `flake.nix`.
-With direnv, the devShell loads the new command after `spezi update`.
+this commit into the CI file and into `.mcp.json`.
 
 ## Add the kit to a project
 
@@ -87,7 +85,7 @@ nix run github:frederikbeimgraben/spezi -- init
 ```
 
 A project numbers its own rules from `000001`. For a project that has its own specs, follow the
-skill [spezi-adopt](.claude/skills/spezi-adopt/SKILL.md).
+skill [spezi-adopt](https://github.com/frederikbeimgraben/spezi/blob/main/.claude/skills/spezi-adopt/SKILL.md).
 
 ## Contents of this repository
 
@@ -99,7 +97,9 @@ skill [spezi-adopt](.claude/skills/spezi-adopt/SKILL.md).
 | `specs/requirements/` | The requirements of the command `spezi`. |
 | `specs/.upstream/` | The copies of the upstreams. The copies of spezi-python and spezi-functional hold the code style. |
 | `specs/structures/` | Two example structure specs. |
+| `repositories/` | The list of the known repositories with rules (spec 000381). |
 | `src/spezi/` | The command `spezi`. |
+| `tests/` | The tests of the command. |
 | `flake.nix` | The Nix flake with the package, the app and a dev shell. |
 
 All text in this kit follows ASD-STE100 Simplified Technical English (spec 000025).

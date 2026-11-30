@@ -412,7 +412,7 @@ specs/
 | [W/kit/migrations/000204](/specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |
 | [W/kit/release/000091](/specs/workflow/kit/release/000091_release-workflow.md) | A tag publishes the package and the binaries | approved |
 | [W/kit/release/000205](/specs/workflow/kit/release/000205_pr-builds-only.md) | A pull request builds and tests the release | approved |
-| [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after each binary and the wheel pass | approved |
+| [W/kit/release/000206](/specs/workflow/kit/release/000206_publish-after-binaries.md) | The release publishes only after the binaries, the wheel and the tests pass | approved |
 | [W/kit/release/000207](/specs/workflow/kit/release/000207_version-from-git.md) | The version comes from the git tag | approved |
 | [W/kit/release/000208](/specs/workflow/kit/release/000208_flake-version.md) | The flake sets the version from the commit | approved |
 | [W/kit/release/000376](/specs/workflow/kit/release/000376_own-commit.md) | Each build of the program knows its own commit | approved |

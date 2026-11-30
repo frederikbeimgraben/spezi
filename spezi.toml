@@ -18,8 +18,6 @@ agents = true
 claude = true
 ci = true
 skills = true
-flake = true
-envrc = true
 
 [upstream."github.com/frederikbeimgraben/spezi-python"]
 ref = "main"
