@@ -2,7 +2,7 @@
 id: "000325"
 title: A reference in the editor is a rule ID or a spec reference
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:

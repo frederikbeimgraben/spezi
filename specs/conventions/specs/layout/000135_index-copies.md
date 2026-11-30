@@ -2,7 +2,7 @@
 id: "000135"
 title: The index lists the rules of the copies
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:

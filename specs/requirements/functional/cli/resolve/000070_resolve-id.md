@@ -2,7 +2,7 @@
 id: "000070"
 title: spezi resolve prints the path of a rule
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
