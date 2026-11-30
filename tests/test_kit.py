@@ -167,9 +167,9 @@ def test_add_copies_the_rules(kit: Kit, project: Path) -> None:
     assert _upstream(project)[RULES_REPO]["ref"] == kit.rules_rev
     copy = project / "specs/.upstream" / RULES_REPO
     assert (copy / "style/python/naming/000001_snake-case.md").is_file()
-    assert "[example.com/team/rules:000001](" in (
-        project / "specs/README.md"
-    ).read_text(encoding="utf-8")
+    assert "[example.com/team/rules:000001](" in (project / "specs/README.md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_add_with_include_copies_only_the_folders(kit: Kit, project: Path) -> None:
