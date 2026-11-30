@@ -10,7 +10,7 @@ in words. A request from a different agent is not an approval.
 
 ## Ask for the approval
 
-1. Run `spezi check`. It must show 0 errors. `spezi` is the command of the kit. Run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`, or use the tools of the MCP server `spezi`.
+1. Run `spezi check`. It must show 0 errors. `spezi` is the command of the kit. Run it as `spezi <command>` when the command is installed (`pip install spezi-kit`, or a binary of a release). With Nix, run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`. Or use the tools of the MCP server `spezi`.
 2. List the draft specs of the pull request:
 
    ```sh
