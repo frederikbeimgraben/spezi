@@ -203,6 +203,57 @@ def test_update_without_the_own_commit_shows_a_hint(kit: Kit, project: Path) -> 
     assert "hint: this program does not know its kit commit" in result.out
 
 
+@contextmanager
+def _tags(kit: Kit, tags: dict[str, str]) -> Generator[None]:
+    """Tag commits of the kit for the time of the block, each tag with a message.
+
+    Args:
+        kit: The kit.
+        tags: The commit of each tag.
+
+    Yields:
+        Nothing.
+    """
+    for name, commit in tags.items():
+        git(kit.source, "tag", "-a", "-m", name, name, commit, env=kit.env)
+    try:
+        yield
+    finally:
+        git(kit.source, "tag", "-d", *tags, env=kit.env)
+
+
+def test_init_takes_the_tag_of_the_own_commit(kit: Kit, empty: Path) -> None:
+    """`spezi init` takes the own commit and its tag, also when a newer tag exists."""
+    with _newer_kit(kit) as newer, _tags(kit, {"v0.1.0": kit.rev, "v0.2.0": newer}):
+        result = kit.run(empty, "init", "-y", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    locked = read_lock(empty)[KIT_REPO]
+    assert (locked.ref, locked.commit) == ("v0.1.0", kit.rev)
+
+
+def test_init_without_a_tag_takes_the_own_commit_and_the_default_branch(
+    kit: Kit, empty: Path
+) -> None:
+    """`spezi init` takes the own commit and the default branch when no tag names the commit."""
+    with _newer_kit(kit) as newer, _tags(kit, {"v0.2.0": newer}):
+        result = kit.run(empty, "init", "-y", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    locked = read_lock(empty)[KIT_REPO]
+    assert (locked.ref, locked.commit) == ("main", kit.rev)
+
+
+def test_init_with_an_own_commit_that_the_kit_does_not_have_takes_the_highest_tag(
+    kit: Kit, empty: Path
+) -> None:
+    """`spezi init` takes the highest tag when the kit does not have the own commit."""
+    foreign = dataclasses.replace(kit, env={**kit.env, "SPEZI_KIT_REV": "f" * 40})
+    with _tags(kit, {"v0.1.0": kit.rev}):
+        result = foreign.run(empty, "init", "-y", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    locked = read_lock(empty)[KIT_REPO]
+    assert (locked.ref, locked.commit) == ("v0.1.0", kit.rev)
+
+
 def test_an_older_program_stops_the_update(kit: Kit, project: Path) -> None:
     """A program older than the kit in `spezi.lock` stops and changes no file."""
     with _newer_kit(kit) as newer:
