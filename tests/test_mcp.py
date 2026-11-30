@@ -124,3 +124,69 @@ def test_the_server_gives_the_version_of_the_package(kit: Kit, tmp_path: Path) -
         "name": "spezi",
         "version": package_version(),
     }
+
+
+def _text(result: object) -> str:
+    """Return the text of the answer of a tool.
+
+    Args:
+        result: The value that `call_tool` gives.
+
+    Returns:
+        The text of each part, joined.
+    """
+    content = cast("list[object]", getattr(result, "content", []))
+    return "".join(str(getattr(part, "text", "")) for part in content)
+
+
+def test_the_tool_new_takes_the_scope_as_a_list(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool `new` takes `scope` as a list of paths, and each path goes to the spec."""
+    monkeypatch.chdir(project)
+    for name in ("src", "lib"):
+        (project / name).mkdir()
+    made = asyncio.run(
+        mcp_server.server.call_tool(
+            "new",
+            {
+                "kind": "F",
+                "path": "app/login",
+                "name": "sign-in",
+                "title": "Sign in",
+                "scope": ["src", "lib"],
+                "owner": "someone",
+            },
+        )
+    )
+    path = "specs/requirements/functional/app/login/000001_sign-in.md"
+    assert f"A {path}" in _text(made)
+    assert "scope:\n  - src\n  - lib\n" in (project / path).read_text(encoding="utf-8")
+
+
+def test_the_tool_list_takes_an_optional_kind(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool `list` gives each rule without `kind`, and only the rules of a given kind."""
+    monkeypatch.chdir(project)
+    every = _text(asyncio.run(mcp_server.server.call_tool("list", {})))
+    agents = _text(asyncio.run(mcp_server.server.call_tool("list", {"kind": "A"})))
+    assert "W\tgithub.com/frederikbeimgraben/spezi:000001" in every
+    assert "A\tgithub.com/frederikbeimgraben/spezi:" in agents
+    assert "W\tgithub.com/frederikbeimgraben/spezi:000001" not in agents
+
+
+def test_the_tool_configure_takes_a_key_and_a_value(
+    kit: Kit, project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool `configure` sets one key of `spezi.toml`, as the command does."""
+    monkeypatch.chdir(project)
+    for name, value in kit.env.items():
+        monkeypatch.setenv(name, value)
+    done = _text(
+        asyncio.run(
+            mcp_server.server.call_tool("configure", {"key": "max_elements", "value": "30"})
+        )
+    )
+    assert "max_elements" in done
+    assert "max_elements = 30\n" in (project / "spezi.toml").read_text(encoding="utf-8")

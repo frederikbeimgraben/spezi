@@ -4,7 +4,9 @@ title: A path in JSON is relative
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
+tests:
+  - tests/test_json.py:test_each_path_is_relative
 implementation:
   - src/spezi/data.py
   - src/spezi/cli.py
@@ -18,4 +20,4 @@ Each path in the JSON output (spec 000080) must be relative to the root of the p
 
 Reason: The output is the same on each computer.
 
-Test: Review.
+Test: `tests/test_json.py`.

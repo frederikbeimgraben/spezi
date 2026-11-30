@@ -164,3 +164,37 @@ def test_a_missing_forge_is_no_forge(kit: Kit, project: Path) -> None:
     result = kit.run(project, "install", "--raw")
     assert result.code == 0, result.out + result.err
     assert not (project / ".github/workflows/spezi.yml").exists()
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [("\nmcp = true\n", "\nmpc = true\n"), ("\nmcp = true\n", '\nmcp = "yes"\n')],
+)
+def test_a_bad_switch_stops_each_command(kit: Kit, project: Path, old: str, new: str) -> None:
+    """An unknown switch, or a value that is no boolean, is an error of `spezi.toml`."""
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    for args in (("check", "--raw"), ("install", "--raw")):
+        result = kit.run(project, *args)
+        assert result.code == 1
+        assert result.err.startswith("spezi: spezi.toml: ")
+        assert "features" in result.err
+
+
+def test_check_skips_the_block_with_agents_off(kit: Kit, project: Path) -> None:
+    """With `agents` off, a block in `AGENTS.md` that is not current is no error."""
+    path = project / "spezi.toml"
+    text = path.read_text(encoding="utf-8")
+    assert "\nagents = true\n" in text
+    path.write_text(
+        text.replace("\nagents = true\n", "\nagents = false\n").replace(
+            "\nclaude = true\n", "\nclaude = false\n"
+        ),
+        encoding="utf-8",
+    )
+    assert kit.run(project, "install", "--raw").code == 0
+    (project / "AGENTS.md").write_text(f"{BEGIN}\nold text\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 0, result.out + result.err

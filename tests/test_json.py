@@ -115,3 +115,19 @@ def test_raw_and_json_exclude_each_other(kit: Kit, project: Path) -> None:
     plain = kit.run(project, "list", "--raw", "--bad")
     assert plain.code == 2
     assert "unrecognized arguments" in plain.err
+
+
+def test_each_path_is_relative(kit: Kit, project: Path) -> None:
+    """Each path of a rule, of an error and of a changed file is relative to the root."""
+    (project / "specs" / "README.md").write_text("changed\n", encoding="utf-8")
+    checked = cast("dict[str, list[dict[str, str]]]", _json(kit, project, "check"))
+    installed = cast("dict[str, list[dict[str, str]]]", _json(kit, project, "install"))
+    listed = cast("list[dict[str, str]]", _json(kit, project, "list"))
+    paths = (
+        *(error["file"] for error in checked["errors"]),
+        *(change["path"] for change in installed["changed"]),
+        *(rule["path"] for rule in listed),
+    )
+    assert "specs/README.md" in paths
+    assert len(paths) > len(listed) > 0
+    assert not any(Path(path).is_absolute() or str(project) in path for path in paths)

@@ -4,7 +4,7 @@ title: spezi remove keeps the other lines of spezi.toml
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-30
 tests:
   - tests/test_configure.py:test_remove_keeps_the_comments_of_the_other_tables
   - tests/test_configure.py:test_add_then_remove_gives_the_same_text
@@ -23,4 +23,4 @@ scope:
 
 Reason: The other settings and the comments of a person stay.
 
-Test: Review.
+Test: `tests/test_configure.py`.
