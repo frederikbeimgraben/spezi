@@ -12,6 +12,8 @@ from typing import cast
 import pytest
 import questionary
 from conftest import RULES_REPO, Kit, git, write_rule
+from prompt_toolkit.input import create_pipe_input
+from prompt_toolkit.output import DummyOutput
 from script import PROPOSAL, Script, inside
 
 from spezi import ask, cli
@@ -608,3 +610,31 @@ def test_the_repo_proposal_leaves_out_a_port_and_takes_a_lower_case_host(tmp_pat
     for url, name in cases.items():
         subprocess.run(("git", "remote", "set-url", "origin", url), cwd=tmp_path, check=True)
         assert remote_repo(tmp_path) == name, url
+
+
+def test_ctrl_d_stops_each_kind_of_real_question(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ctrl+D stops a select, a checklist, a text with a proposal and a yes-or-no question.
+
+    The questions of questionary read the key presses from a pipe (spec 000315).
+    """
+    monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+    questions = ask.asker(yes=False, json=False)
+    for question in (
+        lambda: questions.select("Forge?", ("github", "gitlab"), None),
+        lambda: questions.checkbox("Parts?", (("ci", True), ("agents", False))),
+        lambda: questions.text("Base?", "origin/main"),
+        lambda: questions.confirm("Run?", True),
+    ):
+        with create_pipe_input() as pipe:
+            for name in ("text", "select", "confirm", "checkbox"):
+                real = getattr(questionary, name)
+                monkeypatch.setattr(
+                    ask.questionary, name, partial(real, input=pipe, output=DummyOutput())
+                )
+            pipe.send_text("\x04\r")
+            with pytest.raises(CancelledError):
+                question()
+            monkeypatch.undo()
+            monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+            monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)

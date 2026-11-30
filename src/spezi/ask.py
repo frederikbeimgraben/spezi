@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import questionary
+from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent, merge_key_bindings
+from prompt_toolkit.keys import Keys
 
 from spezi.errors import SpeziError
 from spezi.view import console
@@ -126,6 +128,8 @@ def _answer[T](question: _Question[T]) -> T:
     Raises:
         CancelledError: The user pressed Ctrl+C or Ctrl+D.
     """
+    if isinstance(question, questionary.Question):
+        _stop_on_ctrl_d(question)
     try:
         value = question.ask()
     except EOFError:
@@ -133,6 +137,29 @@ def _answer[T](question: _Question[T]) -> T:
     if value is None:
         raise CancelledError("cancelled; no file changed")
     return value
+
+
+def _stop_on_ctrl_d(question: questionary.Question) -> None:
+    """Let Ctrl+D end each kind of question as at an empty text (spec 000315).
+
+    questionary binds Ctrl+D only in an empty text and in a yes-or-no question.
+
+    Args:
+        question: The question.
+    """
+    bindings = KeyBindings()
+    bindings.add(Keys.ControlD, eager=True)(_end_of_input)
+    app = question.application
+    app.key_bindings = merge_key_bindings([app.key_bindings or KeyBindings(), bindings])
+
+
+def _end_of_input(event: KeyPressEvent) -> None:
+    """End the question with `EOFError`.
+
+    Args:
+        event: The key press.
+    """
+    event.app.exit(exception=EOFError(), style="class:aborting")
 
 
 @dataclass(frozen=True, slots=True)
