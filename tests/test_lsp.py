@@ -107,6 +107,9 @@ async def _until[T](found: Callable[[], T | None]) -> T:
     raise AssertionError("no value after 20 s")
 
 
+KIT = "github.com/frederikbeimgraben/spezi"
+
+
 def _run(test: Coroutine[None, None, None]) -> None:
     """Run one async test.
 
@@ -199,7 +202,7 @@ def test_the_server_checks_the_text_while_it_changes(kit: Kit, project: Path) ->
             )
             found = await _until(lambda: seen.get(uri) or None)
             assert [(d.range.start.line, d.message) for d in found] == [
-                (14, "use (spec 000999) in place of §000999 (000017)")
+                (14, f"use (spec 000999) in place of §000999 ({KIT}:000017)")
             ]
 
     _run(test())

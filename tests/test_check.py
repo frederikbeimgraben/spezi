@@ -9,6 +9,8 @@ from pathlib import Path
 
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
+KIT = "github.com/frederikbeimgraben/spezi"
+
 
 def _rule(project: Path, text: str = "A name must be short.") -> Path:
     """Write one valid style rule to the project.
@@ -114,7 +116,7 @@ def test_check_finds_a_missing_test_function(kit: Kit, project: Path) -> None:
     result = kit.run(project, "install", "--raw")
     assert result.code == 0, result.out + result.err
     found = re.findall(
-        r":(\d+): warning: tests entry '([^']+)' names no test function \(000400\)", result.out
+        r":(\d+): warning: tests entry '([^']+)' names no test function$", result.out, re.MULTILINE
     )
     assert found == [("11", entries[2]), ("12", entries[3])]
     assert result.out.endswith("0 errors, 2 warnings\n")
@@ -137,8 +139,8 @@ def test_check_gives_the_line(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "check", "--raw")
     rel = "specs/style/code/names/000100_short-names.md"
-    assert f"{rel}:7: updated must be YYYY-MM-DD (000009)" in result.out
-    assert f"{rel}:15: use (spec 000999) in place of §000999 (000017)" in result.out
+    assert f"{rel}:7: updated must be YYYY-MM-DD ({KIT}:000009)" in result.out
+    assert f"{rel}:15: use (spec 000999) in place of §000999 ({KIT}:000017)" in result.out
     assert "specs/README.md:1: the index is not current" in result.out
 
 
@@ -153,7 +155,7 @@ def test_check_finds_a_path_outside_the_repository(kit: Kit, project: Path) -> N
     )
     result = kit.run(project, "check", "--raw")
     for bad in ("/etc", "../", ""):
-        assert f"scope path {bad!r} is not a path in the repository (000114)" in result.out
+        assert f"scope path {bad!r} is not a path in the repository ({KIT}:000114)" in result.out
     assert "'src/../src'" not in result.out
 
 
@@ -165,7 +167,7 @@ def test_check_finds_a_day_that_does_not_exist(kit: Kit, project: Path) -> None:
         encoding="utf-8",
     )
     result = kit.run(project, "check", "--raw")
-    assert "updated must be YYYY-MM-DD (000009)" in result.out
+    assert f"updated must be YYYY-MM-DD ({KIT}:000009)" in result.out
 
 
 def test_check_finds_a_file_outside_the_kind_folders(kit: Kit, project: Path) -> None:
@@ -174,7 +176,7 @@ def test_check_finds_a_file_outside_the_kind_folders(kit: Kit, project: Path) ->
     (project / "specs/notes/todo.txt").write_text("x\n", encoding="utf-8")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "specs/notes/todo.txt:1: not below a kind folder (000051)" in result.out
+    assert f"specs/notes/todo.txt:1: not below a kind folder ({KIT}:000051)" in result.out
 
 
 def test_check_gives_the_line_of_the_key(kit: Kit, project: Path) -> None:
@@ -219,7 +221,7 @@ def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "a state diagram must start with stateDiagram-v2 (000034)" in result.out
+    assert f"a state diagram must start with stateDiagram-v2 ({KIT}:000034)" in result.out
 
 
 def test_check_finds_a_reference_to_no_rule(kit: Kit, project: Path) -> None:
@@ -227,7 +229,7 @@ def test_check_finds_a_reference_to_no_rule(kit: Kit, project: Path) -> None:
     _rule(project, "A name must be short (spec 000999).")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "000999 names no rule of the project (000047)" in result.out
+    assert f"000999 names no rule of the project ({KIT}:000047)" in result.out
 
 
 def test_check_finds_a_reference_to_a_removed_rule(kit: Kit, project: Path) -> None:
@@ -248,8 +250,8 @@ def test_check_finds_a_reference_to_a_removed_rule(kit: Kit, project: Path) -> N
     )
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "000101 names a rule with the status removed (000047)" in result.out
-    assert "src/app.py:1: 000101 names a rule with the status removed (000047)" in result.out
+    assert f"000101 names a rule with the status removed ({KIT}:000047)" in result.out
+    assert f"src/app.py:1: 000101 names a rule with the status removed ({KIT}:000047)" in result.out
 
 
 def test_check_finds_a_bare_number_in_a_spec(kit: Kit, project: Path) -> None:
@@ -257,7 +259,7 @@ def test_check_finds_a_bare_number_in_a_spec(kit: Kit, project: Path) -> None:
     _rule(project, "A name must be short, as 000101 says. See `000102` and (spec 000100).")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "a rule number must stand in (spec ...) (000017): '000101'" in result.out
+    assert f"a rule number must stand in (spec ...) ({KIT}:000017): '000101'" in result.out
     assert "000102" not in result.out
     assert "000100" not in result.out.replace("000100_short-names", "")
 
@@ -275,7 +277,7 @@ def test_check_reads_each_item_of_a_list(kit: Kit, project: Path) -> None:
     _rule(project, "A name must be short (spec 000100, 000999).")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "000999 names no rule of the project (000047)" in result.out
+    assert f"000999 names no rule of the project ({KIT}:000047)" in result.out
 
 
 def test_check_finds_an_old_reference_in_the_code(kit: Kit, project: Path) -> None:
@@ -290,7 +292,7 @@ def test_check_finds_an_old_reference_in_the_code(kit: Kit, project: Path) -> No
     )
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "src/app.py:1: use (spec 000100) in place of §000100 (000017)" in result.out
+    assert f"src/app.py:1: use (spec 000100) in place of §000100 ({KIT}:000017)" in result.out
 
 
 def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path) -> None:
@@ -302,7 +304,7 @@ def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path)
     git(project, "add", "docs/guide.md")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    error = "docs/guide.md:1: a rule number must stand in (spec ...) (000017): '000100'"
+    error = f"docs/guide.md:1: a rule number must stand in (spec ...) ({KIT}:000017): '000100'"
     assert error in result.out
     assert "docs/notes.md" not in result.out
 
@@ -319,7 +321,7 @@ def test_check_finds_front_matter_that_is_no_yaml(kit: Kit, project: Path) -> No
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert "front matter: no valid YAML" in result.out
-    assert "(000009)" in result.out
+    assert f"({KIT}:000009)" in result.out
 
 
 def test_check_finds_a_rule_of_a_copy_that_it_cannot_read(kit: Kit, project: Path) -> None:
@@ -331,7 +333,7 @@ def test_check_finds_a_rule_of_a_copy_that_it_cannot_read(kit: Kit, project: Pat
     result = kit.run(project, "check", "--raw")
     rel = rule.relative_to(project).as_posix()
     assert result.code == 1
-    assert f"{rel}:1: no front matter (000009)" in result.out
+    assert f"{rel}:1: no front matter ({KIT}:000009)" in result.out
     assert json.loads(kit.run(project, "check", "--json").out)["upstream"] == (
         json.loads(before.out)["upstream"] - 1
     )
@@ -372,7 +374,7 @@ def test_check_runs_no_convention_check_on_a_copy(kit: Kit, project: Path) -> No
     rule = next(copy.glob("workflow/specs/process/000001_*.md"))
     rule.write_text(rule.read_text(encoding="utf-8").replace("must", "should"), encoding="utf-8")
     result = kit.run(project, "check", "--raw")
-    assert "(000021)" not in result.out
+    assert f"({KIT}:000021)" not in result.out
     assert rule.relative_to(project).as_posix() not in result.out
 
 
@@ -411,7 +413,7 @@ def test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill(kit: Kit, pro
     assert result.code == 1
     assert re.search(
         rf"\.claude/skills/spezi-check/SKILL\.md:\d+: {re.escape(KIT_SPEC_FIRST)} names a rule"
-        r" that a project spec replaces \(000049\); run spezi install",
+        rf" that a project spec replaces \({re.escape(KIT)}:000049\); run spezi install",
         result.out,
     )
 
@@ -423,7 +425,10 @@ def test_a_spec_that_is_not_utf8_is_an_error_and_no_rule(kit: Kit, project: Path
     path.write_bytes(b'---\nid: "000001"\ntitle: Gr\xfc\xdfe\n---\n')
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "specs/requirements/functional/cli/x/000001_bad.md:3: not UTF-8 (000009)" in result.out
+    assert (
+        f"specs/requirements/functional/cli/x/000001_bad.md:3: not UTF-8 ({KIT}:000009)"
+        in result.out
+    )
     assert "Traceback" not in result.err
     for args in (
         ("list",),
@@ -443,7 +448,7 @@ def test_a_copy_with_a_rule_that_is_not_utf8_gives_an_error(kit: Kit, project: P
     result = kit.run(project, "check", "--raw")
     relative = rule.relative_to(project).as_posix()
     assert f"{relative}:" in result.out
-    assert "not UTF-8 (000009)" in result.out
+    assert f"not UTF-8 ({KIT}:000009)" in result.out
     assert "Traceback" not in result.err
 
 
@@ -462,3 +467,41 @@ def test_check_without_git_reads_all_markdown_files(
     assert "notes.md:1:" in result.out
     assert "000998" not in result.out
     assert "git not found; checked all Markdown files" in result.err
+
+
+def test_a_message_in_a_project_names_the_rule_of_the_kit_copy(kit: Kit, project: Path) -> None:
+    """In a project, a message names a rule of the kit copy in its short form (spec 000403)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("updated: ", "updated: x"), encoding="utf-8"
+    )
+    result = kit.run(project, "check", "--raw")
+    assert f"updated must be YYYY-MM-DD ({KIT}:000009)" in result.out
+    assert "(000009)" not in result.out
+
+
+def test_a_message_in_a_project_names_no_rule_that_the_copy_does_not_have(
+    kit: Kit, project: Path
+) -> None:
+    """In a project, a message names no rule that the kit copy does not hold (spec 000403)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "kind: style\n", "kind: style\ntests:\n  - tests/test_x.py:test_missing\n"
+        ),
+        encoding="utf-8",
+    )
+    (project / "tests").mkdir(exist_ok=True)
+    (project / "tests/test_x.py").write_text("def test_other() -> None:\n    pass\n", "utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert "names no test function\n" in result.out
+    assert "000400" not in result.out
+
+
+def test_a_ste_warning_in_a_project_names_the_ste_convention(kit: Kit, project: Path) -> None:
+    """In a project, a STE warning names the rule for ASD-STE100 of the kit copy (spec 000403)."""
+    long = " ".join(["A name must be short"] + ["and clear"] * 12) + "."
+    _rule(project, long)
+    result = kit.run(project, "check", "--raw")
+    assert f"more than 25 ({KIT}:000025)" in result.out
+    assert "000093" not in result.out

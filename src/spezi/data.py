@@ -8,13 +8,13 @@ from collections.abc import Mapping
 
 from spezi.changes import Mark
 from spezi.check import Count
-from spezi.project import Project, Spec
+from spezi.project import REPO, Project, Spec
 
 type Json = None | bool | int | str | list[Json] | dict[str, Json]
 
 _ERROR = re.compile(
     r"^(?:(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: )?"
-    r"(?P<message>.*?)(?: \((?P<rule>[0-9]{6})\))?$"
+    rf"(?P<message>.*?)(?: \((?P<rule>(?:{REPO}:)?[0-9]{{6}})\))?$"
 )
 
 

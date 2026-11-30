@@ -51,6 +51,7 @@ from spezi.changes import (
     undoing,
 )
 from spezi.check import run, summary
+from spezi.cite import cite, kit_numbers
 from spezi.configure import configure, set_value
 from spezi.devshell import init_hints, update_hint
 from spezi.errors import SpeziError
@@ -896,6 +897,22 @@ def _os_text(error: OSError) -> str:
     return cause if error.filename is None else f"{error.filename}: {cause}"
 
 
+def _readable(text: str) -> str:
+    """Write the rules of an error in the form that the project can read (spec 000403).
+
+    Args:
+        text: The error.
+
+    Returns:
+        The error. Outside a project it does not change.
+    """
+    try:
+        project = Project.open()
+        return cite(text, project.config.repo, kit_numbers(project.load_upstream()))
+    except (SpeziError, OSError):
+        return text
+
+
 def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
     """Print the error of a command that stops, and exit (spec 000080, 000365, 000382).
 
@@ -906,6 +923,7 @@ def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
         text: The error.
         code: The exit code.
     """
+    text = _readable(text)
     match _mode(args), sys.stderr.isatty():
         case _Mode.JSON, _:
             sys.stdout.write(data.dumps({"error": text}))

@@ -14,11 +14,13 @@ import re
 import subprocess
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from itertools import accumulate
 from pathlib import Path, PurePosixPath
 
 from spezi.agents import AGENTS, block, marker_error, merge
 from spezi.changes import write_text
+from spezi.cite import cite, kit_numbers
 from spezi.context import Context, Errors, where
 from spezi.index import index
 from spezi.lock import LOCK_NAME, lock_error, read_lock, tree_hash
@@ -1209,10 +1211,11 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         write_text(agents_path, agents)
     raw = {s.short: s.status for s in copied}
     warnings = (*_test_findings(project, specs), *_ste_findings(project, specs))
+    readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
     return (
         Count(len(specs), len(copied)),
         tuple(
-            _with_line(project.root, e)
+            readable(_with_line(project.root, e))
             for e in (
                 *layout,
                 *project.copy_errors(),
@@ -1242,5 +1245,5 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
                 *_own_refs(ctx),
             )
         ),
-        warnings,
+        tuple(map(readable, warnings)),
     )
