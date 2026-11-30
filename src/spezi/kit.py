@@ -23,11 +23,13 @@ from pathlib import Path
 from typing import cast
 
 from spezi.ask import Ask, CancelledError, Proposals, StopError
-from spezi.changes import remove_tree, replace_tree, write_text
+from spezi.changes import recording, remove_tree, replace_tree, undoing, write_text
 from spezi.errors import SpeziError
 from spezi.known import OTHER_REPO, Known, NoRepoError, no_repo_text, read_known
 from spezi.lock import LOCK_NAME, Locked, drop_locked, read_lock, set_locked, tree_hash
-from spezi.migrations import History, contains, migrate_copy, migrate_project
+from spezi.migrations import History, contains, migrate_copy, migrate_project, pending
+from spezi.migrations.m0005_spezi_name import COMMIT as NAME_COMMIT
+from spezi.migrations.m0005_spezi_name import OLD_PATHS
 from spezi.project import (
     CONFIG_NAME,
     FEATURES,
@@ -1898,16 +1900,19 @@ def _covered(path: str, include: tuple[str, ...]) -> bool:
     return any(path == f or path.startswith(f"{f}/") or f.startswith(f"{path}/") for f in include)
 
 
-def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path, tuple[str, str]]:
+def _changed_kit_files(
+    project: Project, source: Path, old: str, history: History
+) -> Mapping[Path, tuple[str, str]]:
     """Return each template and skill that a person changed, with its text and its new text.
 
-    A file is changed when it is not the same as in the kit at `old` and not the same as in the
-    new kit.
+    A file is changed when it is not the same as in the kit at `old`, also after the migrations
+    of the project, and not the same as in the new kit (spec 000318).
 
     Args:
         project: The project.
         source: The checkout of the new kit.
         old: The commit of the kit in `spezi.lock`.
+        history: Returns a clone of the kit with its history.
 
     Returns:
         The local text and the text of the new kit of each changed file.
@@ -1950,6 +1955,15 @@ def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path
     if not differs:
         return {}
     with checkout(KIT_REPO, old) as before:
+        olds = {
+            local: _project_form(
+                project, local, (before / base / rel).read_text(encoding="utf-8"), replaced
+            )
+            for local, _, bases, rel in differs
+            for base in (*bases, *(name for b in bases for name in _old_names(b)))
+            if (before / base / rel).is_file()
+        }
+        migrated = _migrated(project, history, old, before, olds)
         return {
             local: (
                 local.read_text(encoding="utf-8"),
@@ -1957,28 +1971,24 @@ def _changed_kit_files(project: Project, source: Path, old: str) -> Mapping[Path
                 if new.is_file()
                 else "",
             )
-            for local, new, bases, rel in differs
-            if local.read_text(encoding="utf-8")
-            not in tuple(
-                _project_form(
-                    project, local, (before / base / rel).read_text(encoding="utf-8"), replaced
-                )
-                for base in bases
-                if (before / base / rel).is_file()
-            )
+            for local, new, _, _ in differs
+            if local.read_text(encoding="utf-8") not in (olds.get(local), migrated.get(local))
         }
 
 
-def _changed_ci_file(project: Project, old: str, new: str) -> Mapping[Path, tuple[str, str]]:
+def _changed_ci_file(
+    project: Project, old: str, new: str, history: History
+) -> Mapping[Path, tuple[str, str]]:
     """Return the CI file when a person changed it, with its text and its new text (spec 000298).
 
-    The file is changed when it is not the same as the CI file of the kit at `old` and not the
-    same as the new CI file.
+    The file is changed when it is not the same as the CI file of the kit at `old`, also after
+    the migrations of the project, and not the same as the new CI file (spec 000318).
 
     Args:
         project: The project.
         old: The commit of the kit in `spezi.lock`.
         new: The new commit of the kit.
+        history: Returns a clone of the kit with its history.
 
     Returns:
         The local text and the new text of the CI file, or nothing.
@@ -1997,7 +2007,86 @@ def _changed_ci_file(project: Project, old: str, new: str) -> Mapping[Path, tupl
             f.read_text(encoding="utf-8").replace("{ref}", old).replace("{branch}", branch)
             for f in before.glob(f"src/*/data/{job[0]}")
         )
-    return {} if local in olds else {path: (local, fresh)}
+        migrated = tuple(
+            _migrated(project, history, old, before, {path: text}).get(path) for text in olds
+        )
+    return {} if local in (*olds, *migrated) else {path: (local, fresh)}
+
+
+def _migrated(
+    project: Project, history: History, old: str, before: Path, texts: Mapping[Path, str]
+) -> Mapping[Path, str]:
+    """Return files of the kit at `old` after the migrations that the project needs (spec 000318).
+
+    The migrations run in a copy of the project with a new git repository and with the rules
+    of the kit at `old` below the copy of the kit, so that they know its numbers. Each file of
+    the kit is at the place where the kit at `old` puts it.
+
+    Args:
+        project: The project.
+        history: Returns a clone of the kit with its history.
+        old: The commit of the kit in `spezi.lock`.
+        before: The checkout of the kit at `old`.
+        texts: The text of each file in the kit at `old`, by its path in the project now.
+
+    Returns:
+        The text of each file after the migrations; nothing when no migration is pending.
+    """
+    todo = pending(history, old)
+    if not todo or not texts:
+        return {}
+    renamed = any(m.commit == NAME_COMMIT for m in todo)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "project"
+        shutil.copytree(project.root, root, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        run_command("git", "init", "-q", str(root))
+        old_rules = root / project.upstream_dir.relative_to(project.root) / KIT_REPO / ".old"
+        for rules in (before / "specs", before / ".specs"):
+            if rules.is_dir():
+                shutil.copytree(rules, old_rules / rules.name)
+        for local, text in texts.items():
+            _place(root, local.relative_to(project.root).as_posix(), text, renamed)
+        with recording(), undoing():
+            migrate_project(history, root, old)
+        return {
+            local: (root / local.relative_to(project.root)).read_text(encoding="utf-8")
+            for local in texts
+            if (root / local.relative_to(project.root)).is_file()
+        }
+
+
+def _place(root: Path, rel: str, text: str, renamed: bool) -> None:
+    """Write a file of the old kit into a copy of the project, with its old name when it had one.
+
+    Args:
+        root: The root of the copy.
+        rel: The path of the file now, relative to the root.
+        text: The text of the file in the old kit.
+        renamed: True when the migration to the name spezi is pending.
+    """
+    names = _old_names(rel) if renamed else ()
+    renames = tuple(new for _, new in OLD_PATHS.items() if rel == new or rel.startswith(f"{new}/"))
+    for new in renames if names else ():
+        shutil.rmtree(root / new) if (root / new).is_dir() else (root / new).unlink(missing_ok=True)
+    target = root / (names[0] if names else rel)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+def _old_names(rel: str) -> tuple[str, ...]:
+    """Return the paths of a file before the change of the name to spezi (migration 5).
+
+    Args:
+        rel: The path of the file now, relative to the root of a project or of the kit.
+
+    Returns:
+        The old paths.
+    """
+    return tuple(
+        old + rel[len(new) :]
+        for old, new in OLD_PATHS.items()
+        if rel == new or rel.startswith(f"{new}/")
+    )
 
 
 def _project_form(
@@ -2141,6 +2230,7 @@ def _update_review(
     ref: str,
     include: tuple[str, ...],
     ask: Ask,
+    history: History,
     recursive: bool = False,
 ) -> Review:
     """Return the questions of `update` for one repository (spec 000085).
@@ -2151,6 +2241,7 @@ def _update_review(
         ref: The new ref.
         include: The folders of the copy now.
         ask: The questions.
+        history: Returns a clone of the kit with its history.
         recursive: True for `-r`: copy each new transitive upstream without a question.
 
     Returns:
@@ -2195,8 +2286,8 @@ def _update_review(
             _keep_answers(
                 project,
                 {
-                    **_changed_kit_files(project, source, entry.commit),
-                    **_changed_ci_file(project, entry.commit, commit),
+                    **_changed_kit_files(project, source, entry.commit, history),
+                    **_changed_ci_file(project, entry.commit, commit, history),
                 },
                 ask,
             )
@@ -2326,7 +2417,7 @@ def _update_copy(
         history,
         own,
         kit_files=target == KIT_REPO,
-        review=_update_review(fresh, target, wanted_ref, include, questions, recursive),
+        review=_update_review(fresh, target, wanted_ref, include, questions, history, recursive),
     )
     chosen = plan.include
     write_repo(fresh, target, wanted_ref, chosen if chosen != include else None, plan.transitive)
