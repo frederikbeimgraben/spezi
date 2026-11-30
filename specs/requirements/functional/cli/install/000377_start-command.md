@@ -2,15 +2,17 @@
 id: "000377"
 title: The entries of the servers use the way the program started
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 tests:
   - tests/test_install.py:test_start_command_is_spezi_for_the_program_on_path
   - tests/test_install.py:test_start_command_is_nix_run_for_a_program_in_the_store
   - tests/test_install.py:test_start_command_is_the_path_of_a_different_program
   - tests/test_install.py:test_start_command_is_the_path_of_a_program_with_a_different_name
   - tests/test_install.py:test_start_command_is_spezi_for_a_module_of_python
+  - tests/test_install.py:test_start_command_is_spezi_for_a_binary_on_path
+  - tests/test_install.py:test_start_command_is_the_path_of_a_binary_with_a_release_name_on_path
 implementation:
   - src/spezi/ide.py
   - src/spezi/kit.py
@@ -29,6 +31,12 @@ program in the same way as the command that writes them:
 | It is below `/nix/store/` and it is not the program `spezi` on `PATH`. | `nix run github:frederikbeimgraben/spezi/<commit> --`, with the kit commit of `spezi.lock` |
 | It is a different program. | The absolute path of the program |
 | It runs as a module of Python, `python -m spezi`. | `spezi` |
+
+The search for the program `spezi` on `PATH` skips each folder below `/nix/store/`. The wrapper of
+the Nix package and `nix shell` put such folders on `PATH` only for a short time.
+
+The program of a binary of PyInstaller is its executable file, also when the person starts it with
+its name from `PATH`.
 
 The words `mcp` or `lsp` follow the command. In the kit itself, the entry in `.mcp.json` stays
 `nix run . -- mcp` (spec 000083).
