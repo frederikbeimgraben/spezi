@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import sys
 import threading
 from collections.abc import Generator
@@ -38,8 +40,50 @@ def frames(stream: TextIO) -> tuple[tuple[str, ...], float]:
     Returns:
         The braille frames and 80 ms with UTF-8, else the ASCII frames and 130 ms.
     """
-    utf8 = (getattr(stream, "encoding", None) or "").lower().replace("-", "") == "utf8"
-    return (UNICODE_FRAMES, 0.08) if utf8 else (ASCII_FRAMES, 0.13)
+    return (UNICODE_FRAMES, 0.08) if _utf8(stream) else (ASCII_FRAMES, 0.13)
+
+
+def _utf8(stream: TextIO) -> bool:
+    """Return True when a stream writes UTF-8.
+
+    Args:
+        stream: The stream.
+
+    Returns:
+        True for UTF-8.
+    """
+    return (getattr(stream, "encoding", None) or "").lower().replace("-", "") == "utf8"
+
+
+def _width(stream: TextIO) -> int:
+    """Return the width of the terminal of a stream, else the width that `COLUMNS` gives.
+
+    Args:
+        stream: The stream.
+
+    Returns:
+        The number of columns.
+    """
+    try:
+        return os.get_terminal_size(stream.fileno()).columns
+    except (OSError, ValueError):
+        return shutil.get_terminal_size().columns
+
+
+def fit(text: str, width: int, utf8: bool) -> str:
+    """Cut a text so that the line `<frame> <text>` is shorter than the width (spec 000380).
+
+    Args:
+        text: The text of the step.
+        width: The width of the terminal.
+        utf8: True when the stream writes UTF-8.
+
+    Returns:
+        The text, or its start with `…` (UTF-8) or `...` at the end.
+    """
+    room = max(width - 3, 0)
+    end = "…" if utf8 else "..."
+    return text if len(text) <= room else text[: max(room - len(end), 0)] + end
 
 
 def show(on: bool) -> None:
@@ -64,7 +108,8 @@ def _spin(stream: TextIO, text: str, stop: threading.Event) -> None:
     turn = cycle(shown)
     while started and not stop.is_set():
         with _SCREEN:
-            stream.write(f"{ERASE}{next(turn)} {text}")
+            line = fit(text, _width(stream), _utf8(stream))
+            stream.write(f"{ERASE}{next(turn)} {line}")
             stream.flush()
         stop.wait(interval)
     if started:

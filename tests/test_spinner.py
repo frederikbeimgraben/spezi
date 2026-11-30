@@ -9,7 +9,7 @@ import time
 import pytest
 
 from spezi import cli, kit
-from spezi.spinner import ASCII_FRAMES, ERASE, UNICODE_FRAMES, frames, show, step
+from spezi.spinner import ASCII_FRAMES, ERASE, UNICODE_FRAMES, fit, frames, show, step
 
 
 class _Utf8(io.StringIO):
@@ -42,6 +42,23 @@ def test_a_long_step_shows_the_text_and_erases_the_line() -> None:
     assert written.startswith(f"{ERASE}⠋ fetching example.com/team/rules v1.0")
     assert f"{ERASE}⠙ fetching" in written
     assert written.endswith(ERASE)
+
+
+def test_a_wide_text_ends_with_an_ellipsis(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A text wider than the terminal is cut, and the line ends with `…` or `...`."""
+    monkeypatch.setenv("COLUMNS", "20")
+    stream = _Utf8()
+    show(True)
+    try:
+        with step("fetching example.com/team/rules v1.0", stream):
+            time.sleep(0.3)
+    finally:
+        show(False)
+    first = stream.getvalue().split(ERASE)[1]
+    assert first == "⠋ fetching example…"
+    assert len(first) == 19
+    assert fit("fetching example.com", 12, utf8=False) == "fetchi..."
+    assert fit("short", 20, utf8=True) == "short"
 
 
 def test_a_short_step_shows_nothing() -> None:
