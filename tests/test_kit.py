@@ -79,11 +79,23 @@ def test_init_ci_runs_on_the_base_branch(kit: Kit, project: Path) -> None:
     )
 
 
-def test_init_shows_the_flake_hints(kit: Kit, empty: Path) -> None:
-    """`spezi init` writes no flake and no `.envrc`, and shows the lines to add (spec 000370)."""
+def test_init_shows_no_flake_hint_without_a_flake(kit: Kit, empty: Path) -> None:
+    """`spezi init` writes no flake and no `.envrc`, and shows no hint without a `flake.nix`."""
     result = kit.run(empty, "init", "--forge", "github", "--raw")
     assert result.code == 0, result.out + result.err
     assert not any((empty / name).exists() for name in ("flake.nix", "flake.lock", ".envrc"))
+    assert "inputs.spezi.url" not in result.out
+    assert "devShell" not in result.out
+
+
+def test_init_shows_the_flake_hints(kit: Kit, empty: Path) -> None:
+    """`spezi init` keeps a `flake.nix` and shows the lines to add to it (spec 000370)."""
+    flake = "{ outputs = _: { }; }\n"
+    (empty / "flake.nix").write_text(flake, encoding="utf-8")
+    result = kit.run(empty, "init", "--forge", "github", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert (empty / "flake.nix").read_text(encoding="utf-8") == flake
+    assert not any((empty / name).exists() for name in ("flake.lock", ".envrc"))
     assert f'inputs.spezi.url = "github:frederikbeimgraben/spezi/{kit.rev}";' in result.out
     assert "hint: add spezi.packages.${system}.default to the packages of your devShell" in (
         result.out

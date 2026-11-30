@@ -7,7 +7,7 @@ description: Check the specs in specs/ and the code against them. Run the checke
 
 ## Run the checker
 
-`spezi` is the command of the kit. Run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`, or use the tools of the MCP server `spezi`.
+`spezi` is the command of the kit. Run it as `spezi <command>` when the command is installed (`pip install spezi-kit`, or a binary of a release). With Nix, run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`. Or use the tools of the MCP server `spezi`.
 
 ```sh
 spezi check          # check, exit 1 on an error
@@ -17,8 +17,9 @@ spezi install        # load the copies, write missing files, the index and AGENT
 Each error names the file and the rule number. Read that rule with `spezi show <number>` and fix
 the spec. Do not change a rule of the kit to make the check pass.
 
-`spezi.toml` sets `forge`, `base_ref`, `code_dirs`, `code_suffixes`, `max_elements` and
-`upstream` with `ref` and `include`.
+`spezi.toml` sets `repo`, `forge`, `base_ref`, `code_dirs`, `code_suffixes`, `max_elements`, `ste`
+and `own`, the switches in `[features]`, and `upstream` with `ref`, `include` and `transitive`.
+Change a setting with `spezi configure`.
 
 ## Review what the checker cannot see
 

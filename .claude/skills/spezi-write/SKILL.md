@@ -8,7 +8,7 @@ description: Write a new spec or change a spec in specs/ (functional, non-functi
 The rules are in `specs/conventions/specs/` and `specs/workflow/specs/`, in a project below
 `specs/.upstream/github.com/frederikbeimgraben/spezi/`. A spec wins over this skill (spec 000001).
 
-`spezi` is the command of the kit. Run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`, or use the tools of the MCP server `spezi`.
+`spezi` is the command of the kit. Run it as `spezi <command>` when the command is installed (`pip install spezi-kit`, or a binary of a release). With Nix, run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`. Or use the tools of the MCP server `spezi`.
 
 ## Steps
 

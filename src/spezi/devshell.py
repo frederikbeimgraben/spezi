@@ -34,6 +34,8 @@ def _flake_text(root: Path) -> str:
 def init_hints(root: Path, ref: str) -> tuple[str, ...]:
     """Return a hint for each missing part of the devShell with the program (spec 000370).
 
+    A project without `flake.nix` gets no hint.
+
     Args:
         root: The root of the project.
         ref: The commit of the kit in `spezi.lock`.
@@ -45,12 +47,12 @@ def init_hints(root: Path, ref: str) -> tuple[str, ...]:
     return (
         *(
             ()
-            if INPUT.search(text)
+            if not text or INPUT.search(text)
             else (f"hint: add to {FLAKE}:\n{_INPUT_LINES.replace('{ref}', ref)}",)
         ),
         *(
             ()
-            if re.search(r"\b(?:spezi|specs)\.packages", text)
+            if not text or re.search(r"\b(?:spezi|specs)\.packages", text)
             else (f"hint: add {_PACKAGE} to the packages of your devShell",)
         ),
     )

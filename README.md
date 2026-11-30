@@ -1,7 +1,8 @@
 # Spezi
 
 A starter kit for specs: the binding rules of a software project, one rule in one Markdown file.
-The repository is a Nix flake. Its command `spezi` checks and manages the specs of a project.
+Its command `spezi` checks and manages the specs of a project. The command comes as a Nix flake,
+as the package `spezi-kit` on PyPI and as a binary.
 
 ## What it does
 
@@ -45,15 +46,19 @@ One rule tells which kind a rule gets (spec 000004).
 
 ## Commands
 
-```sh
-nix run github:frederikbeimgraben/spezi/<commit> -- <command>
-```
+There are three ways to run the command:
+
+| Way | How |
+| --- | --- |
+| Nix | `nix run github:frederikbeimgraben/spezi/<commit> -- <command>` |
+| pip | `pip install spezi-kit`, then `spezi <command>` |
+| Binary | Load `spezi-linux-x86_64`, `spezi-linux-arm64` or `spezi-windows-x86_64.exe` from the [releases](https://github.com/frederikbeimgraben/spezi/releases), then run it as `spezi <command>`. |
 
 | Command | Effect |
 | --- | --- |
 | `check` | Checks the specs and the references to rules. It changes no file. |
 | `install` | Loads each copy that does not agree with `spezi.lock`, writes each missing file of the kit, the index and `AGENTS.md`, then checks. It changes no version (spec 000083). |
-| `init [<dir>] [--forge github\|gitlab\|codeberg]` | Asks for the settings and the known repositories to add, then adds the kit to a project. It writes no `flake.nix`, and it shows the lines to add (spec 000370). |
+| `init [<dir>] [--forge github\|gitlab\|codeberg]` | Asks for the settings and the known repositories to add, then adds the kit to a project. It writes no `flake.nix`. For a project with a `flake.nix`, it shows the lines to add (spec 000370). |
 | `update [<repo> [<ref>]] [-r]` | Resolves the `ref` of each repository, or of one, again and replaces its copy. With `<ref>`, it first sets `ref` in `spezi.toml`. `<repo>` can be `kit`. For the kit, it also replaces the templates, the skills, the CI file and the MCP server entry. It tells the new commit for the input `spezi` of a `flake.nix` (spec 000300). |
 | `add [<repo> [<ref>]] [--include <folder>]... [-r]` | Adds the copy of the rules of a different repository, at `<ref>` or at its tag with the highest version. Without `<repo>`, it offers the known repositories of `repositories/` (spec 000381). |
 | `configure [<key> <value>]` | Changes `spezi.toml` in a menu, or sets one key such as `features.mcp false`, then installs (spec 000086). |
@@ -83,6 +88,8 @@ this commit into the CI file and into `.mcp.json`.
 cd <project-dir>
 nix run github:frederikbeimgraben/spezi -- init
 ```
+
+Without Nix, install the command with `pip install spezi-kit` and run `spezi init`.
 
 A project numbers its own rules from `000001`. For a project that has its own specs, follow the
 skill [spezi-adopt](https://github.com/frederikbeimgraben/spezi/blob/main/.claude/skills/spezi-adopt/SKILL.md).
