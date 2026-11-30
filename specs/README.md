@@ -245,7 +245,7 @@ specs/
 | [F/cli/configure/000269](/specs/requirements/functional/cli/configure/000269_configure-no-terminal.md) | spezi configure needs a terminal or a key | approved |
 | [F/cli/configure/000270](/specs/requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
 | [F/cli/configure/000391](/specs/requirements/functional/cli/configure/000391_empty-checklist.md) | The menu asks no checklist without choices | approved |
-| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | draft |
+| [F/cli/init/000066](/specs/requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
 | [F/cli/init/000283](/specs/requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
 | [F/cli/init/000284](/specs/requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | replaced |
 | [F/cli/init/000285](/specs/requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
