@@ -22,6 +22,9 @@ RULE = {
 }
 
 
+KIT = "github.com/frederikbeimgraben/spezi"
+
+
 def _json(kit: Kit, project: Path, *args: str) -> object:
     """Run a command with `--json` and parse its stdout.
 
@@ -68,7 +71,7 @@ def test_check_gives_errors_as_objects(kit: Kit, project: Path) -> None:
         "file": "specs/README.md",
         "line": 1,
         "message": "the index is not current; run spezi install",
-        "rule": "000007",
+        "rule": "github.com/frederikbeimgraben/spezi:000007",
     } in checked["errors"]
 
 

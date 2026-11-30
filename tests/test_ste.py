@@ -15,6 +15,10 @@ LONG = " ".join(["word"] * 26) + "."
 SHORT = " ".join(["word"] * 25) + "."
 
 
+STE = "github.com/frederikbeimgraben/spezi:000025"
+"""The rule of the warnings in a project (spec 000403)."""
+
+
 def _rule(project: Path, text: str) -> Path:
     """Write one style rule with the given text to the project.
 
@@ -120,8 +124,8 @@ def test_check_shows_the_findings(kit: Kit, project: Path) -> None:
     rel = "specs/style/code/names/000100_names.md"
     lines = result.out.splitlines()
     assert result.code == 0, result.out
-    assert lines.index(f"{rel}:15: warning: possible passive voice: 'is used' (000093)") < (
-        lines.index(f"{rel}:17: warning: a sentence has 26 words, more than 25 (000093)")
+    assert lines.index(f"{rel}:15: warning: possible passive voice: 'is used' ({STE})") < (
+        lines.index(f"{rel}:17: warning: a sentence has 26 words, more than 25 ({STE})")
     )
     assert lines[-1].endswith(", 0 errors, 2 warnings")
 
@@ -143,7 +147,7 @@ def test_check_without_ste(kit: Kit, project: Path) -> None:
     _rule(project, f"A name must be short. The name is used by the code.\n\n{LONG}")
     result = kit.run(project, "install", "--raw")
     assert result.code == 0, result.out
-    assert "(000093)" not in result.out
+    assert f"({STE})" not in result.out
 
 
 def test_check_gives_the_warnings_as_json(kit: Kit, project: Path) -> None:
@@ -156,7 +160,7 @@ def test_check_gives_the_warnings_as_json(kit: Kit, project: Path) -> None:
             "file": "specs/style/code/names/000100_names.md",
             "line": 15,
             "message": "possible passive voice: 'is used'",
-            "rule": "000093",
+            "rule": STE,
         }
     ]
 
