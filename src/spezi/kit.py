@@ -196,20 +196,21 @@ def _kit_history() -> Generator[Path]:
     Yields:
         The folder of the bare clone.
     """
-    with tempfile.TemporaryDirectory() as tmp, step(f"reading the history of {KIT_REPO}"):
-        run_command("git", "init", "-q", "--bare", tmp)
-        run_command(
-            "git",
-            "-C",
-            tmp,
-            "fetch",
-            "-q",
-            "--filter=blob:none",
-            "--end-of-options",
-            f"https://{KIT_REPO}.git",
-            "+refs/heads/*:refs/heads/*",
-            "+refs/tags/*:refs/tags/*",
-        )
+    with tempfile.TemporaryDirectory() as tmp:
+        with step(f"reading the history of {KIT_REPO}"):
+            run_command("git", "init", "-q", "--bare", tmp)
+            run_command(
+                "git",
+                "-C",
+                tmp,
+                "fetch",
+                "-q",
+                "--filter=blob:none",
+                "--end-of-options",
+                f"https://{KIT_REPO}.git",
+                "+refs/heads/*:refs/heads/*",
+                "+refs/tags/*:refs/tags/*",
+            )
         yield Path(tmp)
 
 

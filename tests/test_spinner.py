@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from spezi import cli
+from spezi import cli, kit
 from spezi.spinner import ASCII_FRAMES, ERASE, UNICODE_FRAMES, frames, show, step
 
 
@@ -81,3 +81,25 @@ def test_the_spinner_shows_only_on_a_terminal_without_raw_and_json(
     """Only a terminal on stderr without `--raw` and `--json` gets the spinner."""
     args: argparse.Namespace = cli.parser().parse_args(argv)
     assert cli.spinning(args, terminal) is on
+
+
+def _no_command(*_args: str) -> str:
+    """Stand in for a git command that ends at once."""
+    return ""
+
+
+def test_the_spinner_stops_before_the_history_of_the_kit_is_used(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After the fetch of the history of the kit, no spinner writes over a question."""
+    stream = _Utf8()
+    monkeypatch.setattr(kit, "run_command", _no_command)
+    monkeypatch.setattr("sys.stderr", stream)
+    show(True)
+    try:
+        with kit.lazy_history() as history:
+            history()
+            time.sleep(0.45)
+    finally:
+        show(False)
+    assert stream.getvalue() == ""
