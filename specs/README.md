@@ -324,7 +324,7 @@ specs/
 | [000365](/specs/requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | approved |
 | [000366](/specs/requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
 | [000378](/specs/requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
-| [000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
+| [000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | draft |
 | [000382](/specs/requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | approved |
 | [000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
