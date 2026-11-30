@@ -287,6 +287,16 @@ def test_update_keeps_a_changed_template(kit: Kit, project: Path) -> None:
     assert any("my template" in s for s in script.shown)
 
 
+def test_cancel_at_a_changed_template_changes_no_file(kit: Kit, project: Path) -> None:
+    """Cancel at a changed template stops update, says so and changes no file (spec 000350)."""
+    path = project / "specs/.templates/TEMPLATE.md"
+    path.write_text("my template\n", encoding="utf-8")
+    before = _files(project)
+    with inside(kit.env, project), pytest.raises(CancelledError, match="no file changed"):
+        update(Project.open(project), "kit", None, Script(["cancel"]))
+    assert _files(project) == before
+
+
 def test_update_stops_for_a_changed_template_without_a_terminal(kit: Kit, project: Path) -> None:
     """Without a terminal, update stops for a changed template and keeps it."""
     path = project / "specs/.templates/TEMPLATE.md"
