@@ -19,4 +19,4 @@ A reference (spec 000017) must not hold a range of numbers, for example `000001 
 
 Reason: A search for a number does not find it in a range.
 
-Test: Review.
+Test: `tests/test_spec_references.py`.
