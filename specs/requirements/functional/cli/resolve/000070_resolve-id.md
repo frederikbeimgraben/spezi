@@ -18,7 +18,7 @@ scope:
 # spezi resolve prints the path of a rule
 
 `spezi resolve <id>` must print the path of the spec file of the rule, relative to the root of
-the project, for example `specs/conventions/specs/format/000012_spec-reference.md` for `000012`.
+the project, for example `specs/conventions/specs/format/000012_rule-id.md` for `000012`.
 `<id>` is a short form (spec 000047). For a different form, the command must stop with the
 error `<id> names no rule`.
 
