@@ -2,7 +2,7 @@
 id: "000047"
 title: A reference to a rule of a different repository names the repository
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
@@ -20,10 +20,13 @@ A reference to a rule of a different repository must put the repository before t
 the form `<host>/<group>/.../<repo>:<number>`. The path between the host and the colon must be
 the full path of the repository, with each group and subgroup:
 
-| Rule | Short form | Long form |
-| --- | --- | --- |
-| Same repository | `000012` | `C/specs/format/000012` |
-| Different repository | `github.com/frederikbeimgraben/spezi:000012` | `github.com/frederikbeimgraben/spezi:C/specs/format/000012` |
+| Rule | Short form |
+| --- | --- |
+| Same repository | `000012` |
+| Different repository | `github.com/frederikbeimgraben/spezi:000012` |
+
+The short form is the only form of a rule ID. No text and no output of spezi uses a form with
+the kind letter and the folders of the rule, for example `C/specs/format/000012`.
 
 Reason: Two repositories can use the same number. The host and the full path make the
 reference unique. A GitLab project can be in subgroups, so the path can have more than two

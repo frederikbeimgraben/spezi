@@ -2,11 +2,9 @@
 id: "000125"
 title: A move changes every reference in the same pull request
 kind: convention
-status: approved
+status: removed
 owner: frederikbeimgraben
-updated: 2026-11-28
-implementation:
-  - specs/
+updated: 2026-11-30
 scope:
   - specs/
 ---
