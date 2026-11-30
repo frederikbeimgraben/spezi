@@ -7,6 +7,7 @@ import threading
 from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from itertools import cycle
 from typing import TextIO
 
 UNICODE_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
@@ -60,12 +61,11 @@ def _spin(stream: TextIO, text: str, stop: threading.Event) -> None:
     """
     shown, interval = frames(stream)
     started = not stop.wait(DELAY)
-    count = 0
+    turn = cycle(shown)
     while started and not stop.is_set():
         with _SCREEN:
-            stream.write(f"{ERASE}{shown[count % len(shown)]} {text}")
+            stream.write(f"{ERASE}{next(turn)} {text}")
             stream.flush()
-        count += 1
         stop.wait(interval)
     if started:
         with _SCREEN:

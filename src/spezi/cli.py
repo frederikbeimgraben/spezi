@@ -4,7 +4,7 @@ Usage:
     spezi --version
     spezi check
     spezi install
-    spezi init [<dir>] [--forge github|gitlab|codeberg] [--yes] [-r]
+    spezi init [<dir>] [--forge github|gitlab|codeberg] [--yes]
     spezi update [<repo> [<ref>]] [--yes] [-r]
     spezi add [<repo> [<ref>]] [--include <folder>]... [--yes] [-r]
     spezi configure [<key> <value>] [--yes]

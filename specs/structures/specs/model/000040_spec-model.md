@@ -4,7 +4,7 @@ title: A spec has a front matter, a body and links to other specs
 kind: structure
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 diagram: class
 implementation:
   - src/spezi/project.py
@@ -32,9 +32,14 @@ classDiagram
     +body: string
   }
   class FrontMatter {
+    +id: string
     +title: string
     +owner: string
     +updated: date
+    +version: string
+    +media_type: string
+    +diagram: string
+    +tests: list~string~
     +implementation: list~string~
     +scope: list~string~
   }

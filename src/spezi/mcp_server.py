@@ -36,11 +36,11 @@ def _error_of(error: ValidationError) -> types.ErrorData:
     Returns:
         -32700 for a line that is not JSON, else -32600.
     """
-    match any(item["type"] == "json_invalid" for item in error.errors()):
-        case True:
-            return types.ErrorData(code=types.PARSE_ERROR, message="Parse error")
-        case False:
-            return types.ErrorData(code=types.INVALID_REQUEST, message="Invalid Request")
+    return (
+        types.ErrorData(code=types.PARSE_ERROR, message="Parse error")
+        if any(item["type"] == "json_invalid" for item in error.errors())
+        else types.ErrorData(code=types.INVALID_REQUEST, message="Invalid Request")
+    )
 
 
 async def _answer_bad_lines(
@@ -156,7 +156,8 @@ def configure(key: str, value: str) -> str:
     """Set one key of spezi.toml, then run install. Returns the changed files and the report.
 
     Args:
-        key: forge, base_ref, code_dirs, code_suffixes, max_elements or features.<switch>.
+        key: repo, forge, base_ref, code_dirs, code_suffixes, max_elements, ste, own or
+            features.<switch>.
         value: The plain value, for example false, 25, origin/main or src,lib.
     """
     project = Project.open()

@@ -10,6 +10,7 @@ tests:
   - tests/test_configure.py:test_a_number_can_be_the_highest_number_of_toml
   - tests/test_configure.py:test_configure_checks_the_form_of_a_value
   - tests/test_configure.py:test_configure_sets_a_switch
+  - tests/test_configure.py:test_configure_sets_ste_and_own
 implementation:
   - src/spezi/configure.py
   - src/spezi/settings.py
@@ -22,9 +23,9 @@ scope:
 # spezi configure sets one key without questions
 
 `spezi configure <key> <value>` must set one key without questions. `<key>` is `repo`, `forge`,
-`base_ref`, `code_dirs`, `code_suffixes`, `max_elements` or `features.<switch>`. `<value>` has
-the plain form of its key: `true` or `false`, a whole number, a text, or a list with a comma
-between the entries, for example `src,lib`.
+`base_ref`, `code_dirs`, `code_suffixes`, `max_elements`, `ste`, `own` or `features.<switch>`.
+`<value>` has the plain form of its key: `true` or `false`, a whole number, a text, or a list
+with a comma between the entries, for example `src,lib`.
 
 The command must stop with an error and change no file for a value of a wrong form:
 

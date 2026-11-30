@@ -2,7 +2,6 @@
 
 A starter kit for specs: the binding rules of a software project, one rule in one Markdown file.
 The repository is a Nix flake. Its command `spezi` checks and manages the specs of a project.
-The command `specs` is a second name of the same command.
 
 ## What it does
 

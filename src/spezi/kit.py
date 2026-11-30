@@ -1687,7 +1687,7 @@ def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class InitPlan:
     """The answers of `init` and the checkout of the kit (spec 000066).
 

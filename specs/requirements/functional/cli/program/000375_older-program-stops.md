@@ -5,7 +5,10 @@ kind: functional
 status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
+replaces:
+  - "000293"
 tests:
+  - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
   - tests/test_program.py:test_an_older_program_stops_the_update
 implementation:
   - src/spezi/kit.py

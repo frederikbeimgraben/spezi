@@ -27,7 +27,7 @@ class NoRepoError(SpeziError):
     """`spezi add` has no repository and no terminal (spec 000317)."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Known:
     """One known repository.
 
