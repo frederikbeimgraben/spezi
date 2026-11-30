@@ -78,6 +78,11 @@ jobs:
           [ -f dist/spezi.exe ] && exe=dist/spezi.exe
           "$exe" --help
           "$exe" check
+      - name: run in an empty project (spec 000401)
+        run: |
+          exe="$PWD/dist/spezi"
+          [ -f dist/spezi.exe ] && exe="$PWD/dist/spezi.exe"
+          .github/scripts/empty-project.sh "$exe"
       - name: smoke test with glibc 2.17
         if: runner.os == 'Linux'
         run: docker run --rm -v "$PWD/dist:/d" centos:7 /d/spezi --help
@@ -94,13 +99,9 @@ jobs:
           name: binary-${{ matrix.target }}
           path: out/*
 
-  pypi:
-    needs: [vsix, binary]
-    if: startsWith(github.ref, 'refs/tags/v')
+  wheel:
+    needs: vsix
     runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,6 +118,28 @@ jobs:
       - run: python -m pip install build && python -m build
       - name: the wheel holds the .vsix (spec 000091)
         run: unzip -l dist/*.whl | grep -q 'spezi/data/spezi.vsix'
+      - name: run in an empty project (spec 000401)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q dist/*.whl
+          .github/scripts/empty-project.sh "$RUNNER_TEMP/venv/bin/spezi"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+
+  pypi:
+    needs: [wheel, binary]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   github:
