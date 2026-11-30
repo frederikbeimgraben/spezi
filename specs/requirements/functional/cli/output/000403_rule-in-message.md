@@ -2,7 +2,7 @@
 id: "000403"
 title: A message names a rule that the project can read
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
