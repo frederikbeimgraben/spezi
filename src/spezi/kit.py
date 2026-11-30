@@ -2281,7 +2281,7 @@ def _keeps(rel: str, local: str, new: str, ask: Ask) -> bool:
         case _Answer.KEEP:
             return True
         case _Answer.CANCEL:
-            raise CancelledError("cancelled; the files of the repositories before stay updated")
+            raise CancelledError("cancelled; no file changed")
         case _Answer.OVERWRITE:
             return False
 

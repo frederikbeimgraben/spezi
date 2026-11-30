@@ -12,6 +12,8 @@ from typing import cast
 import pytest
 import questionary
 from conftest import RULES_REPO, Kit, git, write_rule
+from prompt_toolkit.input import create_pipe_input
+from prompt_toolkit.output import DummyOutput
 from script import PROPOSAL, Script, inside
 
 from spezi import ask, cli
@@ -283,6 +285,16 @@ def test_update_keeps_a_changed_template(kit: Kit, project: Path) -> None:
         update(Project.open(project), "kit", None, script)
     assert path.read_text(encoding="utf-8") == "my template\n"
     assert any("my template" in s for s in script.shown)
+
+
+def test_cancel_at_a_changed_template_changes_no_file(kit: Kit, project: Path) -> None:
+    """Cancel at a changed template stops update, says so and changes no file (spec 000350)."""
+    path = project / "specs/.templates/TEMPLATE.md"
+    path.write_text("my template\n", encoding="utf-8")
+    before = _files(project)
+    with inside(kit.env, project), pytest.raises(CancelledError, match="no file changed"):
+        update(Project.open(project), "kit", None, Script(["cancel"]))
+    assert _files(project) == before
 
 
 def test_update_stops_for_a_changed_template_without_a_terminal(kit: Kit, project: Path) -> None:
@@ -608,3 +620,31 @@ def test_the_repo_proposal_leaves_out_a_port_and_takes_a_lower_case_host(tmp_pat
     for url, name in cases.items():
         subprocess.run(("git", "remote", "set-url", "origin", url), cwd=tmp_path, check=True)
         assert remote_repo(tmp_path) == name, url
+
+
+def test_ctrl_d_stops_each_kind_of_real_question(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ctrl+D stops a select, a checklist, a text with a proposal and a yes-or-no question.
+
+    The questions of questionary read the key presses from a pipe (spec 000315).
+    """
+    monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+    questions = ask.asker(yes=False, json=False)
+    for question in (
+        lambda: questions.select("Forge?", ("github", "gitlab"), None),
+        lambda: questions.checkbox("Parts?", (("ci", True), ("agents", False))),
+        lambda: questions.text("Base?", "origin/main"),
+        lambda: questions.confirm("Run?", True),
+    ):
+        with create_pipe_input() as pipe:
+            for name in ("text", "select", "confirm", "checkbox"):
+                real = getattr(questionary, name)
+                monkeypatch.setattr(
+                    ask.questionary, name, partial(real, input=pipe, output=DummyOutput())
+                )
+            pipe.send_text("\x04\r")
+            with pytest.raises(CancelledError):
+                question()
+            monkeypatch.undo()
+            monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+            monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)

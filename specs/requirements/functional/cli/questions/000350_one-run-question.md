@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
   - tests/test_questions.py:test_update_cancel_changes_no_file
+  - tests/test_questions.py:test_cancel_at_a_changed_template_changes_no_file
 implementation:
   - src/spezi/cli.py
   - src/spezi/kit.py
