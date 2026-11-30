@@ -26,7 +26,7 @@ specs/
 | [S/python/docs/000003](/specs/style/python/docs/000003_docstrings.md) | Each module, class and function has a docstring | approved |
 | [S/python/docs/000022](/specs/style/python/docs/000022_no-body-comments.md) | A function body holds no comment | approved |
 | [S/python/errors/000011](/specs/style/python/errors/000011_base-exception.md) | A Python package has one base exception class | approved |
-| [S/python/errors/000012](/specs/style/python/errors/000012_entry-point-catch.md) | The entry point catches only the base exception | approved |
+| [S/python/errors/000012](/specs/style/python/errors/000012_entry-point-catch.md) | The entry point catches only three exceptions | approved |
 | [S/python/errors/000034](/specs/style/python/errors/000034_exception-subclass.md) | Each exception class of a package is a subclass of its base exception | approved |
 | [S/python/functional/000004](/specs/style/python/functional/000004_python-means.md) | Python code binds a local once | approved |
 | [S/python/functional/000023](/specs/style/python/functional/000023_no-mutation-means.md) | Python code changes no value in place | approved |

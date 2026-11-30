@@ -43,6 +43,20 @@ def test_a_switch_off_removes_the_part(kit: Kit, project: Path) -> None:
         assert f"D {name}" in result.out, name
 
 
+def test_ci_off_removes_the_empty_folders(kit: Kit, project: Path) -> None:
+    """`specs install` removes each empty folder above the CI file, and keeps a folder in use."""
+    (project / ".github" / "other.yml").write_text("a: 1\n", encoding="utf-8")
+    _switch(project, ci=False)
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert not (project / ".github" / "workflows").exists()
+    assert (project / ".github" / "other.yml").is_file()
+    (project / ".github" / "other.yml").unlink()
+    (project / ".github" / "workflows").mkdir()
+    assert kit.run(project, "install", "--raw").code == 0
+    assert not (project / ".github").exists()
+
+
 def test_mcp_off_keeps_the_other_servers(kit: Kit, project: Path) -> None:
     """`spezi install` with `mcp` off removes only the server `spezi` from `.mcp.json`."""
     path = project / ".mcp.json"

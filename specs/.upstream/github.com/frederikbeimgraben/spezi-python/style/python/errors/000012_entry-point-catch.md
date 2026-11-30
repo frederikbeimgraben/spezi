@@ -1,21 +1,27 @@
 ---
 id: "000012"
-title: The entry point catches only the base exception
+title: The entry point catches only three exceptions
 kind: style
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-11-29
 implementation: null
 scope:
   - specs/
 ---
 
-# The entry point catches only the base exception
+# The entry point catches only three exceptions
 
-The command line entry point of a Python package must catch only the base exception class of
-(spec 000011).
+The command line entry point of a Python package must catch no exception other than these:
 
-Reason: An expected error shows a message. An unexpected error stops the program with its traceback,
+| Exception | What the entry point does |
+| --- | --- |
+| The base exception class of (spec 000011) | It shows the message of the error. |
+| `OSError` | It shows one line with the cause and no traceback. |
+| `KeyboardInterrupt` | It stops with the exit code 130 and shows no traceback. |
+
+Reason: An expected error shows a message. A full disk and Ctrl+C are not errors of the program,
+so one line is sufficient for a person. Each other error stops the program with its traceback,
 so a person sees it.
 
 Test: A review checks the entry point.

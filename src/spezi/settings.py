@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import cast
 
 import tomlkit
-from tomlkit.items import Table
+from tomlkit.container import Container
+from tomlkit.items import Table, Whitespace
 
 from spezi.changes import write_text
 from spezi.errors import SpeziError
@@ -220,11 +221,46 @@ def set_keys(document: tomlkit.TOMLDocument, values: tuple[tuple[str, Value], ..
         set_key(document, key, value)
 
 
+def _last_item(container: Container) -> tuple[Container, int] | None:
+    """Find the last item of a document that has text.
+
+    Args:
+        container: The container to start from.
+
+    Returns:
+        The container of the item and the index of the item in its body, or None without one.
+    """
+    at = max((i for i, (_, item) in enumerate(container.body) if item.as_string()), default=-1)
+    item = container.body[at][1] if at >= 0 else None
+    match item:
+        case None:
+            return None
+        case Table():
+            return _last_item(item.value)
+        case _:
+            return container, at
+
+
+def _drop_last_empty_line(document: tomlkit.TOMLDocument) -> None:
+    """Remove the one empty line at the end of a document, when there is one.
+
+    Args:
+        document: The document.
+    """
+    found = _last_item(document)
+    if found is None:
+        return
+    body, at = found[0].body, found[1]
+    text = body[at][1].as_string()
+    if isinstance(body[at][1], Whitespace) and text.endswith("\n"):
+        body[at] = (None, Whitespace(text[:-1]))
+
+
 def drop_repo(document: tomlkit.TOMLDocument, repo: str) -> None:
     """Remove the table of one repository from a document of `spezi.toml`.
 
     The comments and empty lines after its last key belong to the next table, and stay there
-    (spec 000309).
+    (spec 000309). The empty line before a table at the end of the document goes away with it.
 
     Args:
         document: The document.
@@ -238,7 +274,11 @@ def drop_repo(document: tomlkit.TOMLDocument, repo: str) -> None:
     body = cast("Table", upstream[repo]).value.body
     last = max((i for i, (key, _) in enumerate(body) if key is not None), default=-1)
     rest = "".join(item.as_string() for _, item in body[last + 1 :])
+    text = cast("Table", upstream[repo]).as_string()
+    at_end = bool(text) and not rest and tomlkit.dumps(document).endswith(text)
     del upstream[repo]
+    if at_end:
+        _drop_last_empty_line(document)
     match names[at + 1 :], names[:at]:
         case (after, *_), _:
             table = cast("Table", upstream[after])

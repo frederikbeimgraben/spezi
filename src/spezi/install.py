@@ -426,6 +426,9 @@ def _remove_off(project: Project) -> tuple[str, ...]:
     if not config.on("ci"):
         for _, target in CI_FILES.values():
             delete_file(root / target)
+            for folder in (root / target).relative_to(root).parents[:-1]:
+                if (root / folder).is_dir() and not any((root / folder).iterdir()):
+                    (root / folder).rmdir()
         _remove_gitlab_include(root)
     if not config.on("mcp"):
         _remove_mcp(root / ".mcp.json")

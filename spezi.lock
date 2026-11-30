@@ -8,6 +8,6 @@ hash = "sha256-Paef3FEZzUZOFFxrlSEc04F8b8gY2YzLRHMo6lTualc="
 
 [upstream."github.com/frederikbeimgraben/spezi-python"]
 ref = "main"
-commit = "7f5c39934c9c3e7aab4ce0bcb03ee289a7152fc3"
+commit = "e779bd4466d8ac6ffcda0aa906cfeb7d7091f1f9"
 include = []
-hash = "sha256-6ZYsmQdwW37niI8odUcHe66tNZgYmweWGTWisuL8+ZE="
+hash = "sha256-/97iqovV3vlZ8CrcejvikJ+l2Ggvn1sk3+lUs+S79Io="
