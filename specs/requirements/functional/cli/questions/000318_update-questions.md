@@ -2,7 +2,7 @@
 id: "000318"
 title: The questions of spezi update
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
