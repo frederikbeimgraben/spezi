@@ -27,7 +27,6 @@ from __future__ import annotations
 import argparse
 import io
 import os
-import shlex
 import shutil
 import sys
 from collections.abc import Callable, Mapping
@@ -78,7 +77,7 @@ from spezi.spinner import show
 from spezi.transitive import conflicts
 from spezi.trial import Change, Trial, apply, differences, trial_copy
 from spezi.version import package_version
-from spezi.view import console, file_list, outcome, report, spec_text, stop_block, table
+from spezi.view import console, file_list, outcome, problem, report, spec_text, table
 
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
@@ -885,7 +884,7 @@ def _os_text(error: OSError) -> str:
 def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
     """Print the error of a command that stops, and exit (spec 000080, 000365, 000382).
 
-    On a terminal, without `--raw` and `--json`, the error is a block like a Python traceback.
+    On a terminal, without `--raw` and `--json`, the error is a block with the message first.
 
     Args:
         args: The parsed command line.
@@ -899,7 +898,7 @@ def _stop(args: argparse.Namespace, text: str, code: int) -> NoReturn:
             sys.stderr.write(f"spezi: {text}\n")
         case _, True:
             Console(stderr=True, highlight=False, soft_wrap=True).print(
-                stop_block(f"spezi {shlex.join(sys.argv[1:])}", text, Path.cwd()), markup=False
+                problem(text, Path.cwd(), warning=False), markup=False
             )
         case _:
             sys.stderr.write(f"spezi: {text}\n")

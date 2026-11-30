@@ -25,7 +25,7 @@ from spezi.changes import (
     write_text,
 )
 from spezi.check import Count
-from spezi.view import console, outcome, problem, report, stop_block
+from spezi.view import HELP_WORDS, console, outcome, problem, report
 
 ANSI = re.compile(r"\x1b\[")
 CODES = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -384,50 +384,84 @@ def _plain(text: object) -> str:
     return screen.export_text()
 
 
-def test_an_error_with_a_line_is_a_traceback_block(tmp_path: Path) -> None:
-    """An error with a file and a line shows the line and a mark below it (spec 000382)."""
+def test_an_error_with_a_line_is_a_block_with_the_message_first(tmp_path: Path) -> None:
+    """An error with a file and a line shows the message, the place and the line (spec 000382)."""
     (tmp_path / "a.md").write_text("tests:\n  - tests/x.py  \n", encoding="utf-8")
     block = problem(
         "a.md:2: tests entry 'tests/x.py' names no test file (000009)", tmp_path, warning=False
     )
     assert _plain(block) == (
-        '  File "a.md", line 2\n'
-        "    - tests/x.py\n"
-        "    ^^^^^^^^^^^^\n"
         "error: tests entry 'tests/x.py' names no test file (000009)\n"
+        "  --> a.md:2\n"
+        "   |\n"
+        " 2 | - tests/x.py\n"
+        "   | ^^^^^^^^^^^^\n"
+    )
+
+
+def test_the_bars_of_a_block_are_in_one_column(tmp_path: Path) -> None:
+    """With a line number of two digits, each `|` and the `=` stay in one column (spec 000382)."""
+    (tmp_path / "a.md").write_text("\n" * 11 + "word\n", encoding="utf-8")
+    assert _plain(problem("a.md:12: bad word; use a short word", tmp_path, warning=False)) == (
+        "error: bad word\n"
+        "   --> a.md:12\n"
+        "    |\n"
+        " 12 | word\n"
+        "    | ^^^^\n"
+        "    = help: use a short word\n"
     )
 
 
 def test_a_warning_has_a_yellow_warning_line(tmp_path: Path) -> None:
-    """A warning ends with a yellow line `warning: <message>` (spec 000382)."""
+    """A warning starts with a yellow line `warning: <message>` (spec 000382)."""
     (tmp_path / "a.md").write_text("A long text.\n", encoding="utf-8")
     screen = Console(record=True, width=200, force_terminal=True, color_system="standard")
     screen.print(problem("a.md:1: warning: a sentence has 30 words", tmp_path, warning=True))
-    last = screen.export_text(styles=True).splitlines()[-1]
-    assert last == "\x1b[33mwarning: a sentence has 30 words\x1b[0m"
+    first = screen.export_text(styles=True).splitlines()[0]
+    assert first == "\x1b[33mwarning: a sentence has 30 words\x1b[0m"
 
 
 def test_an_error_without_a_line_has_only_the_file_line(tmp_path: Path) -> None:
-    """Without a line, the block has the `File` line and the last line (spec 000382)."""
+    """Without a line, the block has the first line and the `-->` line (spec 000382)."""
     (tmp_path / "s.json").write_text("{}\n", encoding="utf-8")
     assert _plain(
         problem("s.json: no protocol spec owns this schema file", tmp_path, warning=False)
-    ) == ('  File "s.json"\nerror: no protocol spec owns this schema file\n')
+    ) == ("error: no protocol spec owns this schema file\n  --> s.json\n")
     assert _plain(problem("no rule has this number", tmp_path, warning=False)) == (
         "error: no rule has this number\n"
     )
 
 
-def test_an_error_that_stops_starts_with_the_command(tmp_path: Path) -> None:
-    """The block of an error that stops a command starts with the command (spec 000382)."""
-    assert _plain(stop_block("spezi add x.org/a/b v9", "x.org/a/b has no ref 'v9'", tmp_path)) == (
-        "  Command \"spezi add x.org/a/b v9\"\nerror: x.org/a/b has no ref 'v9'\n"
+def test_each_other_part_of_a_message_is_a_note_or_a_help_line(tmp_path: Path) -> None:
+    """A part after `; ` is a `help` line with a word of the list, else a `note` line."""
+    assert _plain(problem("cancelled; no file changed", tmp_path, warning=False)) == (
+        "error: cancelled\n  = note: no file changed\n"
     )
-    (tmp_path / "spezi.toml").write_text("ref = \n", encoding="utf-8")
-    assert _plain(stop_block("spezi check", "spezi.toml:1: no valid TOML", tmp_path)) == (
-        '  Command "spezi check"\n  File "spezi.toml", line 1\n    ref =\n    ^^^^^\n'
-        "error: no valid TOML\n"
+    assert _plain(
+        problem("no spezi.toml here or above; run spezi init", tmp_path, warning=False)
+    ) == ("error: no spezi.toml here or above\n  = help: run spezi init\n")
+    assert _plain(
+        problem("'a' has two commits; add a table; no file changed", tmp_path, warning=False)
+    ) == ("error: 'a' has two commits\n  = help: add a table\n  = note: no file changed\n")
+    assert HELP_WORDS == (
+        "add",
+        "change",
+        "fix",
+        "give",
+        "pass",
+        "run",
+        "set",
+        "switch",
+        "take",
+        "use",
     )
+
+
+def test_an_empty_line_is_between_two_blocks(tmp_path: Path) -> None:
+    """The report of the check has an empty line between two blocks (spec 000382)."""
+    shown = _plain(report(Count(1, 0), ("first error", "second error"), ("a warning",), tmp_path))
+    assert shown.startswith("error: first error\n\nerror: second error\n\nwarning: a warning\n")
+    assert "\n\n\n" not in shown
 
 
 def test_check_on_a_terminal_shows_the_block_and_raw_one_line(kit: Kit, project: Path) -> None:
@@ -437,17 +471,19 @@ def test_check_on_a_terminal_shows_the_block_and_raw_one_line(kit: Kit, project:
     target.parent.mkdir(parents=True)
     target.write_text(spec.read_text(encoding="utf-8"), encoding="utf-8")
     shown = CODES.sub("", _on_terminal(kit, project, "check")).replace("\r\n", "\n")
-    assert '  File "specs/requirements/functional/x/000001_x.md", line ' in shown
-    assert "\nerror: " in shown
+    assert "\n  --> specs/requirements/functional/x/000001_x.md" in shown
+    assert "error: " in shown
     raw = kit.run(project, "check", "--raw").out
     assert "\nerror: " not in raw
     assert "specs/requirements/functional/x/000001_x.md:" in raw
 
 
-def test_a_stop_on_a_terminal_shows_the_command(kit: Kit, empty: Path) -> None:
-    """An error that stops a command starts with the `Command` line on a terminal (spec 000382)."""
+def test_a_stop_on_a_terminal_shows_the_block_without_the_command(kit: Kit, empty: Path) -> None:
+    """An error that stops a command is a block, and the command is not in it (spec 000382)."""
     shown = CODES.sub("", _on_terminal(kit, empty, "remove", "x.org/a/b")).replace("\r\n", "\n")
-    assert '  Command "spezi remove x.org/a/b"\nerror: ' in shown
+    assert shown.startswith("error: ")
+    assert "\n  = help: run spezi init\n" in shown
+    assert "Command" not in shown
 
 
 def test_the_program_does_not_break_a_long_line(monkeypatch: pytest.MonkeyPatch) -> None:

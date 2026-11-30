@@ -325,7 +325,7 @@ specs/
 | [F/cli/output/000366](/specs/requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
 | [F/cli/output/000378](/specs/requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
 | [F/cli/output/000380](/specs/requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
-| [F/cli/output/000382](/specs/requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | draft |
+| [F/cli/output/000382](/specs/requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | approved |
 | [F/cli/output/000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [F/cli/output/000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
 | [F/cli/program/000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |

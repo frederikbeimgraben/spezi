@@ -88,9 +88,13 @@ def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...], roo
         warnings, else red.
     """
     mark, style = _summary_mark(errors, warnings)
-    return Group(
+    blocks = (
         *(problem(e, root, warning=False) for e in errors),
         *(problem(w, root, warning=True) for w in warnings),
+    )
+    return Group(
+        *(Text.assemble(block, "\n") for block in blocks[:-1]),
+        *blocks[-1:],
         Text(f"{mark} {summary(count, errors, warnings)}", style=style),
     )
 
@@ -139,30 +143,56 @@ def _line_text(path: Path, number: int) -> str:
     return found[number - 1].strip() if 0 < number <= len(found) else ""
 
 
-def file_lines(text: str, root: Path) -> tuple[tuple[str, ...], str]:
-    """Return the `File` lines of an error or a warning, and its message (spec 000382).
+HELP_WORDS = ("add", "change", "fix", "give", "pass", "run", "set", "switch", "take", "use")
+"""The first words of a part of a message that tells the person what to do (spec 000382)."""
+
+
+def _part_line(part: str, margin: int) -> str:
+    """Return the line of one part of a message after its first part (spec 000382).
 
     Args:
-        text: The error or the warning.
-        root: The base of a relative path.
+        part: The part.
+        margin: The number of spaces before the `=`.
 
     Returns:
-        The `File` line, the text of the line and the line of `^`, or none without a file, and
-        the message.
+        A `help` line when the part starts with one of the words of `HELP_WORDS`, else a
+        `note` line.
     """
-    path, number, message = _place(text, root)
-    code = "" if path is None or number is None else _line_text(root / path, number)
-    head = (
-        ()
-        if path is None
-        else (f'  File "{path}"' + ("" if number is None else f", line {number}"),)
-    )
-    body = (f"    {code}", f"    {'^' * len(code)}") if code else ()
-    return (*head, *body), message
+    kind = "help" if part.split(" ", 1)[0] in HELP_WORDS else "note"
+    return f"{' ' * margin}= {kind}: {part}"
+
+
+def _place_lines(path: str | None, number: int | None, code: str) -> tuple[str, ...]:
+    """Return the lines of the place of an error or a warning (spec 000382).
+
+    Args:
+        path: The file, or None.
+        number: The line, or None.
+        code: The text of the line, or empty.
+
+    Returns:
+        No line without a file, the `-->` line without a text of the line, else the `-->`
+        line, the line with the number and the text, and the line of `^`.
+    """
+    match path, number, code:
+        case None, _, _:
+            return ()
+        case _, None, _:
+            return (f"  --> {path}",)
+        case _, _, "":
+            return (f"{' ' * (len(str(number)) + 1)}--> {path}:{number}",)
+        case _:
+            bar = f"{' ' * (len(str(number)) + 2)}|"
+            return (
+                f"{' ' * (len(str(number)) + 1)}--> {path}:{number}",
+                bar,
+                f" {number} | {code}",
+                f"{bar} {'^' * len(code)}",
+            )
 
 
 def problem(text: str, root: Path, *, warning: bool) -> Text:
-    """Return the block of an error or a warning, as in a Python traceback (spec 000382).
+    """Return the block of an error or a warning, with the message first (spec 000382).
 
     Args:
         text: The error or the warning.
@@ -170,34 +200,15 @@ def problem(text: str, root: Path, *, warning: bool) -> Text:
         warning: True for a warning.
 
     Returns:
-        The block. The last line is red for an error and yellow for a warning.
+        The block. The first line is red for an error and yellow for a warning.
     """
-    lines, message = file_lines(text, root)
+    path, number, message = _place(text, root)
+    code = "" if path is None or number is None else _line_text(root / path, number)
+    first, *parts = message.removeprefix("warning: ").split("; ")
     kind, style = ("warning", "yellow") if warning else ("error", "red")
-    return Text.assemble(
-        *(f"{line}\n" for line in lines),
-        (f"{kind}: {message.removeprefix('warning: ')}", style),
-    )
-
-
-def stop_block(command: str, text: str, root: Path) -> Text:
-    """Return the block of an error that stops a command (spec 000382).
-
-    Args:
-        command: The command line, `spezi <arguments>`.
-        text: The error.
-        root: The base of a relative path.
-
-    Returns:
-        The `Command` line, the `File` lines when the error names a file and a line, and the
-        red line `error: <message>`.
-    """
-    lines, message = file_lines(text, root)
-    return Text.assemble(
-        f'  Command "{command}"\n',
-        *(f"{line}\n" for line in lines),
-        (f"error: {message}", "red"),
-    )
+    margin = len(str(number)) + 2 if code else 2
+    lines = (*_place_lines(path, number, code), *(_part_line(p, margin) for p in parts))
+    return Text.assemble((f"{kind}: {first}", style), *(f"\n{line}" for line in lines))
 
 
 def _summary_mark(errors: tuple[str, ...], warnings: tuple[str, ...]) -> tuple[str, str]:

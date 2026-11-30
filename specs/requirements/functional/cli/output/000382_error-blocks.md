@@ -2,16 +2,18 @@
 id: "000382"
 title: An error or a warning on a terminal is a block with the message first
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_output.py:test_an_error_with_a_line_is_a_traceback_block
+  - tests/test_output.py:test_an_error_with_a_line_is_a_block_with_the_message_first
+  - tests/test_output.py:test_the_bars_of_a_block_are_in_one_column
   - tests/test_output.py:test_a_warning_has_a_yellow_warning_line
   - tests/test_output.py:test_an_error_without_a_line_has_only_the_file_line
-  - tests/test_output.py:test_an_error_that_stops_starts_with_the_command
+  - tests/test_output.py:test_each_other_part_of_a_message_is_a_note_or_a_help_line
+  - tests/test_output.py:test_an_empty_line_is_between_two_blocks
   - tests/test_output.py:test_check_on_a_terminal_shows_the_block_and_raw_one_line
-  - tests/test_output.py:test_a_stop_on_a_terminal_shows_the_command
+  - tests/test_output.py:test_a_stop_on_a_terminal_shows_the_block_without_the_command
 implementation:
   - src/spezi/view.py
   - src/spezi/cli.py
