@@ -9,7 +9,8 @@ from pathlib import Path
 from conftest import Kit, git, write_rule
 
 from spezi.lock import Locked, lock_text, read_lock
-from spezi.transitive import union
+from spezi.project import KIT_REPO, Project
+from spezi.transitive import offers, union
 
 MID = "example.com/team/mid"
 OTHER = "example.com/team/other"
@@ -291,3 +292,13 @@ def test_remove_of_a_transitive_upstream_names_its_direct_upstream(
         f"spezi: {BASE} is a transitive upstream of {MID}; remove {BASE} from its list"
         " transitive; no file changed\n"
     )
+
+
+def test_the_kit_offers_no_transitive_upstream(tmp_path: Path) -> None:
+    """The kit gets no transitive upstream, also when its spezi.lock names one (spec 000066)."""
+    (tmp_path / "spezi.toml").write_text('forge = "github"\n', encoding="utf-8")
+    entry = Locked("main", "a" * 40, (), "sha256-x", ())
+    entries = {"example.com/a/b": entry}
+    project = Project.open(tmp_path)
+    assert offers(project, KIT_REPO, entries) == ()
+    assert offers(project, "example.com/c/d", entries) == ("example.com/a/b",)

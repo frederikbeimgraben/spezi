@@ -11,7 +11,7 @@ import re
 import shutil
 import stat
 from collections.abc import Callable, Generator, Iterable, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from enum import StrEnum
 from pathlib import Path
@@ -124,7 +124,8 @@ _UNDO: ContextVar[list[_Undo] | None] = ContextVar("undo", default=None)
 def undoing() -> Generator[None]:
     """Give each file and folder that the block changed its old state again on an error.
 
-    Spec 000362. The block raises its error again after the restore.
+    Spec 000362. The block raises its error again after the restore. A step of the restore that
+    fails, for example for the file whose write failed, does not stop the other steps.
 
     Yields:
         Nothing.
@@ -135,7 +136,8 @@ def undoing() -> Generator[None]:
         yield
     except BaseException:
         for step in reversed(steps):
-            step()
+            with suppress(OSError):
+                step()
         raise
     finally:
         _UNDO.reset(token)

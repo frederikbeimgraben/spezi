@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from spezi.lock import Locked, read_lock
-from spezi.project import Project
+from spezi.project import KIT_REPO, Project
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,11 +56,16 @@ def offers(
 
     Returns:
         The repositories of `entries` without the project, without the direct upstream and
-        without a repository of `spezi.toml`, sorted.
+        without a repository of `spezi.toml`, sorted. Nothing for the kit, which gets no
+        transitive upstream (spec 000066).
     """
     name = project.config.repo if own is None else own
     return tuple(
-        sorted(r for r in entries if r not in (name, direct) and r not in project.config.upstream)
+        sorted(
+            r
+            for r in entries
+            if direct != KIT_REPO and r not in (name, direct) and r not in project.config.upstream
+        )
     )
 
 

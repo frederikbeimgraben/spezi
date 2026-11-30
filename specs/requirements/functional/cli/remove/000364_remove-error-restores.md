@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
   - tests/test_rollback.py:test_a_failed_remove_restores_the_project
+  - tests/test_rollback.py:test_a_failed_index_after_remove_restores_the_project
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py

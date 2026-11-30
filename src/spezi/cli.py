@@ -608,6 +608,20 @@ def _restoring[T](steps: Callable[[], T]) -> T:
         raise _RestoredError(f"{_os_text(error)}; no file changed") from error
 
 
+def _indexed[T](result: T, root: Path) -> T:
+    """Write the index and `AGENTS.md` after a step, inside its restore (spec 000364).
+
+    Args:
+        result: The result of the step.
+        root: The root of the project.
+
+    Returns:
+        The result of the step.
+    """
+    run(Project.open(root), write=True)
+    return result
+
+
 def init_project(root: Path, forge: Forge | None, ask: Ask) -> tuple[Project, tuple[str, ...]]:
     """Run `spezi init` and `spezi install` first in a temporary copy (spec 000367).
 
@@ -777,7 +791,7 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.REMOVE:
             project = Project.open()
-            text, hints = _restoring(lambda: _remove(project, args.repo))
+            text, hints = _restoring(lambda: _indexed(_remove(project, args.repo), project.root))
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.SETUP_IDE:
             project = Project.open()

@@ -118,7 +118,7 @@ def test_update_shows_the_summary_and_asks_run_one_time(kit: Kit, project: Path)
     """Update shows each repository and the changed files, then asks Run? one time."""
     assert kit.run(project, "add", RULES_REPO, "main", "--raw").code == 0
     rev = _new_rule(kit)
-    script = Script([(), True])
+    script = Script([True])
     try:
         assert _run(kit, project, script, "update") == 0
     finally:
@@ -140,7 +140,7 @@ def test_update_cancel_changes_no_file(kit: Kit, project: Path) -> None:
     before = _files(project)
     try:
         with pytest.raises(CancelledError):
-            _run(kit, project, Script([(), False]), "update")
+            _run(kit, project, Script([False]), "update")
     finally:
         git(kit.rules, "reset", "-q", "--hard", kit.rules_rev, env=kit.env)
     assert _files(project) == before
@@ -148,7 +148,7 @@ def test_update_cancel_changes_no_file(kit: Kit, project: Path) -> None:
 
 def test_update_without_a_change_does_not_ask(kit: Kit, project: Path) -> None:
     """Update without a change says nothing to update and asks no question."""
-    script = Script([()])
+    script = Script([])
     before = _files(project)
     assert _run(kit, project, script, "update") == 0
     assert "Run?" not in script.asked
@@ -278,7 +278,7 @@ def test_update_keeps_a_changed_template(kit: Kit, project: Path) -> None:
     """Update shows the diff of a changed template, and keep keeps the file."""
     path = project / "specs/.templates/TEMPLATE.md"
     path.write_text("my template\n", encoding="utf-8")
-    script = Script([(), "keep"])
+    script = Script(["keep"])
     with inside(kit.env, project):
         update(Project.open(project), "kit", None, script)
     assert path.read_text(encoding="utf-8") == "my template\n"
@@ -299,7 +299,7 @@ def test_update_keeps_a_changed_ci_file(kit: Kit, project: Path) -> None:
     """Update shows the diff of a changed CI file, and keep keeps the file (spec 000298)."""
     path = project / ".github/workflows/spezi.yml"
     path.write_text(path.read_text(encoding="utf-8") + "# my step\n", encoding="utf-8")
-    script = Script([(), "keep"])
+    script = Script(["keep"])
     with inside(kit.env, project):
         update(Project.open(project), "kit", None, script)
     assert path.read_text(encoding="utf-8").endswith("# my step\n")
