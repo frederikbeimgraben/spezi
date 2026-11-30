@@ -115,3 +115,17 @@ def test_apply_gives_the_owner_the_write_permission(tmp_path: Path) -> None:
     assert folder.stat().st_mode & 0o200
     assert (folder / "a.md").read_text(encoding="utf-8") == "new\n"
     assert not (folder / "b.md").exists()
+
+
+def test_a_failed_index_after_remove_restores_the_project(kit: Kit, project: Path) -> None:
+    """An error at the index after the removal leaves the project as before (spec 000364)."""
+    assert kit.run(project, "add", RULES_REPO, "main", "--raw").code == 0
+    names = ("spezi.toml", "spezi.lock")
+    before = {n: (project / n).read_text(encoding="utf-8") for n in names}
+    (project / "specs/README.md").unlink()
+    (project / "specs/README.md").mkdir()
+    result = kit.run(project, "remove", RULES_REPO, "--raw")
+    assert result.code == 1
+    assert result.err.strip().endswith("; no file changed"), result.err
+    assert {n: (project / n).read_text(encoding="utf-8") for n in names} == before
+    assert (project / "specs/.upstream" / RULES_REPO).is_dir()
