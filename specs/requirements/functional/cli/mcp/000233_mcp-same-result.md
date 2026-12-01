@@ -2,7 +2,7 @@
 id: "000233"
 title: An MCP tool gives the result of its command
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
