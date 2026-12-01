@@ -274,6 +274,21 @@ def test_check_allows_a_number_that_names_no_rule(kit: Kit, project: Path) -> No
     assert "482913" not in result.out
 
 
+def test_check_finds_a_spec_name_without_md(kit: Kit, project: Path) -> None:
+    """A file with a spec name in a kind folder must end with `.md` (000016)."""
+    folder = project / "specs/agents/work/ask"
+    folder.mkdir(parents=True)
+    for name in ("000101_ask.MD", "000102_ask.markdown", "000103_ask", "diagram.png"):
+        (folder / name).write_text("text\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    for name in ("000101_ask.MD", "000102_ask.markdown", "000103_ask"):
+        assert f"specs/agents/work/ask/{name}:1: file name has the wrong form ({KIT}:000016)" in (
+            result.out
+        )
+    assert "diagram.png" not in result.out
+
+
 def test_check_finds_a_bad_reference(kit: Kit, project: Path) -> None:
     """A `(spec ...)` reference holds only short forms, with `, ` between them (000017)."""
     _rule(project, "A name must be short (spec 000100 to 000102).")

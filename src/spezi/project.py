@@ -123,6 +123,7 @@ SELF_ERROR = "{name} is this project (repo in spezi.toml); a project cannot add 
 """The error of a file type without a dot (spec 000078, 000267)."""
 _TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
+_NUMBERED = re.compile(rf"{NUMBER}_")
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
 
@@ -874,10 +875,20 @@ class Project:
             and p.suffix != ".md"
             and _kind_of(p.relative_to(self.specs_dir)) is None
         )
+        misnamed = tuple(
+            f"specs/{p.relative_to(self.specs_dir).as_posix()}:"
+            " file name has the wrong form (000016)"
+            for p in files
+            if p.parent != self.specs_dir
+            and p.suffix != ".md"
+            and _kind_of(p.relative_to(self.specs_dir)) is not None
+            and _NUMBERED.match(p.name)
+        )
         return (
             tuple(spec for _, (spec, _) in parsed if spec),
             (
                 *top,
+                *misnamed,
                 *loose,
                 *(
                     at_path(f"specs/{p.relative_to(self.specs_dir).as_posix()}", e)
