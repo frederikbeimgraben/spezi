@@ -308,17 +308,17 @@ def _check_rows(
             else ()
         ),
         *(
-            f"{rel}: element {name!r} of the table is not in the diagram (000035)"
+            f"{rel}: element {name!r} of the table is not in the diagram (000189)"
             for name, _ in rows
             if not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(name)}(?![A-Za-z0-9_-])", diagram)
         ),
         *(
-            f"{rel}: path {path!r} of element {name!r} does not exist (000036)"
+            f"{rel}: path {path!r} of element {name!r} does not exist (000192)"
             for name, path in rows
             if path != "-" and not (ctx.project.root / path).exists()
         ),
         *(
-            f"{rel}: element {name!r} of the diagram has no row in ## Elements (000035)"
+            f"{rel}: element {name!r} of the diagram has no row in ## Elements (000190)"
             for name in sorted(_diagram_elements(diagram, kind) - listed)
         ),
     )
@@ -353,12 +353,12 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
     rows = _element_rows(sections["## Elements"])
     head = (
         *(
-            (f"{rel}: a {kind} diagram must start with {' or '.join(DIAGRAMS[kind])} (000034)",)
+            (f"{rel}: a {kind} diagram must start with {' or '.join(DIAGRAMS[kind])} (000187)",)
             if kind in DIAGRAMS and first not in DIAGRAMS[kind]
             else ()
         ),
         *(
-            (f"{rel}: the diagram must not hold styles, colors or click actions (000034)",)
+            (f"{rel}: the diagram must not hold styles, colors or click actions (000188)",)
             if _MERMAID_STYLE.search(diagram)
             else ()
         ),

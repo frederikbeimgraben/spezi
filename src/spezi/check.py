@@ -293,7 +293,7 @@ def _check_kind_keys(ctx: Context, spec: Spec) -> Errors:
             else ()
         ),
         *(
-            (f"{rel}: diagram must be one of {', '.join(DIAGRAMS)} (000034)",)
+            (f"{rel}: diagram must be one of {', '.join(DIAGRAMS)} (000187)",)
             if "diagram" in meta and meta["diagram"] not in DIAGRAMS
             else ()
         ),
@@ -1049,7 +1049,7 @@ def _base_errors(project: Project, specs: tuple[Spec, ...]) -> Errors:
         return ()
     return tuple(
         f"{where(project, s)}: number {s.number} is {base[s.number]} on {base_ref}; give the"
-        " spec a new number (000013)"
+        " spec a new number (000123)"
         for s in sorted(specs, key=lambda s: s.number)
         if s.number in base and s.number not in fork and base[s.number] != where(project, s)
     )
