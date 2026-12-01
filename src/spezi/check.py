@@ -84,7 +84,7 @@ FOREIGN_REF = re.compile(rf"(?<![\w/.-])({REPO}):({NUMBER})\b")
 _FOREIGN_LONG_REF = re.compile(rf"(?<![\w/.-])({REPO}):({LONG_LOCAL})\b")
 _QUOTED = re.compile(r"'([^'\n]+)'")
 _NO_RULE = re.compile(r"^(\S+) names no rule")
-_LIST = re.compile(r": \[[^\]]*\]$")
+_LIST = re.compile(r": \[[^\]]*\]")
 _NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
 
 
@@ -218,7 +218,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
     scope = spec.entries("scope")
     return (
         *(
-            (f"{rel}: front matter keys or their order break 000009: {list(spec.keys)}",)
+            (f"{rel}: front matter keys or their order are wrong: {list(spec.keys)} (000009)",)
             if spec.keys != order or set(spec.keys) - set(_KEYS) or _REQUIRED - set(spec.keys)
             else ()
         ),
@@ -235,7 +235,7 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         *(
             ()
             if spec.status is not None
-            else (f"{rel}: status {spec.meta.get('status')!r} breaks 000010",)
+            else (f"{rel}: status {spec.meta.get('status')!r} is not a valid status (000010)",)
         ),
         *(
             ()
@@ -468,8 +468,8 @@ def _foreign_error(rel: str, ref: str, foreign: Mapping[str, Status | None]) -> 
     match foreign[ref]:
         case Status.REPLACED if rel.startswith(_SKILLS):
             return (
-                f"{rel}: {ref} names a rule that a project spec replaces (000049);"
-                " run spezi install",
+                f"{rel}: {ref} names a rule that a project spec replaces;"
+                " run spezi install (000049)",
             )
         case Status.REPLACED:
             return (f"{rel}: {ref} names a rule that a project spec replaces (000049)",)
@@ -894,7 +894,7 @@ def _bare_findings(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
     )
     return tuple(
         _with_line(
-            ctx.project.root, f"{rel}: a rule number must stand in (spec ...) (000130): '{ref}'"
+            ctx.project.root, f"{rel}: a rule number must stand in (spec ...): '{ref}' (000130)"
         ).replace(": a rule number", ": warning: a rule number", 1)
         for rel, text in texts
         for ref in dict.fromkeys(bare_numbers(text))
