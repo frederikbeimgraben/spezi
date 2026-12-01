@@ -131,7 +131,7 @@ specs/
 | [000151](conventions/specs/protocols/000151_test-reads-fixture.md) | The test of a read format validates its fixture | approved |
 | [000152](conventions/specs/protocols/000152_no-empty-protocols.md) | A spec without a format has no key protocols | approved |
 | [000153](conventions/specs/protocols/000153_protocols-in-force.md) | Each entry of protocols is in force | approved |
-| [000047](conventions/specs/references/000047_foreign-reference.md) | A reference to a rule of a different repository names the repository | approved |
+| [000047](conventions/specs/references/000047_foreign-reference.md) | A reference to a rule of a different repository names the repository | draft |
 | [000048](conventions/specs/references/000048_upstream-copy.md) | The rules of a different repository are an unchanged copy | approved |
 | [000049](conventions/specs/references/000049_upstream-applies.md) | Each rule of a different repository applies unless a project rule replaces it | approved |
 | [000050](conventions/specs/references/000050_no-contradiction.md) | A rule of the project does not contradict a rule of a different repository | approved |
@@ -234,6 +234,7 @@ specs/
 | [000385](requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [000406](requirements/functional/cli/check/000406_skip-submodules.md) | spezi check skips a nested git repository | approved |
+| [000407](requirements/functional/cli/check/000407_reference-at-ref.md) | spezi check checks a reference at a ref | draft |
 | [000086](requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [000264](requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [000265](requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
@@ -362,7 +363,7 @@ specs/
 | [000309](requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [000310](requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |
 | [000364](requirements/functional/cli/remove/000364_remove-error-restores.md) | An error of spezi remove or spezi configure restores the project | approved |
-| [000070](requirements/functional/cli/resolve/000070_resolve-id.md) | spezi resolve prints the path of a rule | approved |
+| [000070](requirements/functional/cli/resolve/000070_resolve-id.md) | spezi resolve prints the path of a rule | draft |
 | [000226](requirements/functional/cli/resolve/000226_unknown-id.md) | resolve and show stop for an unknown ID | approved |
 | [000073](requirements/functional/cli/search/000073_search-specs.md) | spezi search finds rules by a text | approved |
 | [000231](requirements/functional/cli/search/000231_search-case.md) | spezi search ignores the case | approved |
@@ -390,7 +391,7 @@ specs/
 | [000336](requirements/functional/cli/setup-ide/000336_zed-install.md) | spezi setup-ide zed tells how to install the extension | approved |
 | [000337](requirements/functional/cli/setup-ide/000337_no-vsix.md) | spezi setup-ide code stops without spezi.vsix | approved |
 | [000388](requirements/functional/cli/setup-ide/000388_folder-mode.md) | The folder of an editor extension has the mode of a new folder | approved |
-| [000071](requirements/functional/cli/show/000071_show-spec.md) | spezi show prints the full text of a spec | approved |
+| [000071](requirements/functional/cli/show/000071_show-spec.md) | spezi show prints the full text of a spec | draft |
 | [000067](requirements/functional/cli/update/000067_update-copy.md) | spezi update resolves the refs again and replaces the copies | approved |
 | [000294](requirements/functional/cli/update/000294_update-include.md) | spezi update keeps include | approved |
 | [000295](requirements/functional/cli/update/000295_update-message.md) | spezi update gives one line for each repository | approved |
