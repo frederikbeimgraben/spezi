@@ -270,7 +270,7 @@ specs/
 | [000228](/specs/requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | approved |
 | [000229](/specs/requirements/functional/cli/list/000229_list-line.md) | A line of spezi list has four columns | approved |
 | [000230](/specs/requirements/functional/cli/list/000230_list-mcp-kind.md) | The MCP tool list takes an optional kind | approved |
-| [000088](/specs/requirements/functional/cli/lsp/000088_language-server.md) | spezi lsp runs the language server | draft |
+| [000088](/specs/requirements/functional/cli/lsp/000088_language-server.md) | spezi lsp runs the language server | approved |
 | [000322](/specs/requirements/functional/cli/lsp/000322_lsp-diagnostics.md) | The language server shows each finding of the check | approved |
 | [000323](/specs/requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | approved |
 | [000324](/specs/requirements/functional/cli/lsp/000324_lsp-check-times.md) | The language server checks at three times | approved |
@@ -335,7 +335,7 @@ specs/
 | [000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
 | [000374](/specs/requirements/functional/cli/program/000374_unknown-own-commit.md) | A program without its own commit has no limit | approved |
 | [000375](/specs/requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | approved |
-| [000383](/specs/requirements/functional/cli/program/000383_outside-a-project.md) | A command outside a project stops | draft |
+| [000383](/specs/requirements/functional/cli/program/000383_outside-a-project.md) | A command outside a project stops | approved |
 | [000384](/specs/requirements/functional/cli/program/000384_git-never-asks.md) | Git never asks for a user name or a password | approved |
 | [000399](/specs/requirements/functional/cli/program/000399_version-option.md) | spezi --version shows the version of the program | approved |
 | [000085](/specs/requirements/functional/cli/questions/000085_questions.md) | init, add and update ask questions on a terminal | approved |

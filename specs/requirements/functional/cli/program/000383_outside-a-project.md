@@ -2,7 +2,7 @@
 id: "000383"
 title: A command outside a project stops
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
