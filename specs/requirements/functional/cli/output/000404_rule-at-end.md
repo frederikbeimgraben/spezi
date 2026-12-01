@@ -2,7 +2,7 @@
 id: "000404"
 title: A message names its rule at the end
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

@@ -233,7 +233,7 @@ specs/
 | [000342](/specs/requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [000343](/specs/requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [000344](/specs/requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
-| [000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | draft |
+| [000356](/specs/requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
 | [000385](/specs/requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](/specs/requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [000086](/specs/requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
@@ -329,7 +329,7 @@ specs/
 | [000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
 | [000403](/specs/requirements/functional/cli/output/000403_rule-in-message.md) | A message names a rule that the project can read | approved |
-| [000404](/specs/requirements/functional/cli/output/000404_rule-at-end.md) | A message names its rule at the end | draft |
+| [000404](/specs/requirements/functional/cli/output/000404_rule-at-end.md) | A message names its rule at the end | approved |
 | [000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
