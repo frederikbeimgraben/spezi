@@ -1048,11 +1048,13 @@ class _Plan:
         include: The folders below `specs/` to copy, or empty for all.
         keep: The text of each changed template or skill that stays as it is.
         transitive: The transitive upstreams to copy (spec 000092), or None to keep the list.
+        skipped: The transitive upstreams that no question offered and that stay without a copy.
     """
 
     include: tuple[str, ...]
     keep: Mapping[Path, str] = field(default_factory=dict[Path, str])
     transitive: tuple[str, ...] | None = None
+    skipped: tuple[str, ...] = ()
 
 
 type Review = Callable[[Path, str], _Plan]
@@ -2577,8 +2579,10 @@ def _add_review(
             else include
         )
         chosen = () if not include and frozenset(picked) == plain else normal_include(picked)
-        transitive = _ask_transitive(ask, repo, offers(project, repo, read_lock(source)), recursive)
-        return _Plan(chosen, transitive=transitive)
+        offered = offers(project, repo, read_lock(source))
+        transitive = _ask_transitive(ask, repo, offered, recursive)
+        skipped = () if recursive or ask.interactive else offered
+        return _Plan(chosen, transitive=transitive, skipped=skipped)
 
     return review
 
@@ -2666,7 +2670,28 @@ def add(
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
     _lock(project, name, wanted, commit, plan.include)
-    return name, commit, ran, hints
+    return name, commit, ran, (*hints, *_skipped_hint(name, wanted, plan.skipped))
+
+
+def _skipped_hint(repo: str, ref: str, skipped: tuple[str, ...]) -> tuple[str, ...]:
+    """Return the hint for the transitive upstreams that `add` did not copy (spec 000308).
+
+    Args:
+        repo: The new direct upstream.
+        ref: Its ref.
+        skipped: The transitive upstreams without a copy.
+
+    Returns:
+        One hint, or none when each transitive upstream has a copy.
+    """
+    return (
+        (
+            f"hint: {repo} has transitive upstreams without a copy: {', '.join(skipped)};"
+            f" run spezi update {repo} {ref} -r to copy them",
+        )
+        if skipped
+        else ()
+    )
 
 
 def _not_added(project: Project, name: str) -> str:
