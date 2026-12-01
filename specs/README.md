@@ -230,7 +230,7 @@ specs/
 | [000342](requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [000343](requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [000344](requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
-| [000356](requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | draft |
+| [000356](requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
 | [000385](requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [000406](requirements/functional/cli/check/000406_skip-submodules.md) | spezi check skips a nested git repository | approved |
