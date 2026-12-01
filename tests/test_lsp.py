@@ -477,7 +477,8 @@ def test_the_hover_at_a_ref_shows_the_rule_at_the_ref(kit: Kit, project: Path) -
         project,
         "000101",
         "long-names",
-        "A name must not be long (spec @v1:000100, github.com/frederikbeimgraben/spezi@other:000001).",
+        "A name must not be long"
+        " (spec @v1:000100, github.com/frederikbeimgraben/spezi@other:000001).",
     )
     assert kit.run(project, "install", "--raw").code == 0
     hover = _hover_on(kit, project, other, "@v1:000100")
