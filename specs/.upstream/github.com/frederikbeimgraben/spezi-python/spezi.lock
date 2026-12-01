@@ -1,13 +1,13 @@
-# Written by spezi install, spezi update and spezi add (000082). Do not edit.
+# Written by spezi init, install, update, add, remove and configure (000082). Do not edit.
 
 [upstream."github.com/frederikbeimgraben/spezi"]
 ref = "main"
-commit = "a9cb1e267e93c74c11d226d1fc7345ccff5cebe5"
+commit = "097dffae3c88a8de0399caedc6dc0a19df08f786"
 include = []
-hash = "sha256-hKTmD+sLNJ7zuGJgjGG+2/wyW+X0fi6EiwjcdBR02UA="
+hash = "sha256-p0aB7WC0rEG71JDNxNQ2GrzymyMBdmFxUpMUnx2ZHCc="
 
 [upstream."github.com/frederikbeimgraben/spezi-functional"]
 ref = "main"
-commit = "09e141bc293608a6ec21704f297d1d7cbfadb191"
+commit = "ee94b4c7256a96ed3af25228809c5eca89dfd46e"
 include = []
-hash = "sha256-xwprZer6SZRlWI1dVsD6lE8uOAu40v31ko0d1kSAc8E="
+hash = "sha256-PlOPvG0pizZ9ydlFpGXlOkkEt5NC2Zp6Ru8suckFZh0="

@@ -14,5 +14,4 @@ scope:
 
 Code must not change a value in place. It must build the new value whole.
 
-Reason: A value that does not change cannot change behind the back of a different part of the
-code.
+Reason: A value that does not change cannot change behind the back of a different part of the code.

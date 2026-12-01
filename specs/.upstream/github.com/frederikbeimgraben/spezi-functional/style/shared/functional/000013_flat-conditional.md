@@ -14,5 +14,4 @@ scope:
 
 A conditional expression must not hold more than one level of conditional expressions in it.
 
-Reason: A deeper conditional expression is difficult to read. A `match` (spec 000011) shows the
-outcomes better.
+Reason: A deeper conditional expression is difficult to read. A `match` (spec 000011) shows the outcomes better.

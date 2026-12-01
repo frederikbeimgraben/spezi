@@ -14,7 +14,6 @@ scope:
 
 `pythonVersion` of basedpyright in `pyproject.toml` must be `3.13`.
 
-Reason: basedpyright then checks the code against the type features of Python 3.13
-(spec 000001).
+Reason: basedpyright then checks the code against the type features of Python 3.13 (spec 000001).
 
 Test: `pythonVersion = "3.13"` in `[tool.basedpyright]` of `pyproject.toml`.

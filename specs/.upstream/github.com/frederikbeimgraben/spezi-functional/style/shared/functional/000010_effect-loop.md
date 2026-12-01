@@ -12,7 +12,6 @@ scope:
 
 # A loop that only causes effects is a for statement
 
-A loop that only causes effects, for example a write to a file, must be a `for` statement. It
-must not be a comprehension.
+A loop that only causes effects, for example a write to a file, must be a `for` statement. It must not be a comprehension.
 
 Reason: A comprehension whose result nobody reads hides the effect.

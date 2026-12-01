@@ -14,7 +14,6 @@ scope:
 
 `typeCheckingMode` of basedpyright in `pyproject.toml` must be `strict`.
 
-Reason: The strict mode also finds a value with an unknown type, so the checker knows each type
-(spec 000002).
+Reason: The strict mode also finds a value with an unknown type, so the checker knows each type (spec 000002).
 
 Test: `typeCheckingMode = "strict"` in `pyproject.toml`.
