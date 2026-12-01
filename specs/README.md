@@ -74,7 +74,7 @@ specs/
 | [000013](/specs/conventions/specs/format/000013_unique-number.md) | The number is the identity of a rule | approved |
 | [000014](/specs/conventions/specs/format/000014_moved-rule.md) | A moved rule keeps its number | approved |
 | [000015](/specs/conventions/specs/format/000015_labels.md) | Labels in a rule are fixed | approved |
-| [000016](/specs/conventions/specs/format/000016_file-name.md) | The file name is number and name | approved |
+| [000016](/specs/conventions/specs/format/000016_file-name.md) | The file name is number and name | draft |
 | [000017](/specs/conventions/specs/format/000017_spec-reference.md) | Code refers to a rule with (spec <number>) | approved |
 | [000110](/specs/conventions/specs/format/000110_copy-with-new.md) | spezi new makes the copy of the template | approved |
 | [000111](/specs/conventions/specs/format/000111_front-matter-block.md) | A spec starts with a front matter block | approved |
