@@ -2,13 +2,14 @@
 id: "000070"
 title: spezi resolve prints the path of a rule
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
   - tests/test_queries.py:test_resolve_prints_the_path
   - tests/test_queries.py:test_resolve_and_show_stop_for_a_long_form
   - tests/test_queries.py:test_resolve_takes_the_name_of_the_project_itself
+  - tests/test_queries.py:test_resolve_at_a_ref_prints_the_path_now
 implementation:
   - src/spezi/queries.py
   - src/spezi/project.py

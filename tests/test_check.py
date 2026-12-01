@@ -667,3 +667,35 @@ def test_a_ste_warning_in_a_project_names_the_ste_convention(kit: Kit, project: 
     result = kit.run(project, "check", "--raw")
     assert f"more than 25 ({KIT}:000025)" in result.out
     assert "000093" not in result.out
+
+
+def test_check_reads_a_reference_at_a_ref(kit: Kit, project: Path) -> None:
+    """A reference at a ref names a rule at this ref of the local git (spec 000407)."""
+    _rule(project)
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "v1")
+    git(project, "tag", "v1")
+    _rule(
+        project,
+        "A name must be short (spec @v1:000100). See (spec @v1:000999), (spec @nope:000100)"
+        " and (spec github.com/frederikbeimgraben/spezi@other:000999).",
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert f"{rel}:15: @v1:000999 names no rule of the project at v1" in result.out
+    assert "warning: git does not know the ref 'nope' of (spec @nope:000100)" in result.out
+    assert "@v1:000100 names" not in result.out
+    assert "@other:000999" not in result.out
+
+
+def test_replaces_with_a_ref_names_the_rule(kit: Kit, project: Path) -> None:
+    """In the front matter, a ref is only information (spec 000407)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "updated:", f'replaces:\n  - "{KIT}@v9:000002"\nupdated:', 1
+        ),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert "replaces entry" not in result.out

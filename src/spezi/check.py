@@ -23,6 +23,7 @@ from spezi.breaks import breaks
 from spezi.changes import write_text
 from spezi.cite import cite, kit_numbers
 from spezi.context import Context, Errors, error_if, where
+from spezi.history import commit, status_at
 from spezi.index import index
 from spezi.lock import LOCK_NAME, Locked, lock_error, read_lock, tree_hash
 from spezi.project import (
@@ -42,6 +43,7 @@ from spezi.project import (
     plain_path,
     source,
     split_path,
+    without_ref,
 )
 from spezi.refs import (
     ITEM,
@@ -451,7 +453,46 @@ def _ref_error(ctx: Context, rel: str, ref: str) -> Errors:
     Returns:
         The errors.
     """
-    return _foreign_error(rel, ref, ctx.foreign) if ":" in ref else _local_error(ctx, rel, ref)
+    short, at = without_ref(ref)
+    repo = short.rpartition(":")[0]
+    match at:
+        case None if repo:
+            return _foreign_error(rel, short, ctx.foreign)
+        case None:
+            return _local_error(ctx, rel, short)
+        case _ if repo:
+            same = ctx.project.config.upstream.get(repo) == at
+            return _foreign_error(rel, short, ctx.foreign) if same else ()
+        case _:
+            return _at_ref_error(ctx.project, rel, short, at)
+
+
+def _at_ref_error(project: Project, rel: str, number: str, at: str) -> Errors:
+    """Check one reference to a rule of the project at a ref (spec 000407).
+
+    Args:
+        project: The project.
+        rel: Where the reference is.
+        number: The number of the rule.
+        at: The ref.
+
+    Returns:
+        The errors. A ref that git does not know gives a warning elsewhere, not an error.
+    """
+    found = commit(project.root, at)
+    specs = project.specs_dir.relative_to(project.root).as_posix()
+    status = status_at(project.root, specs, found, number) if found else Status.DRAFT
+    match status:
+        case None:
+            return (f"{rel}: @{at}:{number} names no rule of the project at {at} (000407)",)
+        case _ if status in IN_FORCE:
+            return ()
+        case "":
+            return (f"{rel}: @{at}:{number} names a rule without a valid status at {at} (000407)",)
+        case _:
+            return (
+                f"{rel}: @{at}:{number} names a rule with the status {status} at {at} (000407)",
+            )
 
 
 def _local_error(ctx: Context, rel: str, number: str) -> Errors:
@@ -934,9 +975,10 @@ def _names_a_rule(ctx: Context, ref: str) -> bool:
     Returns:
         True for a rule of the project or of a copy.
     """
-    repo, _, number = ref.rpartition(":")
+    short = without_ref(ref)[0]
+    repo, _, number = short.rpartition(":")
     return (
-        ref in ctx.foreign
+        short in ctx.foreign
         if repo
         else number in ctx.local or any(k.rpartition(":")[2] == number for k in ctx.foreign)
     )
@@ -984,6 +1026,33 @@ def _break_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
         f"{rel}:{number}: warning: a line break must not stand inside a sentence (000405)"
         for rel in dict.fromkeys((*own, *tracked))
         for number in breaks(source(root / rel, "ignore"), rel)
+    )
+
+
+def _unknown_refs(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
+    """Return a warning for each reference to a rule of the project at an unknown ref (000407).
+
+    Args:
+        ctx: The context of the check.
+        specs: The rules of the project.
+
+    Returns:
+        The warning lines.
+    """
+    root = ctx.project.root
+    texts = (
+        *((where(ctx.project, s), prose(source(s.path, "ignore"))) for s in specs),
+        *_other_markdown(ctx.project, specs),
+        *((p.relative_to(root).as_posix(), source(p, "ignore")) for p in _code_files(ctx.project)),
+    )
+    return tuple(
+        f"{rel}:{text.count(chr(10), 0, item.start) + 1}: warning: git does not know the ref"
+        f" {at!r} of (spec {item.text}) (000407)"
+        for rel, text in texts
+        for item in items(text)
+        if ITEM.fullmatch(item.text) and item.text.startswith("@")
+        for at in (without_ref(item.text)[1] or "",)
+        if commit(root, at) is None
     )
 
 
@@ -1037,7 +1106,7 @@ def _own_rule(ctx: Context, ref: str) -> bool:
     Returns:
         True for a rule below a folder of `own` (spec 000048).
     """
-    repo, _, number = ref.rpartition(":")
+    repo, _, number = without_ref(ref)[0].rpartition(":")
     spec = ctx.local.get(number) if repo in ("", ctx.project.config.repo) else None
     return spec is not None and _in_own(ctx, spec)
 
@@ -1392,6 +1461,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         *_bare_findings(ctx, specs),
         *_ste_findings(project, specs),
         *_break_findings(project, specs),
+        *_unknown_refs(ctx, specs),
     )
     readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
     stale_index = error_if(

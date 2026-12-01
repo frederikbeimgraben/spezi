@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from spezi.project import without_ref
 from spezi.refs import (
     bad_references,
     bare_numbers,
@@ -44,3 +45,18 @@ def test_a_text_of_the_kit_gets_the_foreign_form() -> None:
         " and (spec <ref>)."
     )
     assert kit_form(kit_form(text)) == kit_form(text)
+
+
+def test_a_reference_at_a_ref_is_a_short_form() -> None:
+    """A reference can name a rule at a tag, a branch or a commit (spec 000047)."""
+    text = "(spec @v0.1.0:000012, github.com/o/r@feature/x:000013, @1a2b3c4:000014)"
+    assert list(references(text)) == [
+        "@v0.1.0:000012",
+        "github.com/o/r@feature/x:000013",
+        "@1a2b3c4:000014",
+    ]
+    assert not list(bad_references(text))
+    assert without_ref("github.com/o/r@main:000013") == ("github.com/o/r:000013", "main")
+    assert without_ref("@v1:000012") == ("000012", "v1")
+    assert without_ref("000012") == ("000012", None)
+    assert kit_form("(spec @v1:000012)") == "(spec github.com/frederikbeimgraben/spezi@v1:000012)"

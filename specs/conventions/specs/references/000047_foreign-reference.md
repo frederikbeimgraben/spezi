@@ -2,13 +2,16 @@
 id: "000047"
 title: A reference to a rule of a different repository names the repository
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
   - tests/test_spec_references.py:test_a_text_of_the_kit_gets_the_foreign_form
   - tests/test_kit.py:test_init_gives_the_skills_the_foreign_short_form
+  - tests/test_spec_references.py:test_a_reference_at_a_ref_is_a_short_form
 implementation:
+  - src/spezi/refs.py
+  - src/spezi/project.py
   - src/spezi/check.py
 scope:
   - specs/

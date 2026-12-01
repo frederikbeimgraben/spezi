@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import Kit, write_rule
+from conftest import Kit, git, write_rule
 
 SHORT = "github.com/frederikbeimgraben/spezi:000001"
 PATH = (
@@ -108,3 +108,46 @@ def test_resolve_takes_the_name_of_the_project_itself(kit: Kit, project: Path) -
     result = kit.run(project, "resolve", "example.com/me/self:000101", "--raw")
     assert result.code == 0, result.err
     assert result.out.startswith("specs/agents/work/ask/000101_")
+
+
+def _tag_rule(project: Path) -> Path:
+    """Write the rule 000101, commit it with the tag `v1` and change its text after the tag.
+
+    Args:
+        project: The root of the project.
+
+    Returns:
+        The file of the rule.
+    """
+    path = write_rule(project, "agents/work/ask", "000101", "ask", "Ask", "agent", "Old text.")
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "v1")
+    git(project, "tag", "v1")
+    path.write_text(path.read_text(encoding="utf-8").replace("Old text.", "New text."), "utf-8")
+    return path
+
+
+def test_show_at_a_ref_prints_the_text_at_the_ref(kit: Kit, project: Path) -> None:
+    """`spezi show @<ref>:<number>` prints the text from the local git (spec 000071)."""
+    _tag_rule(project)
+    result = kit.run(project, "show", "@v1:000101", "--raw")
+    assert result.code == 0, result.err
+    assert "Old text." in result.out
+    assert "New text." not in result.out
+    unknown = kit.run(project, "show", "@nope:000101", "--raw")
+    assert unknown.code == 1
+    assert "git does not know the ref 'nope'" in unknown.err
+
+
+def test_show_at_a_ref_of_a_copy_needs_the_ref_of_the_copy(kit: Kit, project: Path) -> None:
+    """For a different repository, `spezi show` needs the `ref` of the copy (spec 000071)."""
+    result = kit.run(project, "show", "github.com/frederikbeimgraben/spezi@nope:000001", "--raw")
+    assert result.code == 1
+    assert "the copy of github.com/frederikbeimgraben/spezi is at" in result.err
+
+
+def test_resolve_at_a_ref_prints_the_path_now(kit: Kit, project: Path) -> None:
+    """`spezi resolve @<ref>:<number>` prints the path of the rule now (spec 000070)."""
+    path = _tag_rule(project)
+    result = kit.run(project, "resolve", "@v1:000101", "--raw")
+    assert result.out == f"{path.relative_to(project).as_posix()}\n"

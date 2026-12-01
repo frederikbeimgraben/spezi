@@ -2,10 +2,16 @@
 id: "000407"
 title: spezi check checks a reference at a ref
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
-implementation: null
+tests:
+  - tests/test_check.py:test_check_reads_a_reference_at_a_ref
+  - tests/test_check.py:test_replaces_with_a_ref_names_the_rule
+implementation:
+  - src/spezi/check.py
+  - src/spezi/history.py
+  - src/spezi/project.py
 scope:
   - src/spezi/
 ---
