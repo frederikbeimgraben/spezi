@@ -132,6 +132,23 @@ def test_add_without_recursive_copies_no_transitive_upstream(
     assert result.code == 0, result.out + result.err
     assert "transitive" not in _settings(project)["upstream"][MID]  # type: ignore[index]
     assert not (project / "specs/.upstream" / BASE).exists()
+    assert (
+        f"hint: {MID} has transitive upstreams without a copy: {BASE};"
+        f" run spezi update {MID} main -r to copy them"
+    ) in result.out
+    again = more.run(project, "update", MID, "main", "-r", "--raw")
+    assert again.code == 0, again.out + again.err
+    assert (project / "specs/.upstream" / BASE).is_dir()
+
+
+def test_add_with_recursive_gives_no_hint_for_transitive_upstreams(
+    kit: Kit, project: Path, tmp_path: Path
+) -> None:
+    """With `-r`, `spezi add` gives no hint about transitive upstreams (spec 000308)."""
+    more, _, _ = _repos(kit, tmp_path)
+    result = more.run(project, "add", MID, "main", "-r", "--raw")
+    assert result.code == 0, result.out + result.err
+    assert "without a copy" not in result.out
 
 
 def test_the_project_itself_gets_no_copy(kit: Kit, project: Path, tmp_path: Path) -> None:
