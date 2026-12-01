@@ -45,7 +45,7 @@ class Migration:
     copy: Callable[[Path], None]
 
 
-_MIGRATIONS: tuple[Migration, ...] = (
+MIGRATIONS: tuple[Migration, ...] = (
     Migration(
         m0001_specs_folder.COMMIT,
         m0001_specs_folder.DESCRIPTION,
@@ -133,11 +133,11 @@ def pending(history: History, ref: str | None) -> tuple[Migration, ...]:
     """
     match ref:
         case None:
-            return _MIGRATIONS
+            return MIGRATIONS
         case str() if ref == kit_rev():
             return ()
         case str():
-            return tuple(m for m in _MIGRATIONS if not contains(history(), m.commit, ref))
+            return tuple(m for m in MIGRATIONS if not contains(history(), m.commit, ref))
 
 
 def migrate_project(history: History, root: Path, ref: str | None) -> tuple[str, ...]:
