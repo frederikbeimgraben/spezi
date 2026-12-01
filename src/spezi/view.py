@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
-from rich.console import Console, Group
+from rich.console import Console, ConsoleOptions, Group, RenderableType, RenderResult
 from rich.markdown import Markdown
-from rich.panel import Panel
+from rich.measure import Measurement
 from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
@@ -24,6 +25,8 @@ _STATUS_STYLE: Mapping[Status, str] = {
     Status.REMOVED: "dim strike",
 }
 
+_WIDE = 10_000
+
 _MARK_STYLE: Mapping[Mark, str] = {
     Mark.ADDED: "green",
     Mark.MODIFIED: "yellow",
@@ -31,12 +34,36 @@ _MARK_STYLE: Mapping[Mark, str] = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class Whole:
+    """A part of the output that keeps its full width in a narrow terminal (spec 000389).
+
+    Attributes:
+        inner: The part.
+    """
+
+    inner: RenderableType
+
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
+        """Render the part at its full width, so that the terminal breaks a long line.
+
+        Args:
+            console: The console.
+            options: The options of the console.
+
+        Returns:
+            The segments of the part.
+        """
+        width = Measurement.get(console, options.update_width(_WIDE), self.inner).maximum
+        return console.render(self.inner, options.update_width(max(options.max_width, width)))
+
+
 def console() -> Console:
     """Return the console of stdout."""
     return Console(highlight=False, soft_wrap=True)
 
 
-def table(specs: Iterable[Spec]) -> Table:
+def table(specs: Iterable[Spec]) -> Whole:
     """Return a table of rules: kind letter, short form, status and title (spec 000072).
 
     Args:
@@ -47,7 +74,7 @@ def table(specs: Iterable[Spec]) -> Table:
     """
     grid = Table(box=None, header_style="bold", pad_edge=False)
     for name, style in (("Kind", "bold cyan"), ("ID", "bold"), ("Status", ""), ("Title", "")):
-        grid.add_column(name, style=style, no_wrap=name != "Title")
+        grid.add_column(name, style=style, no_wrap=True)
     for spec in specs:
         grid.add_row(
             spec.prefix,
@@ -55,21 +82,29 @@ def table(specs: Iterable[Spec]) -> Table:
             Text(spec.status or "", style=_STATUS_STYLE[spec.status] if spec.status else ""),
             spec.title,
         )
-    return grid
+    return Whole(grid)
 
 
 def spec_text(text: str) -> Group:
-    """Return the front matter as YAML and the body as Markdown.
+    """Return the front matter as YAML between two lines `---` and the body as Markdown.
 
     Args:
         text: The text of a spec file.
 
     Returns:
-        The two parts.
+        The two parts (spec 000076).
     """
     _, head, body = text.split("---\n", 2) if text.startswith("---\n") else ("", "", text)
     return Group(
-        *((Panel(Syntax(head.rstrip(), "yaml", background_color="default")),) if head else ()),
+        *(
+            (
+                Text("---", style="dim"),
+                Whole(Syntax(head.rstrip(), "yaml", background_color="default")),
+                Text("---", style="dim"),
+            )
+            if head
+            else ()
+        ),
         Markdown(body),
     )
 
