@@ -21,8 +21,7 @@ scope:
 
 # The editor folder goes to .gitignore
 
-`spezi setup-ide` must add the folder (spec 000089) to `.gitignore`. It does not add it when git
-tracks a file of the folder or when `.gitignore` holds the folder already.
+`spezi setup-ide` must add the folder (spec 000089) to `.gitignore`. It does not add it when git tracks a file of the folder or when `.gitignore` holds the folder already.
 
 Reason: `server.json` holds a path of one computer.
 

@@ -23,7 +23,6 @@ scope:
 | No `.envrc` | Write `.envrc` with `use flake`, and tell to run `direnv allow`. |
 | `.envrc` without `use flake` | Show the line to add. Add it only when the user answers yes (spec 000085). |
 
-Reason: The kit never changes a `flake.nix` that exists, because it cannot read every form of
-Nix code. It changes an `.envrc` only when the user agrees.
+Reason: The kit never changes a `flake.nix` that exists, because it cannot read every form of Nix code. It changes an `.envrc` only when the user agrees.
 
 Test: `tests/test_kit.py`.

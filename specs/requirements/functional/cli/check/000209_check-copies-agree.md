@@ -18,8 +18,7 @@ scope:
 
 # spezi check checks the settings, the lock and the copies
 
-`spezi check` must check that `spezi.toml`, `spezi.lock` and the copies agree
-(spec 000048, 000082).
+`spezi check` must check that `spezi.toml`, `spezi.lock` and the copies agree (spec 000048, 000082).
 
 Reason: A copy that does not agree with the lock is not the copy that the project wants.
 

@@ -25,9 +25,7 @@ scope:
 
 # spezi.toml switches the optional parts of the kit on and off
 
-The table `[features]` of `spezi.toml` must hold one switch, `true` or `false`, for each optional
-part of the kit. A switch that is not in the table is `true`. The switches `flake` and `envrc` of an
-older kit are no error, and a migration removes them (spec 000369).
+The table `[features]` of `spezi.toml` must hold one switch, `true` or `false`, for each optional part of the kit. A switch that is not in the table is `true`. The switches `flake` and `envrc` of an older kit are no error, and a migration removes them (spec 000369).
 
 | Switch | Part of the kit | Removal when the switch is `false` |
 | --- | --- | --- |
@@ -37,7 +35,6 @@ older kit are no error, and a migration removes them (spec 000369).
 | `ci` | The CI job (spec 000066) and the entry in `.gitlab-ci.yml`. | Remove the CI file and the entry. Then remove each folder above the CI file that is empty, up to the root of the project. |
 | `skills` | The skills `.claude/skills/spezi-*`. | Remove the folders. |
 
-Reason: A project takes only the parts of the kit that it uses, and one place tells which parts
-these are.
+Reason: A project takes only the parts of the kit that it uses, and one place tells which parts these are.
 
 Test: `tests/test_features.py`.

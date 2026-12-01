@@ -19,8 +19,7 @@ scope:
 
 # A spec has a front matter, a body and links to other specs
 
-The class `Spec` in `src/spezi/project.py` and the keys of the templates must agree with this
-diagram.
+The class `Spec` in `src/spezi/project.py` and the keys of the templates must agree with this diagram.
 
 ## Diagram
 
@@ -84,7 +83,6 @@ classDiagram
 | `Kind` | specs/conventions/specs/layout/000004_tree.md | The type of a spec, given by its kind folder (spec 000004). |
 | `SchemaFile` | specs/.templates/TEMPLATE-protocol.md | The JSON Schema beside a protocol spec of a JSON format (spec 000028). |
 
-Reason: The diagram shows in one view how the parts of a spec and the links between specs fit
-together.
+Reason: The diagram shows in one view how the parts of a spec and the links between specs fit together.
 
 Test: Review. `spezi check` checks the keys (spec 000009).

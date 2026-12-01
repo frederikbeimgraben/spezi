@@ -19,8 +19,7 @@ scope:
 
 # spezi configure keeps the other text of spezi.toml
 
-`spezi configure` must change only the values in `spezi.toml`. The comments, the order of the
-keys and the lines that it does not change must stay.
+`spezi configure` must change only the values in `spezi.toml`. The comments, the order of the keys and the lines that it does not change must stay.
 
 Reason: The comments of a person stay.
 

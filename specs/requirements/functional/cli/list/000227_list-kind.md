@@ -18,8 +18,7 @@ scope:
 
 # spezi list with a kind prints only this kind
 
-`spezi list <kind>` must print only the rules of this kind. `<kind>` is a kind or its letter
-(spec 000004), in upper or lower case.
+`spezi list <kind>` must print only the rules of this kind. `<kind>` is a kind or its letter (spec 000004), in upper or lower case.
 
 Reason: An agent finds the rules of one kind without a filter of its own.
 

@@ -2,10 +2,19 @@
 id: "000405"
 title: A sentence in Markdown has no line break
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
-implementation: null
+tests:
+  - tests/test_breaks.py:test_a_line_break_inside_a_sentence_is_found
+  - tests/test_breaks.py:test_a_sentence_on_each_line_is_no_break
+  - tests/test_breaks.py:test_the_exceptions_are_no_break
+  - tests/test_breaks.py:test_a_list_item_on_two_lines_is_a_break
+  - tests/test_breaks.py:test_inline_code_at_the_end_of_a_line_is_a_break
+  - tests/test_breaks.py:test_check_warns_for_a_line_break_in_a_markdown_file
+implementation:
+  - src/spezi/breaks.py
+  - src/spezi/check.py
 scope:
   - specs/
 ---

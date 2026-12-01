@@ -18,8 +18,7 @@ scope:
 
 # spezi check runs no convention check on a copy
 
-`spezi check` must not run the checks of the conventions on the rules of the copies. It only
-reads them (spec 000211).
+`spezi check` must not run the checks of the conventions on the rules of the copies. It only reads them (spec 000211).
 
 Reason: The repository of a copy checks its own rules. The project cannot fix them.
 

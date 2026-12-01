@@ -20,8 +20,7 @@ scope:
 
 # spezi setup-ide adds the language server to Zed or VS Code
 
-`spezi setup-ide zed|code [-y]` must write the extension of the editor to a folder of the
-project:
+`spezi setup-ide zed|code [-y]` must write the extension of the editor to a folder of the project:
 
 | Editor | Folder | Files |
 | --- | --- | --- |

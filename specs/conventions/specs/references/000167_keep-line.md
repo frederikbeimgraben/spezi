@@ -16,8 +16,7 @@ scope:
 
 # No command removes the line of gitattributes
 
-A command must not remove the line `specs/.upstream/** -text` (spec 000165) from
-`.gitattributes`, also when no copy stays.
+A command must not remove the line `specs/.upstream/** -text` (spec 000165) from `.gitattributes`, also when no copy stays.
 
 Reason: A line without a copy does no harm, and a later copy needs it again.
 

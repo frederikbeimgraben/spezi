@@ -13,8 +13,7 @@ scope:
 
 # The old format is replaced when the product drops it
 
-The old protocol spec of a change that breaks a format (spec 000030) must get
-`status: replaced` when the product no longer uses the old format.
+The old protocol spec of a change that breaks a format (spec 000030) must get `status: replaced` when the product no longer uses the old format.
 
 Reason: The status shows which format is in force.
 

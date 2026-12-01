@@ -12,8 +12,7 @@ scope:
 
 # An agent asks the user about each open detail
 
-An agent must ask the user about each detail that no spec settles. It must not make an
-assumption.
+An agent must ask the user about each detail that no spec settles. It must not make an assumption.
 
 Reason: A wrong assumption causes work that the user must find and undo.
 

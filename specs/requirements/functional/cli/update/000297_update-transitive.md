@@ -17,8 +17,7 @@ scope:
 
 # spezi update follows the new lock of a direct upstream
 
-`spezi update` must keep `transitive` and copy each of its repositories at the commit of the new
-`spezi.lock` of the direct upstream (spec 000092).
+`spezi update` must keep `transitive` and copy each of its repositories at the commit of the new `spezi.lock` of the direct upstream (spec 000092).
 
 | Case | Action |
 | --- | --- |

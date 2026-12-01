@@ -18,8 +18,7 @@ scope:
 
 # The menu comes back after each item
 
-After an item, `spezi configure` must show the menu (spec 000086) again. A change must stay in
-memory until `save`.
+After an item, `spezi configure` must show the menu (spec 000086) again. A change must stay in memory until `save`.
 
 Reason: A person changes many values and then saves them one time.
 

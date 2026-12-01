@@ -24,9 +24,7 @@ scope:
 
 # spezi init adds the kit to a project
 
-`spezi init [<dir>] [--forge github|gitlab|codeberg] [-y]` must add the kit to the project
-in `<dir>`, or in the current folder. It must write the answers to the questions (spec 000085) to
-`spezi.toml`. It must write these files:
+`spezi init [<dir>] [--forge github|gitlab|codeberg] [-y]` must add the kit to the project in `<dir>`, or in the current folder. It must write the answers to the questions (spec 000085) to `spezi.toml`. It must write these files:
 
 | File | Content |
 | --- | --- |
@@ -49,7 +47,6 @@ The `ref` and the commit of the kit come from the own commit of the program (spe
 | The kit has the own commit, and no version tag names it | The default branch of the kit | The own commit |
 | The program does not know its own commit, or the kit does not have it | The `ref` that `spezi add` proposes (spec 000303) | The commit that this `ref` names |
 
-Reason: One command gives a project the same start as every other project. An older program
-can start a project also when the kit has a newer tag.
+Reason: One command gives a project the same start as every other project. An older program can start a project also when the kit has a newer tag.
 
 Test: `tests/test_kit.py`.

@@ -13,8 +13,7 @@ scope:
 
 # A diagram shows the code as it is
 
-A diagram of a structure spec with the status `approved` must show the code as it is, not a
-plan.
+A diagram of a structure spec with the status `approved` must show the code as it is, not a plan.
 
 Reason: A reader trusts an approved diagram as a picture of the code.
 

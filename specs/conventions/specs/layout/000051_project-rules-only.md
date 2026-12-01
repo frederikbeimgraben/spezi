@@ -23,8 +23,6 @@ All files of the kit in `specs/` that are not rules must be in these places:
 
 The rules are in the kind folders (spec 000004). The settings are in `spezi.toml`.
 
-Reason: All files of the specs are in one folder. The hidden folders keep the files of the kit,
-which change with `spezi update`, out of the way of a reader of the rules.
+Reason: All files of the specs are in one folder. The hidden folders keep the files of the kit, which change with `spezi update`, out of the way of a reader of the rules.
 
-Test: `spezi check` fails for a file in `specs/` that is not below a kind folder, not below a
-hidden folder and is not `README.md`.
+Test: `spezi check` fails for a file in `specs/` that is not below a kind folder, not below a hidden folder and is not `README.md`.

@@ -17,10 +17,8 @@ scope:
 
 # spezi show prints the full text of a spec
 
-`spezi show <id>` must print the full text of the spec file for the short form of its ID
-(spec 000047). For a different form, the command must stop with the error `'<id>' names no rule`.
-When a file in `specs/` has the number of `<id>` but is no rule that can be read, the error
-names the file and adds `; run spezi check`.
+`spezi show <id>` must print the full text of the spec file for the short form of its ID (spec 000047). For a different form, the command must stop with the error `'<id>' names no rule`.
+When a file in `specs/` has the number of `<id>` but is no rule that can be read, the error names the file and adds `; run spezi check`.
 
 Reason: An agent reads a rule of a copy with the same command as a rule of the project.
 

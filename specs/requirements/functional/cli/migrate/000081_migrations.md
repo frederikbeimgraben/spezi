@@ -23,9 +23,7 @@ scope:
 
 # spezi migrates a project and its copies to a new kit
 
-A change of the kit that changes a file place, a file format or `spezi.toml` must come with a
-migration. A migration is a Python function in `src/spezi/migrations/` that names the commit of
-the kit with the change.
+A change of the kit that changes a file place, a file format or `spezi.toml` must come with a migration. A migration is a Python function in `src/spezi/migrations/` that names the commit of the kit with the change.
 
 Reason: A new kit can change the format without manual work in each project.
 

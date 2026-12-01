@@ -27,9 +27,7 @@ scope:
 
 # An error line names the path and the line
 
-An error line of `spezi check` must start with `<path>:<line>: `. The line is the line of the
-front matter key, of the entry or of the reference that the error names. Without such a line,
-it is 1.
+An error line of `spezi check` must start with `<path>:<line>: `. The line is the line of the front matter key, of the entry or of the reference that the error names. Without such a line, it is 1.
 
 Reason: An editor and a person go to the line of the error.
 

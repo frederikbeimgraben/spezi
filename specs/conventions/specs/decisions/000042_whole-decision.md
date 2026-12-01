@@ -15,8 +15,7 @@ scope:
 
 # A decision spec has fixed sections
 
-The body of a decision spec must have the `#` title, the rule text and then exactly these `##`
-sections, in this order:
+The body of a decision spec must have the `#` title, the rule text and then exactly these `##` sections, in this order:
 
 | Section | Content |
 | --- | --- |
@@ -25,7 +24,6 @@ sections, in this order:
 | `## Alternatives` | Each solution that the owner did not choose, with the cause. |
 | `## Consequences` | What becomes easier and what becomes more difficult. |
 
-Reason: An agent finds the alternatives that the owner did not choose. It does not propose them
-again.
+Reason: An agent finds the alternatives that the owner did not choose. It does not propose them again.
 
 Test: `spezi check` checks the headings and their order.

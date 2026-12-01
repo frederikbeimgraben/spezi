@@ -25,8 +25,7 @@ scope:
 | The upstream had no entry in `spezi.lock` before. | `installed <repo> at <commit> via <direct>` |
 | The commit of the upstream changed. | `updated <repo> to <commit> via <direct>` |
 
-`<direct>` is the list `via` of `spezi.lock` (spec 000082), separated by `, `. These hints come
-first, sorted by repository.
+`<direct>` is the list `via` of `spezi.lock` (spec 000082), separated by `, `. These hints come first, sorted by repository.
 
 Reason: The person sees each transitive upstream that changed.
 

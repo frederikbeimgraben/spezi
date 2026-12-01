@@ -17,8 +17,7 @@ scope:
 
 # spezi prints its data as JSON
 
-With the option `--json` after the command, each command of `spezi` except `mcp` and `lsp` must
-print its data as JSON, indented with two spaces, also on a terminal.
+With the option `--json` after the command, each command of `spezi` except `mcp` and `lsp` must print its data as JSON, indented with two spaces, also on a terminal.
 
 | Command | JSON |
 | --- | --- |

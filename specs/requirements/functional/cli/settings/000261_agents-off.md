@@ -21,8 +21,7 @@ scope:
 
 # With agents off, spezi check skips the block
 
-When the switch `agents` is off (spec 000084), `spezi check` must not check the block in
-`AGENTS.md`.
+When the switch `agents` is off (spec 000084), `spezi check` must not check the block in `AGENTS.md`.
 
 Reason: Without the part, the project has no block.
 

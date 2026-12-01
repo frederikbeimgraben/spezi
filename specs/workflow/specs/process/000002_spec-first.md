@@ -20,7 +20,6 @@ A change request must follow these steps:
 3. Start the implementation only after the owner approves the spec.
 4. If the owner asks for changes, change the spec and give it for review again.
 
-Reason: The owner approves what the code must do before the work starts. The approved spec is
-then the measure for the review of the code.
+Reason: The owner approves what the code must do before the work starts. The approved spec is then the measure for the review of the code.
 
 Test: Review. A pull request with code names the approved spec that it implements.

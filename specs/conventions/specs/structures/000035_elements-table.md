@@ -16,7 +16,6 @@ scope:
 
 `## Elements` must hold one table with the columns `Element`, `Path` and `Meaning`.
 
-Reason: The table is the text alternative of the diagram. A screen reader, a search and an
-agent read the table when they cannot read the drawing.
+Reason: The table is the text alternative of the diagram. A screen reader, a search and an agent read the table when they cannot read the drawing.
 
 Test: `spezi check`.

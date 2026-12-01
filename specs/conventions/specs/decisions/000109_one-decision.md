@@ -13,8 +13,7 @@ scope:
 
 # A decision spec records one decision
 
-A decision spec must record one design decision. Its rule text states the decision
-(spec 000021).
+A decision spec must record one design decision. Its rule text states the decision (spec 000021).
 
 Reason: The rule ID then points to one decision.
 

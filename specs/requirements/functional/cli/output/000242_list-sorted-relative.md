@@ -18,8 +18,7 @@ scope:
 
 # The list of files is sorted by relative path
 
-Each path of the list of changed files (spec 000077) must be relative to the root of the
-project. The list must be sorted by path.
+Each path of the list of changed files (spec 000077) must be relative to the root of the project. The list must be sorted by path.
 
 Reason: The list is the same on each computer and for each run.
 

@@ -16,8 +16,7 @@ scope:
 
 # Only six commands write spezi.lock
 
-A command other than `spezi install`, `spezi update`, `spezi add`, `spezi init`,
-`spezi configure` and `spezi remove` must not write `spezi.lock` (spec 000082).
+A command other than `spezi install`, `spezi update`, `spezi add`, `spezi init`, `spezi configure` and `spezi remove` must not write `spezi.lock` (spec 000082).
 
 Reason: Each of these commands changes or loads a copy, and the lock must agree with the copies.
 

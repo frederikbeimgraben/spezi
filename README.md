@@ -1,14 +1,11 @@
 # Spezi
 
 A starter kit for specs: the binding rules of a software project, one rule in one Markdown file.
-Its command `spezi` checks and manages the specs of a project. The command comes as a Nix flake,
-as the package `spezi-kit` on PyPI and as a binary.
+Its command `spezi` checks and manages the specs of a project. The command comes as a Nix flake, as the package `spezi-kit` on PyPI and as a binary.
 
 ## What it does
 
-- It gives each rule a fixed number, for example `000024`. Code and text refer to a rule with
-  `(spec 000024)`, and to a rule of a different repository with
-  `(spec github.com/<owner>/<repo>:000024)`.
+- It gives each rule a fixed number, for example `000024`. Code and text refer to a rule with `(spec 000024)`, and to a rule of a different repository with `(spec github.com/<owner>/<repo>:000024)`.
 - It records the approval of each rule: `draft`, `approved`, `replaced` or `removed`.
 - It makes each change start as a spec. Code starts after the owner approves the spec.
 - It checks every spec in CI, and it writes the index.
@@ -72,20 +69,11 @@ There are three ways to run the command:
 | `lsp` | Runs the language server on stdin and stdout. It shows the errors of the check at their line, and the rule of a reference in a hover (spec 000088). |
 | `mcp` | Runs the MCP server on stdin and stdout. It has the tools `check`, `install`, `resolve`, `show`, `list`, `search`, `new`, `configure` and `remove`. |
 
-Each command except `mcp` and `lsp` takes `--raw` for plain text with one line for each error,
-or `--json` for JSON (spec 000080). `spezi --version` prints the version of the program.
+Each command except `mcp` and `lsp` takes `--raw` for plain text with one line for each error, or `--json` for JSON (spec 000080). `spezi --version` prints the version of the program.
 
-On a terminal, `init`, `add`, `update` and `configure` ask questions. `-y` takes the proposals
-instead, as does a run without a terminal (spec 000085). `add` and `update` also ask which
-upstreams of an upstream to copy, from its `spezi.lock`. `-r` takes each of them without a
-question. Without `-r`, a run without a terminal takes none. `init` takes each of them for the
-known repositories that the user chooses. `repo` in `spezi.toml` names the
-project, so that a cycle of upstreams stops (spec 000092).
+On a terminal, `init`, `add`, `update` and `configure` ask questions. `-y` takes the proposals instead, as does a run without a terminal (spec 000085). `add` and `update` also ask which upstreams of an upstream to copy, from its `spezi.lock`. `-r` takes each of them without a question. Without `-r`, a run without a terminal takes none. `init` takes each of them for the known repositories that the user chooses. `repo` in `spezi.toml` names the project, so that a cycle of upstreams stops (spec 000092).
 
-A project runs the command at the commit of the kit in `spezi.lock`. `init` and `update` write
-this commit into the CI file. The entry in `.mcp.json` starts the command in the same way as the
-command that writes it: with Nix at the commit, with pip or pipx as `spezi`, and a binary on
-`PATH` as `spezi` (spec 000377).
+A project runs the command at the commit of the kit in `spezi.lock`. `init` and `update` write this commit into the CI file. The entry in `.mcp.json` starts the command in the same way as the command that writes it: with Nix at the commit, with pip or pipx as `spezi`, and a binary on `PATH` as `spezi` (spec 000377).
 
 ## Add the kit to a project
 
@@ -96,8 +84,7 @@ nix run github:frederikbeimgraben/spezi -- init
 
 Without Nix, install the command with pipx or pip, or as a binary (see [Commands](#commands)), and run `spezi init`.
 
-A project numbers its own rules from `000001`. For a project that has its own specs, follow the
-skill [spezi-adopt](https://github.com/frederikbeimgraben/spezi/blob/main/.claude/skills/spezi-adopt/SKILL.md).
+A project numbers its own rules from `000001`. For a project that has its own specs, follow the skill [spezi-adopt](https://github.com/frederikbeimgraben/spezi/blob/main/.claude/skills/spezi-adopt/SKILL.md).
 
 ## Contents of this repository
 

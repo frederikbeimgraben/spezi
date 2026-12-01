@@ -21,9 +21,7 @@ scope:
 
 # spezi setup-ide code offers to install the extension
 
-For `code`, `spezi setup-ide` must ask, with the questions (spec 000085), whether to run
-`code --install-extension .vscode/spezi/spezi.vsix`. With `-y`, without a terminal or without the
-program `code` on `PATH`, it does not ask and only shows this command.
+For `code`, `spezi setup-ide` must ask, with the questions (spec 000085), whether to run `code --install-extension .vscode/spezi/spezi.vsix`. With `-y`, without a terminal or without the program `code` on `PATH`, it does not ask and only shows this command.
 
 Reason: The person installs the extension with one answer.
 

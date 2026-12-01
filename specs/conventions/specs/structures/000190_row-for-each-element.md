@@ -18,5 +18,4 @@ Each element of the diagram must have one row in `## Elements` (spec 000035).
 
 Reason: The table is complete only with each element.
 
-Test: For `class`, `state`, `sequence` and `entity`, `spezi check` finds each element of the
-diagram in the table.
+Test: For `class`, `state`, `sequence` and `entity`, `spezi check` finds each element of the diagram in the table.

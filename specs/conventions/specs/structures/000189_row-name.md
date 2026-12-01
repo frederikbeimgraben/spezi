@@ -14,8 +14,7 @@ scope:
 
 # A row names one element with its name in the diagram
 
-Each row of `## Elements` (spec 000035) must name one element of the diagram with the name that
-the diagram uses.
+Each row of `## Elements` (spec 000035) must name one element of the diagram with the name that the diagram uses.
 
 Reason: A search finds the element in the diagram and in the table.
 

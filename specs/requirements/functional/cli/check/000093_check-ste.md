@@ -23,8 +23,7 @@ scope:
 
 # spezi check checks the rules of ASD-STE100
 
-`spezi check` must check the text of each rule of the project against the rules of ASD-STE100
-(spec 000025). Each check gives a warning:
+`spezi check` must check the text of each rule of the project against the rules of ASD-STE100 (spec 000025). Each check gives a warning:
 
 | Check | Condition |
 | --- | --- |
@@ -34,7 +33,6 @@ scope:
 | Instructions | One sentence holds two or more of `must`, `do not`, `never` and `shall`. `must not` counts as one. |
 | `-ing` form | `a`, `an` or `the` comes before a word that ends in `-ing` and that is not in the list of nouns such as `string` and `warning` (spec 000108). |
 
-Reason: A program finds only possible problems of ASD-STE100. A person reads a warning and
-decides.
+Reason: A program finds only possible problems of ASD-STE100. A person reads a warning and decides.
 
 Test: `tests/test_ste.py`.

@@ -13,10 +13,8 @@ scope:
 
 # A replaced rule is in replaces of a rule in force
 
-A rule with `status: replaced` must be in `replaces` of a rule with the status `draft` or
-`approved`.
+A rule with `status: replaced` must be in `replaces` of a rule with the status `draft` or `approved`.
 
-Reason: The new rule names the old rule, because the copy of a different repository must not
-change (spec 000048).
+Reason: The new rule names the old rule, because the copy of a different repository must not change (spec 000048).
 
 Test: `spezi check` checks `replaces`.

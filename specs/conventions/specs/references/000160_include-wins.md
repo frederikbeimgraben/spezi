@@ -18,8 +18,7 @@ scope:
 
 # include wins over own
 
-A folder of `own` (spec 000159) that `include` names, or that holds a folder of
-`include`, must be in the copy.
+A folder of `own` (spec 000159) that `include` names, or that holds a folder of `include`, must be in the copy.
 
 Reason: A project that names a folder in `include` wants its rules.
 

@@ -17,8 +17,7 @@ scope:
 
 # spezi list stops for an unknown kind
 
-`spezi list <kind>` must stop with an error for an unknown kind. The error names each kind
-with its letter, for example `functional (F)`.
+`spezi list <kind>` must stop with an error for an unknown kind. The error names each kind with its letter, for example `functional (F)`.
 
 Reason: An empty list looks like a kind without rules.
 

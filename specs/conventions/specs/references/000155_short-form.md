@@ -13,8 +13,7 @@ scope:
 
 # Code, front matter and spec text use the short form
 
-Code (spec 000017), the front matter (spec 000009) and the text of a spec must use the short
-form (spec 000047).
+Code (spec 000017), the front matter (spec 000009) and the text of a spec must use the short form (spec 000047).
 
 Reason: The short form stays the same when a rule moves to a different folder.
 

@@ -18,8 +18,7 @@ scope:
 
 # Without a terminal, each question takes its proposal
 
-With `-y` (also `--yes` or `--non-interactive`), with `--json`, or without a terminal, each
-question (spec 000085) must take its proposal.
+With `-y` (also `--yes` or `--non-interactive`), with `--json`, or without a terminal, each question (spec 000085) must take its proposal.
 
 Reason: A script or an agent gets the same result as before without questions.
 

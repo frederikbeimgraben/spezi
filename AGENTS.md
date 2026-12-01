@@ -16,9 +16,7 @@ This repository is a starter kit for specs. `README.md` tells what it does.
 <!-- spezi:begin (written by spezi install, do not edit) -->
 ## Rules for agents
 
-The rules for agents (A) and the workflow rules (W) that apply to this project. Before a
-task, read each rule in this table that applies to the task. A rule wins over other text
-in this file. The ID links to the rule.
+The rules for agents (A) and the workflow rules (W) that apply to this project. Before a task, read each rule in this table that applies to the task. A rule wins over other text in this file. The ID links to the rule.
 
 | ID | Title | Status |
 | --- | --- | --- |

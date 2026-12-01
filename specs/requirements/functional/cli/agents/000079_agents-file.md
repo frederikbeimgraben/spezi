@@ -20,8 +20,7 @@ scope:
 
 # spezi writes the rules for agents to AGENTS.md
 
-When the switch `agents` of `[features]` is on (spec 000084), `spezi install` must write one
-block to `AGENTS.md` in the root of the project:
+When the switch `agents` of `[features]` is on (spec 000084), `spezi install` must write one block to `AGENTS.md` in the root of the project:
 
 | State of `AGENTS.md` | `spezi install` |
 | --- | --- |

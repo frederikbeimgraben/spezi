@@ -13,10 +13,8 @@ scope:
 
 # An agent asks for the approval of one spec in one question
 
-An agent must ask for the approval of each spec in its own question. It must not ask for the
-approval of two or more specs in one question.
+An agent must ask for the approval of each spec in its own question. It must not ask for the approval of two or more specs in one question.
 
-Reason: The owner decides about each rule. A question about several specs hides the rule that
-the owner does not agree with.
+Reason: The owner decides about each rule. A question about several specs hides the rule that the owner does not agree with.
 
 Test: Review.

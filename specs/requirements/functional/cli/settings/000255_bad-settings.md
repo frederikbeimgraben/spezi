@@ -19,15 +19,13 @@ scope:
 
 # A bad setting stops each command
 
-Each command must stop with one line `spezi: spezi.toml: <error>` and the exit code 1 in these
-cases:
+Each command must stop with one line `spezi: spezi.toml: <error>` and the exit code 1 in these cases:
 
 - `spezi.toml` is no valid TOML.
 - A key has a different type.
 - `forge` is not `github`, `gitlab` or `codeberg`.
 - `features.ci` is `true`, and `forge` is missing.
-- A key on the top level or in a table `[upstream."<repo>"]` is not in the table of the
-  settings (spec 000078).
+- A key on the top level or in a table `[upstream."<repo>"]` is not in the table of the settings (spec 000078).
 
 Reason: A wrong type stops the command before it reads the wrong folders.
 

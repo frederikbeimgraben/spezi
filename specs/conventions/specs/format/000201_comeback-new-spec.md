@@ -13,8 +13,7 @@ scope:
 
 # A rule that comes back gets a new spec
 
-A rule can apply again after its spec left force. It must then get a new spec with a new number
-(spec 000013).
+A rule can apply again after its spec left force. It must then get a new spec with a new number (spec 000013).
 
 Reason: A number is never used again (spec 000124).
 

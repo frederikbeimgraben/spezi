@@ -14,9 +14,7 @@ scope:
 
 # A spec uses no other headings
 
-A spec must not use a heading other than its `#` title and the `##` sections of its kind. Only
-these kinds have sections: protocol (spec 000027), structure (spec 000033) and decision
-(spec 000042).
+A spec must not use a heading other than its `#` title and the `##` sections of its kind. Only these kinds have sections: protocol (spec 000027), structure (spec 000033) and decision (spec 000042).
 
 Reason: A heading divides a spec into parts, and one rule has no free parts.
 

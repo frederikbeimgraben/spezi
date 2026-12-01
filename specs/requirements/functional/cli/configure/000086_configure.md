@@ -25,10 +25,7 @@ scope:
 
 # spezi configure changes the settings in spezi.toml
 
-`spezi configure` must show a menu on a terminal. The menu must show each key of the table below
-with its value. It must also show one line for each repository of `[upstream]` with its `ref`
-and its `include`, and the items `add a repository`, `save` and `discard`. At the start, the
-cursor is on `save`. After a change, the cursor is on the line of the changed key or repository.
+`spezi configure` must show a menu on a terminal. The menu must show each key of the table below with its value. It must also show one line for each repository of `[upstream]` with its `ref` and its `include`, and the items `add a repository`, `save` and `discard`. At the start, the cursor is on `save`. After a change, the cursor is on the line of the changed key or repository.
 
 | Item | Question |
 | --- | --- |

@@ -20,8 +20,7 @@ scope:
 
 # spezi init proposes the forge of the remote
 
-Without `--forge`, `spezi init` must propose the forge of `git remote origin` (spec 000085). It
-reads the forge from the host of the URL only.
+Without `--forge`, `spezi init` must propose the forge of `git remote origin` (spec 000085). It reads the forge from the host of the URL only.
 
 Reason: Most projects use the forge of their remote.
 

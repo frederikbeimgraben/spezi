@@ -19,10 +19,8 @@ scope:
 
 # spezi check reports a rule of a copy that it cannot read
 
-`spezi check` must read each rule of the copies. It must report each rule that it cannot read,
-for example a rule without front matter. It must not count that rule.
+`spezi check` must read each rule of the copies. It must report each rule that it cannot read, for example a rule without front matter. It must not count that rule.
 
-Reason: The project must not change a copy (spec 000048), so the check reports only what it
-needs to read the rules.
+Reason: The project must not change a copy (spec 000048), so the check reports only what it needs to read the rules.
 
 Test: `tests/test_check.py`.

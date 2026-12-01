@@ -17,8 +17,7 @@ scope:
 
 # A warning line names the path and the line
 
-A warning line of the check of ASD-STE100 (spec 000093) must be
-`<path>:<line>: warning: <text>`. The line is the line where the sentence starts.
+A warning line of the check of ASD-STE100 (spec 000093) must be `<path>:<line>: warning: <text>`. The line is the line where the sentence starts.
 
 Reason: An editor and a person go to the sentence.
 

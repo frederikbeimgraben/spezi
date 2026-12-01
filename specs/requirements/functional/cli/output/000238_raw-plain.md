@@ -16,8 +16,7 @@ scope:
 
 # Raw output is plain text
 
-With the option `--raw` after the command, or when stdout is not a terminal, a command must print
-the plain text of its own spec. The plain text has no color and no table.
+With the option `--raw` after the command, or when stdout is not a terminal, a command must print the plain text of its own spec. The plain text has no color and no table.
 
 Reason: A script, the CI and an agent read the plain text, and it stays the same.
 

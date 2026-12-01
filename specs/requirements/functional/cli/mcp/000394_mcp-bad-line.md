@@ -15,8 +15,7 @@ scope:
 
 # The MCP server answers a line that is not a message
 
-The MCP server (spec 000074) must answer each line of stdin that is not a JSON-RPC message with
-an error with the ID `null`:
+The MCP server (spec 000074) must answer each line of stdin that is not a JSON-RPC message with an error with the ID `null`:
 
 | Line | Code | Message |
 | --- | --- | --- |

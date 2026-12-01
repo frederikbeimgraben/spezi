@@ -13,8 +13,7 @@ scope:
 
 # Short title of the structure
 
-The rule in one to three sentences: which part of the code must agree with the diagram. Use
-`must` and `must not`.
+The rule in one to three sentences: which part of the code must agree with the diagram. Use `must` and `must not`.
 
 ## Diagram
 

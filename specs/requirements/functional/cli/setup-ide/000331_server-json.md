@@ -20,9 +20,7 @@ scope:
 
 # server.json holds the program and the suffixes
 
-`server.json` (spec 000089) must hold `command`, the words of the command that starts the
-program (spec 000377) with `lsp` at the end, and `suffixes`, the suffixes of `code_suffixes`
-(spec 000078).
+`server.json` (spec 000089) must hold `command`, the words of the command that starts the program (spec 000377) with `lsp` at the end, and `suffixes`, the suffixes of `code_suffixes` (spec 000078).
 
 Reason: The extension finds the program and the files to serve without a setting of its own.
 

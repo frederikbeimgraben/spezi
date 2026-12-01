@@ -18,8 +18,7 @@ scope:
 
 # The kit lists the known repositories in repositories/
 
-The kit repository must have a folder `repositories/` with one TOML file for each known
-repository. The name of the file is `<name>.toml`, with the last part of the repository name.
+The kit repository must have a folder `repositories/` with one TOML file for each known repository. The name of the file is `<name>.toml`, with the last part of the repository name.
 A file must have these keys:
 
 | Key | Value |
@@ -36,10 +35,8 @@ description = "The style rules for Python code."
 include = ["style/python/"]
 ```
 
-`spezi add` and `spezi init` must read the files from the default branch of the kit repository
-(spec 000317, 000316).
+`spezi add` and `spezi init` must read the files from the default branch of the kit repository (spec 000317, 000316).
 
-Reason: A person finds the known repositories without their names. A new repository comes with
-a pull request of one file to the kit, and two such pull requests do not conflict.
+Reason: A person finds the known repositories without their names. A new repository comes with a pull request of one file to the kit, and two such pull requests do not conflict.
 
 Test: `tests/test_known.py`.

@@ -14,11 +14,8 @@ scope:
 
 # The release publishes only after the binaries, the wheel and the tests pass
 
-The jobs `pypi` and `github` (spec 000091) must start only after each `binary` job, the job
-`wheel` and the job `tests` are correct. When a test of a binary, of the wheel or of the kit
-fails, the workflow must publish nothing.
+The jobs `pypi` and `github` (spec 000091) must start only after each `binary` job, the job `wheel` and the job `tests` are correct. When a test of a binary, of the wheel or of the kit fails, the workflow must publish nothing.
 
-Reason: A program that does not start, or that writes no kit files, does not get out. A tag on a
-commit with a test that fails publishes nothing.
+Reason: A program that does not start, or that writes no kit files, does not get out. A tag on a commit with a test that fails publishes nothing.
 
 Test: `.github/workflows/release.yml`.

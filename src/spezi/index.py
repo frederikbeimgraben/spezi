@@ -91,13 +91,13 @@ def row(spec: Spec, inside_specs: bool) -> str:
 _INTRO = (
     "# Specs",
     "",
-    "The binding rules of this project. The kind folders of `specs/` hold the rules",
-    "of the project, `specs/.upstream/` the rules of different repositories and",
-    "`specs/.templates/` the templates. The command `spezi install` writes this",
-    "file. Do not change it by hand (spec 000007).",
+    "The binding rules of this project. The kind folders of `specs/` hold the rules"
+    " of the project, `specs/.upstream/` the rules of different repositories and"
+    " `specs/.templates/` the templates. The command `spezi install` writes this"
+    " file. Do not change it by hand (spec 000007).",
     "",
-    "A new spec starts with",
-    '`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).',
+    "A new spec starts with"
+    ' `spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).',
     "",
 )
 _UPSTREAM_INTRO = (

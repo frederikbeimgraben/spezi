@@ -16,9 +16,7 @@ scope:
 
 # The start commits come from the migrations
 
-The migration workflow (spec 000090) must get its start commits from `src/spezi/migrations/`
-(spec 000081). For each commit that changed a migration, the start commit is the parent of that
-commit. Each start commit occurs one time.
+The migration workflow (spec 000090) must get its start commits from `src/spezi/migrations/` (spec 000081). For each commit that changed a migration, the start commit is the parent of that commit. Each start commit occurs one time.
 
 Reason: Each project state before a migration is then a demo.
 

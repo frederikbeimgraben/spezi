@@ -16,8 +16,7 @@ scope:
 
 # The copy of a direct upstream holds its spezi.lock
 
-The copy of each direct upstream (spec 000092) must hold its `spezi.lock` as
-`specs/.upstream/<repo>/spezi.lock`, with no change.
+The copy of each direct upstream (spec 000092) must hold its `spezi.lock` as `specs/.upstream/<repo>/spezi.lock`, with no change.
 
 Reason: The copy of `spezi.lock` lets the check find a conflict without a network.
 

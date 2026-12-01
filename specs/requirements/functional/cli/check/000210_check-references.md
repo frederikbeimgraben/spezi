@@ -19,8 +19,7 @@ scope:
 
 # spezi check checks each reference to a rule
 
-`spezi check` must check each reference to a rule in the files of `code_dirs` and in each
-Markdown file that git tracks (spec 000017).
+`spezi check` must check each reference to a rule in the files of `code_dirs` and in each Markdown file that git tracks (spec 000017).
 
 Reason: A reference to a rule that is not in force misleads the reader.
 

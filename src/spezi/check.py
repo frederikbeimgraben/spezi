@@ -19,6 +19,7 @@ from itertools import accumulate
 from pathlib import Path, PurePosixPath
 
 from spezi.agents import AGENTS, block, marker_error, merge
+from spezi.breaks import breaks
 from spezi.changes import write_text
 from spezi.cite import cite, kit_numbers
 from spezi.context import Context, Errors, error_if, where
@@ -951,6 +952,27 @@ def _bare_findings(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
     )
 
 
+def _break_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
+    """Return the warning for each line break inside a sentence of a Markdown file (spec 000405).
+
+    Args:
+        project: The project.
+        specs: The rules of the project.
+
+    Returns:
+        The warning lines.
+    """
+    root = project.root
+    upstream = project.upstream_dir.relative_to(root).as_posix()
+    own = (where(project, s) for s in specs)
+    tracked = (rel for rel in markdown_files(root) if not rel.startswith(f"{upstream}/"))
+    return tuple(
+        f"{rel}:{number}: warning: a line break must not stand inside a sentence (000405)"
+        for rel in dict.fromkeys((*own, *tracked))
+        for number in breaks(source(root / rel, "ignore"), rel)
+    )
+
+
 def _project_files(project: Project) -> Iterable[Path]:
     """Return the files that `spezi init` and `spezi update` copy into a project (spec 000094).
 
@@ -1355,6 +1377,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         *_test_findings(project, specs),
         *_bare_findings(ctx, specs),
         *_ste_findings(project, specs),
+        *_break_findings(project, specs),
     )
     readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
     stale_index = error_if(

@@ -17,8 +17,7 @@ scope:
 
 # spezi update keeps include
 
-When the table of `<repo>` has `include`, `spezi update` must copy only the folders of `include`
-and keep `include`. Only a folder that the user adds (spec 000085) changes it.
+When the table of `<repo>` has `include`, `spezi update` must copy only the folders of `include` and keep `include`. Only a folder that the user adds (spec 000085) changes it.
 
 Reason: The project keeps the part of the rules that it chose.
 

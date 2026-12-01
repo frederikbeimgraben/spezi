@@ -13,8 +13,7 @@ scope:
 
 # An older program stops the command
 
-`spezi install`, `spezi update` and `spezi add` must stop with an error when this program is an
-older commit of the kit than the kit commit in `spezi.lock`.
+`spezi install`, `spezi update` and `spezi add` must stop with an error when this program is an older commit of the kit than the kit commit in `spezi.lock`.
 
 Reason: An older program does not know the migrations and the rules of the newer kit.
 

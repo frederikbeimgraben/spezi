@@ -18,10 +18,7 @@ scope:
 
 # A copy brings the upstreams of its repository
 
-A direct upstream is a repository with a table `[upstream."<repo>"]` in `spezi.toml`. Its
-`spezi.lock` names its own upstreams, direct and transitive. These are the transitive upstreams
-of the project. The list `transitive` in the table of the direct upstream must name each
-transitive upstream that the project copies:
+A direct upstream is a repository with a table `[upstream."<repo>"]` in `spezi.toml`. Its `spezi.lock` names its own upstreams, direct and transitive. These are the transitive upstreams of the project. The list `transitive` in the table of the direct upstream must name each transitive upstream that the project copies:
 
 ```toml
 repo = "github.com/frederikbeimgraben/spezi"
@@ -31,7 +28,6 @@ ref = "v1.0"
 transitive = ["github.com/example/other"]
 ```
 
-Reason: A rule of an upstream can refer to a rule of its own upstream. The copy of that
-upstream makes the reference readable without a network.
+Reason: A rule of an upstream can refer to a rule of its own upstream. The copy of that upstream makes the reference readable without a network.
 
 Test: `tests/test_transitive.py`.

@@ -21,8 +21,7 @@ scope:
 
 # An unknown switch is an error
 
-A key of `[features]` that is not in the table of the switches (spec 000084) must be an error of
-`spezi.toml` (spec 000255). A value that is not `true` or `false` must also be an error.
+A key of `[features]` that is not in the table of the switches (spec 000084) must be an error of `spezi.toml` (spec 000255). A value that is not `true` or `false` must also be an error.
 
 Reason: A wrong letter in a switch name otherwise has no effect.
 

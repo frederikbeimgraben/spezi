@@ -12,8 +12,7 @@ scope:
 
 # Short title of the rule
 
-The rule in one to three sentences. Use `must` and `must not`. Write one instruction in one
-sentence.
+The rule in one to three sentences. Use `must` and `must not`. Write one instruction in one sentence.
 
 Reason: The cause of the rule.
 

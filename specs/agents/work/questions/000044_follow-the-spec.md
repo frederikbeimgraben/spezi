@@ -15,7 +15,6 @@ scope:
 A detail that a spec settles is not an open detail (spec 000043). This includes an agent rule.
 An agent must not ask the user about that detail.
 
-Reason: A question about a settled detail costs the time of the user and gives no new
-information.
+Reason: A question about a settled detail costs the time of the user and gives no new information.
 
 Test: Review.

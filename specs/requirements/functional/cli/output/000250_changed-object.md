@@ -16,8 +16,7 @@ scope:
 
 # An object of changed has a mark and a path
 
-Each object of `changed` in the JSON output (spec 000080) must hold `mark` and `path`
-(spec 000077).
+Each object of `changed` in the JSON output (spec 000080) must hold `mark` and `path` (spec 000077).
 
 Reason: A script reads the changed files without the text form.
 

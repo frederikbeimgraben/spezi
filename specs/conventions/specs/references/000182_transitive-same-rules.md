@@ -16,8 +16,7 @@ scope:
 
 # A copy of a transitive upstream follows the copy rules
 
-A copy of a transitive upstream must follow the same rules as a copy of a direct upstream
-(spec 000048, 000049).
+A copy of a transitive upstream must follow the same rules as a copy of a direct upstream (spec 000048, 000049).
 
 Reason: An agent reads both copies in the same way.
 

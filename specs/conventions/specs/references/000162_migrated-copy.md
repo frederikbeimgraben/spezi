@@ -18,8 +18,7 @@ scope:
 
 # A copy of an older kit holds the migrated rules
 
-When the repository uses an older kit, the copy (spec 000048) must hold its rules after the
-migrations. Else the copy must hold the rules with no change.
+When the repository uses an older kit, the copy (spec 000048) must hold its rules after the migrations. Else the copy must hold the rules with no change.
 
 Reason: The check of the project reads every rule in the current format.
 

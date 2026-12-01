@@ -29,9 +29,9 @@ _ORDER = ("begin", "end")
 _PREAMBLE = (
     "## Rules for agents",
     "",
-    "The rules for agents (A) and the workflow rules (W) that apply to this project. Before a",
-    "task, read each rule in this table that applies to the task. A rule wins over other text",
-    "in this file. The ID links to the rule.",
+    "The rules for agents (A) and the workflow rules (W) that apply to this project. Before a"
+    " task, read each rule in this table that applies to the task. A rule wins over other text"
+    " in this file. The ID links to the rule.",
 )
 
 

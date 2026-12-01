@@ -18,8 +18,7 @@ scope:
 
 # Two commits of a transitive upstream are an error
 
-When two direct upstreams name different commits of the same transitive upstream,
-`spezi check` must show an error. The error names the repository and both direct upstreams.
+When two direct upstreams name different commits of the same transitive upstream, `spezi check` must show an error. The error names the repository and both direct upstreams.
 
 Reason: A conflict of two commits needs a decision of a person.
 

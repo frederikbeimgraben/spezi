@@ -17,8 +17,7 @@ scope:
 
 # spezi init shows how to add the devShell
 
-After the changes, `spezi init` must show a hint for each missing part of the devShell with the
-program `spezi` (spec 000369), when the project has a `flake.nix`:
+After the changes, `spezi init` must show a hint for each missing part of the devShell with the program `spezi` (spec 000369), when the project has a `flake.nix`:
 
 | Case | Hint |
 | --- | --- |
@@ -27,7 +26,6 @@ program `spezi` (spec 000369), when the project has a `flake.nix`:
 
 Without a `flake.nix`, the command must show none of these hints.
 
-Reason: A person who uses Nix sees which lines to add. A project without a `flake.nix` gets the
-program in a different way, and the hints do not help there.
+Reason: A person who uses Nix sees which lines to add. A project without a `flake.nix` gets the program in a different way, and the hints do not help there.
 
 Test: `tests/test_kit.py`.

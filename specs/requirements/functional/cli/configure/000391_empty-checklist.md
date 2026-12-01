@@ -15,13 +15,10 @@ scope:
 
 # The menu asks no checklist without choices
 
-When a checklist of the menu of `spezi configure` (spec 000086) has no choices, the menu must
-not ask it. This applies to `code_dirs`, `code_suffixes` and the `include` of a repository.
+When a checklist of the menu of `spezi configure` (spec 000086) has no choices, the menu must not ask it. This applies to `code_dirs`, `code_suffixes` and the `include` of a repository.
 
-The menu must show `<question>: nothing to choose; the value stays` and keep the value. Then the
-menu shows the list of settings again.
+The menu must show `<question>: nothing to choose; the value stays` and keep the value. Then the menu shows the list of settings again.
 
-Reason: A checklist without choices stops the program with an error. A project without a folder
-of code has no choices for `code_dirs`.
+Reason: A checklist without choices stops the program with an error. A project without a folder of code has no choices for `code_dirs`.
 
 Test: `tests/test_configure.py`.

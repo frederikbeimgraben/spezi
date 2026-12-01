@@ -16,8 +16,7 @@ scope:
 
 # ref names a tag, a branch or a commit
 
-`ref` in the table of a repository in `spezi.toml` must name a tag, a branch or a commit of the
-repository.
+`ref` in the table of a repository in `spezi.toml` must name a tag, a branch or a commit of the repository.
 
 Reason: git resolves each of these to one commit (spec 000082).
 

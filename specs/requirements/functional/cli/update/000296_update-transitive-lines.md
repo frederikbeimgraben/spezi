@@ -17,11 +17,7 @@ scope:
 
 # spezi update gives one line for each transitive upstream
 
-After the answer yes to `Run?` (spec 000350), `spezi update` must give one line for each
-transitive upstream (spec 000092) below its message, sorted by repository. These are the hints
-of `spezi install` (spec 000289). For a transitive upstream whose commit did not change, the line is
-`<repo> is up to date at <commit> via <direct>`. `<direct>` is the list `via` of `spezi.lock`
-(spec 000082), separated by `, `.
+After the answer yes to `Run?` (spec 000350), `spezi update` must give one line for each transitive upstream (spec 000092) below its message, sorted by repository. These are the hints of `spezi install` (spec 000289). For a transitive upstream whose commit did not change, the line is `<repo> is up to date at <commit> via <direct>`. `<direct>` is the list `via` of `spezi.lock` (spec 000082), separated by `, `.
 
 Reason: The person sees each transitive upstream, also when it did not change.
 

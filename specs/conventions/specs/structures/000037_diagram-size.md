@@ -15,9 +15,7 @@ scope:
 
 # A diagram has at most 25 elements
 
-A diagram must have at most 25 elements. A larger structure must become several structure
-specs, for example one for each module. `max_elements` in `spezi.toml` can set a
-different limit for a project.
+A diagram must have at most 25 elements. A larger structure must become several structure specs, for example one for each module. `max_elements` in `spezi.toml` can set a different limit for a project.
 
 Reason: A person cannot read a diagram with more elements on one screen.
 

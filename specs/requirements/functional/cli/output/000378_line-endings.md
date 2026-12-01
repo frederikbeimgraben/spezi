@@ -17,12 +17,8 @@ scope:
 
 # A write keeps the line endings of the file
 
-When a command of `spezi` writes a text file that exists and that has the line ending `\r\n`,
-the new text must have the line ending `\r\n` too. A new text that is different from the old
-text only in the line endings is no change (spec 000244). The file then stays as it is.
+When a command of `spezi` writes a text file that exists and that has the line ending `\r\n`, the new text must have the line ending `\r\n` too. A new text that is different from the old text only in the line endings is no change (spec 000244). The file then stays as it is.
 
-Reason: A checkout with `core.autocrlf=true` has `\r\n` in each text file. Without a real
-change, a command shows no changed file, and `spezi update` says `nothing to update`
-(spec 000351).
+Reason: A checkout with `core.autocrlf=true` has `\r\n` in each text file. Without a real change, a command shows no changed file, and `spezi update` says `nothing to update` (spec 000351).
 
 Test: `tests/test_output.py`.

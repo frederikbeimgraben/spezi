@@ -17,8 +17,7 @@ scope:
 
 # spezi list prints every rule
 
-`spezi list` must print one line for each rule of the project, then one line for each rule of
-the copies.
+`spezi list` must print one line for each rule of the project, then one line for each rule of the copies.
 
 Reason: An agent sees all rules in one call.
 

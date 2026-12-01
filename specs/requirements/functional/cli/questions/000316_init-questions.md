@@ -38,7 +38,6 @@ scope:
 | The login of the user, only when `git config <forge>.user` has no value. Without a forge, the key is `spezi.user`. | Empty. A login goes to `git config --local` with the same key. |
 | For a `CLAUDE.md` without `@AGENTS.md`: add the line? | No |
 
-Reason: Each setting of a new project gets a proposal that fits most projects. The switches come
-first, because a part that is off needs no question. Only the CI job needs the forge.
+Reason: Each setting of a new project gets a proposal that fits most projects. The switches come first, because a part that is off needs no question. Only the CI job needs the forge.
 
 Test: `tests/test_questions.py`.

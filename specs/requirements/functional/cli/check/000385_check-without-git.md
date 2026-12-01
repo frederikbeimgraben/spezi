@@ -16,9 +16,7 @@ scope:
 
 # Without git, spezi check reads all Markdown files
 
-Without git in `PATH`, `spezi check` and `spezi install` must check the references to rules
-(spec 000210) in each Markdown file of the project outside a hidden folder. A hidden
-folder has a name that starts with `.`. The command must write this note to stderr:
+Without git in `PATH`, `spezi check` and `spezi install` must check the references to rules (spec 000210) in each Markdown file of the project outside a hidden folder. A hidden folder has a name that starts with `.`. The command must write this note to stderr:
 
 `git not found; checked all Markdown files`
 

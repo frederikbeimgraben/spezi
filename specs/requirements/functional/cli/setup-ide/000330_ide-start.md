@@ -18,11 +18,8 @@ scope:
 
 # The extension starts spezi lsp
 
-The extension (spec 000089) must start `spezi lsp` (spec 000088) from `PATH`. When `PATH` has no
-`spezi`, it starts the command in `server.json` of the folder. It starts the server for Markdown
-and for the files with the suffixes of `server.json`.
+The extension (spec 000089) must start `spezi lsp` (spec 000088) from `PATH`. When `PATH` has no `spezi`, it starts the command in `server.json` of the folder. It starts the server for Markdown and for the files with the suffixes of `server.json`.
 
 Reason: The extension works with and without a devShell.
 
-Test: Review of `src/spezi/data/editors/code/src/extension.ts` and
-`src/spezi/data/editors/zed/src/lib.rs`.
+Test: Review of `src/spezi/data/editors/code/src/extension.ts` and `src/spezi/data/editors/zed/src/lib.rs`.

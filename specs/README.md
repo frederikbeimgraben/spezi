@@ -1,12 +1,8 @@
 # Specs
 
-The binding rules of this project. The kind folders of `specs/` hold the rules
-of the project, `specs/.upstream/` the rules of different repositories and
-`specs/.templates/` the templates. The command `spezi install` writes this
-file. Do not change it by hand (spec 000007).
+The binding rules of this project. The kind folders of `specs/` hold the rules of the project, `specs/.upstream/` the rules of different repositories and `specs/.templates/` the templates. The command `spezi install` writes this file. Do not change it by hand (spec 000007).
 
-A new spec starts with
-`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).
+A new spec starts with `spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).
 
 ## Tree
 
@@ -100,7 +96,7 @@ specs/
 | [000199](conventions/specs/format/000199_new-key-same-pr.md) | A new key of the front matter changes the model in the same pull request | approved |
 | [000200](conventions/specs/format/000200_no-way-back.md) | A replaced or removed spec stays out of force | approved |
 | [000201](conventions/specs/format/000201_comeback-new-spec.md) | A rule that comes back gets a new spec | approved |
-| [000405](conventions/specs/format/000405_no-break-in-sentence.md) | A sentence in Markdown has no line break | draft |
+| [000405](conventions/specs/format/000405_no-break-in-sentence.md) | A sentence in Markdown has no line break | approved |
 | [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | approved |
 | [000005](conventions/specs/layout/000005_folder-names.md) | Folder names are lower case kebab case | approved |
 | [000006](conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |

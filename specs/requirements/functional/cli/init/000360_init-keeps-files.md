@@ -16,12 +16,8 @@ scope:
 
 # spezi init keeps the files that exist
 
-`spezi init` (spec 000066) must not change or delete a template, a skill file, the CI file or the
-entry `spezi` in `.mcp.json` that exists before the command. It writes only the files that are not
-there, as `spezi install` does (spec 000083). For each file that it keeps, it must show the line
-`hint: <path> exists; spezi init keeps it`.
+`spezi init` (spec 000066) must not change or delete a template, a skill file, the CI file or the entry `spezi` in `.mcp.json` that exists before the command. It writes only the files that are not there, as `spezi install` does (spec 000083). For each file that it keeps, it must show the line `hint: <path> exists; spezi init keeps it`.
 
-Reason: A project can hold files with these names before the kit comes. The text of a person
-must not get lost.
+Reason: A project can hold files with these names before the kit comes. The text of a person must not get lost.
 
 Test: `tests/test_kit.py`.

@@ -16,8 +16,7 @@ scope:
 
 # The version comes from the git tag
 
-The version of the package must come from git with `setuptools-scm`. The tag `v1.2.3` gives the
-version `1.2.3`.
+The version of the package must come from git with `setuptools-scm`. The tag `v1.2.3` gives the version `1.2.3`.
 
 Reason: The tag is the only place that sets a version.
 

@@ -16,8 +16,7 @@ scope:
 A change of a format must count as compatible only when it is one of these changes:
 
 - A new optional key in an object.
-- A new value in a list of values, if `## Compatibility` tells the receiver to ignore an
-  unknown value.
+- A new value in a list of values, if `## Compatibility` tells the receiver to ignore an unknown value.
 
 All other changes are breaking changes (spec 000030).
 

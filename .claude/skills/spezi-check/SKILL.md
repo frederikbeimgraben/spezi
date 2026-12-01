@@ -14,11 +14,9 @@ spezi check          # check, exit 1 on an error
 spezi install        # load the copies, write missing files, the index and AGENTS.md
 ```
 
-Each error names the file and the rule number. Read that rule with `spezi show <number>` and fix
-the spec. Do not change a rule of the kit to make the check pass.
+Each error names the file and the rule number. Read that rule with `spezi show <number>` and fix the spec. Do not change a rule of the kit to make the check pass.
 
-`spezi.toml` sets `repo`, `forge`, `base_ref`, `code_dirs`, `code_suffixes`, `max_elements`, `ste`
-and `own`, the switches in `[features]`, and `upstream` with `ref`, `include` and `transitive`.
+`spezi.toml` sets `repo`, `forge`, `base_ref`, `code_dirs`, `code_suffixes`, `max_elements`, `ste` and `own`, the switches in `[features]`, and `upstream` with `ref`, `include` and `transitive`.
 Change a setting with `spezi configure`.
 
 ## Review what the checker cannot see
@@ -41,6 +39,5 @@ For each changed spec:
    grep -rn "(spec " <path>
    ```
 
-2. Read each rule. If the code and a rule do not agree, tell the owner (spec 000202). Do not change
-   the code or the spec silently.
+2. Read each rule. If the code and a rule do not agree, tell the owner (spec 000202). Do not change the code or the spec silently.
 3. A pull request with code names the approved spec that it implements (spec 000002).

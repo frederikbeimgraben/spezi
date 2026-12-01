@@ -20,14 +20,11 @@ scope:
 
 # A program older than the kit of the project stops the command
 
-When the own commit (spec 000371) is an ancestor of the kit commit in `spezi.lock` and not the
-same commit, `spezi init`, `spezi update`, `spezi add` and `spezi install` must stop with this
-error:
+When the own commit (spec 000371) is an ancestor of the kit commit in `spezi.lock` and not the same commit, `spezi init`, `spezi update`, `spezi add` and `spezi install` must stop with this error:
 
 `this program is the kit at <own commit>, older than the kit at <commit> in spezi.lock; load a newer program`
 
-For `spezi init`, the kit commit is the commit of the kit that `spezi init` loads. Then the error
-has no ` in spezi.lock`, because the project has no `spezi.lock` yet.
+For `spezi init`, the kit commit is the commit of the kit that `spezi init` loads. Then the error has no ` in spezi.lock`, because the project has no `spezi.lock` yet.
 
 They then change no file.
 

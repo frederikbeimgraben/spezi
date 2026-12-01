@@ -17,8 +17,7 @@ scope:
 
 # resolve and show stop for an unknown ID
 
-`spezi resolve` and `spezi show` must stop with an error when no rule of the project or of a copy
-has the ID.
+`spezi resolve` and `spezi show` must stop with an error when no rule of the project or of a copy has the ID.
 
 Reason: An empty result looks like a rule without text.
 

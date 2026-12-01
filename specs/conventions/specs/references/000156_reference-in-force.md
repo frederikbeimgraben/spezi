@@ -15,8 +15,7 @@ scope:
 
 # A reference names a rule in force
 
-A reference to a rule of the same repository must name a rule of the project with the status
-`draft` or `approved`. This applies to the text of a spec and to the code.
+A reference to a rule of the same repository must name a rule of the project with the status `draft` or `approved`. This applies to the text of a spec and to the code.
 
 Reason: A reference to a rule that is not in force leads the reader to an old rule.
 

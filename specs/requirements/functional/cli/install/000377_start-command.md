@@ -24,8 +24,7 @@ scope:
 
 # The entries of the servers use the way the program started
 
-The entry `spezi` in `.mcp.json` (spec 000066) and `server.json` (spec 000331) must start the
-program in the same way as the command that writes them:
+The entry `spezi` in `.mcp.json` (spec 000066) and `server.json` (spec 000331) must start the program in the same way as the command that writes them:
 
 | The program that runs | Command of the entry |
 | --- | --- |
@@ -34,16 +33,12 @@ program in the same way as the command that writes them:
 | It is a different program. | The absolute path of the program |
 | It runs as a module of Python, `python -m spezi`. | `spezi` |
 
-The search for the program `spezi` on `PATH` skips each folder below `/nix/store/`. The wrapper of
-the Nix package and `nix shell` put such folders on `PATH` only for a short time.
+The search for the program `spezi` on `PATH` skips each folder below `/nix/store/`. The wrapper of the Nix package and `nix shell` put such folders on `PATH` only for a short time.
 
-The program of a binary of PyInstaller is its executable file, also when the person starts it with
-its name from `PATH`.
+The program of a binary of PyInstaller is its executable file, also when the person starts it with its name from `PATH`.
 
-The words `mcp` or `lsp` follow the command. In the kit itself, the entry in `.mcp.json` stays
-`nix run . -- mcp` (spec 000083).
+The words `mcp` or `lsp` follow the command. In the kit itself, the entry in `.mcp.json` stays `nix run . -- mcp` (spec 000083).
 
-Reason: The program runs on each common Linux distribution, also without Nix. A path below
-`/nix/store/` can go away after a garbage collection.
+Reason: The program runs on each common Linux distribution, also without Nix. A path below `/nix/store/` can go away after a garbage collection.
 
 Test: `tests/test_install.py`.

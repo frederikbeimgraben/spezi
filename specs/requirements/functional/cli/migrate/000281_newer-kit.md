@@ -18,9 +18,7 @@ scope:
 
 # A copy that needs a newer kit stops the command
 
-A different repository can need a kit that the kit ref of the project does not hold. Then the
-command must stop with an error and change no file. The error tells to run `spezi update`
-first.
+A different repository can need a kit that the kit ref of the project does not hold. Then the command must stop with an error and change no file. The error tells to run `spezi update` first.
 
 Reason: The copies of older repositories stay readable, and a newer copy waits for the kit.
 

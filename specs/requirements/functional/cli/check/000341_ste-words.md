@@ -18,9 +18,7 @@ scope:
 
 # A word and a sentence have fixed limits
 
-For the check of ASD-STE100 (spec 000093), a word must be a part of the text between spaces with a
-letter or a digit. A sentence must end after a word that ends in `.`, `!` or `?`, also before a
-quote or a bracket that follows the word. An abbreviation of the list does not end a sentence.
+For the check of ASD-STE100 (spec 000093), a word must be a part of the text between spaces with a letter or a digit. A sentence must end after a word that ends in `.`, `!` or `?`, also before a quote or a bracket that follows the word. An abbreviation of the list does not end a sentence.
 `e.g.` and other abbreviations with more than one dot end a sentence only before a capital letter.
 
 Reason: Each run counts the same words and sentences.

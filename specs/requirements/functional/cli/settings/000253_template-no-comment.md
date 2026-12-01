@@ -18,7 +18,6 @@ scope:
 
 The template `src/spezi/data/spezi.toml` must hold each key with its default and no comment.
 
-Reason: The table of the settings (spec 000078) explains each key. A comment in each project
-gets old.
+Reason: The table of the settings (spec 000078) explains each key. A comment in each project gets old.
 
 Test: `tests/test_settings.py`.
