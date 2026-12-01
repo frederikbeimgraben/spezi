@@ -1439,6 +1439,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         The counts of the rules of the project and of the copies, the errors and the warnings
         (spec 000093).
     """
+    commit.cache_clear()
     specs, layout = project.load()
     copied = project.load_upstream()
     foreign = _foreign_status(specs, copied)

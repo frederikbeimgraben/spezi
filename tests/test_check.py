@@ -9,7 +9,8 @@ from pathlib import Path
 
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
-from spezi.check import nested
+from spezi.check import nested, run
+from spezi.project import Project
 
 KIT = "github.com/frederikbeimgraben/spezi"
 
@@ -689,6 +690,18 @@ def test_check_reads_a_reference_at_a_ref(kit: Kit, project: Path) -> None:
     )
     assert "@v1:000100 names" not in result.out
     assert "@other:000999" not in result.out
+
+
+def test_a_new_tag_counts_in_the_next_check(project: Path) -> None:
+    """A tag made after a check counts in the next check of the same process (spec 000407)."""
+    _rule(project, "A name must be short (spec @v2:000100).")
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "v1")
+    before = run(Project.open(project), write=False)[2]
+    git(project, "tag", "v2")
+    after = run(Project.open(project), write=False)[2]
+    assert any("'v2'" in line for line in before)
+    assert not any("'v2'" in line for line in after)
 
 
 def test_replaces_with_a_ref_names_the_rule(kit: Kit, project: Path) -> None:
