@@ -96,7 +96,7 @@ specs/
 | [000127](/specs/conventions/specs/format/000127_labels-last.md) | The labels come after the rule text and the sections | approved |
 | [000128](/specs/conventions/specs/format/000128_reference-list.md) | One reference can hold a list of rules | approved |
 | [000129](/specs/conventions/specs/format/000129_no-range.md) | A reference holds no range of numbers | approved |
-| [000130](/specs/conventions/specs/format/000130_no-bare-number.md) | A Markdown file has no rule number outside a reference | draft |
+| [000130](/specs/conventions/specs/format/000130_no-bare-number.md) | A Markdown file has no rule number outside a reference | approved |
 | [000199](/specs/conventions/specs/format/000199_new-key-same-pr.md) | A new key of the front matter changes the model in the same pull request | approved |
 | [000200](/specs/conventions/specs/format/000200_no-way-back.md) | A replaced or removed spec stays out of force | approved |
 | [000201](/specs/conventions/specs/format/000201_comeback-new-spec.md) | A rule that comes back gets a new spec | approved |

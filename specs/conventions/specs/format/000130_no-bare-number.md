@@ -2,7 +2,7 @@
 id: "000130"
 title: A Markdown file has no rule number outside a reference
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
