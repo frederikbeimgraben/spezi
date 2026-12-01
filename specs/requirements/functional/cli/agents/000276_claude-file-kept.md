@@ -20,8 +20,7 @@ scope:
 
 # spezi init keeps a CLAUDE.md without the import
 
-When `CLAUDE.md` exists without the line `@AGENTS.md`, `spezi init` must not change it. It must
-print the line to add.
+When `CLAUDE.md` exists without the line `@AGENTS.md`, `spezi init` must not change it. It must print the line to add.
 
 Reason: The file belongs to the person.
 

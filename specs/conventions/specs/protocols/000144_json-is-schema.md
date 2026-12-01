@@ -14,8 +14,7 @@ scope:
 
 # Each JSON file below protocols is a schema file
 
-Each `.json` file below `specs/protocols/` must be the schema file of a protocol spec
-(spec 000028).
+Each `.json` file below `specs/protocols/` must be the schema file of a protocol spec (spec 000028).
 
 Reason: A JSON file without its spec is a contract that nobody approved.
 

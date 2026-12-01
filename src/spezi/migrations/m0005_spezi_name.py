@@ -30,14 +30,14 @@ from spezi.project import (
 
 COMMIT = "a2580250777d900688fd985fa515bfc3effeb5de"
 DESCRIPTION = "give the files of the kit the new name spezi"
-OLD_NAME = "specs"
-NEW_NAME = "spezi"
-FILES: Mapping[str, str] = {OLD_CONFIG_NAME: CONFIG_NAME, "specs.lock": "spezi.lock"}
-SKILLS = ("adopt", "approve", "check", "structure", "write")
+_OLD_NAME = "specs"
+_NEW_NAME = "spezi"
+_FILES: Mapping[str, str] = {OLD_CONFIG_NAME: CONFIG_NAME, "specs.lock": "spezi.lock"}
+_SKILLS = ("adopt", "approve", "check", "structure", "write")
 FOLDERS: Mapping[str, str] = {
     ".zed/specs": ".zed/spezi",
     ".vscode/specs": ".vscode/spezi",
-    **{f".claude/skills/spec-{s}": f".claude/skills/spezi-{s}" for s in SKILLS},
+    **{f".claude/skills/spec-{s}": f".claude/skills/spezi-{s}" for s in _SKILLS},
 }
 CI_FILES: Mapping[str, tuple[str, str]] = {
     ".github/workflows/specs.yml": ("github-workflow.yml", ".github/workflows/spezi.yml"),
@@ -47,9 +47,9 @@ CI_FILES: Mapping[str, tuple[str, str]] = {
 GITLAB_INCLUDE: Mapping[str, str] = {
     "  - local: .gitlab/ci/specs.yml": "  - local: .gitlab/ci/spezi.yml"
 }
-OLD_LONG_ID = re.compile(rf"(?<![\w./-]){re.escape(OLD_KIT_REPO)}(?=:)")
+_OLD_LONG_ID = re.compile(rf"(?<![\w./-]){re.escape(OLD_KIT_REPO)}(?=:)")
 OLD_PATHS: Mapping[str, str] = {
-    **FILES,
+    **_FILES,
     **FOLDERS,
     **{old: new for old, (_, new) in CI_FILES.items()},
 }
@@ -58,7 +58,7 @@ OLD_PATH = re.compile(
     r"(?![\w.-])"
 )
 OLD_BEGIN = re.compile(r"^<!-- specs:begin \(written by [^)]*\) -->$", re.MULTILINE)
-OLD_END = "<!-- specs:end -->"
+_OLD_END = "<!-- specs:end -->"
 BEGIN = "<!-- spezi:begin (written by spezi install, do not edit) -->"
 END = "<!-- spezi:end -->"
 
@@ -87,7 +87,7 @@ def _old_form(template: str) -> re.Pattern[str]:
     Returns:
         The pattern with the groups `ref` and `branch` where the template has them.
     """
-    old = re.escape(template.replace(NEW_NAME, OLD_NAME))
+    old = re.escape(template.replace(_NEW_NAME, _OLD_NAME))
     return re.compile(
         old.replace(re.escape("{ref}"), r"(?P<ref>[^\s\"/]+)", 1)
         .replace(re.escape("{ref}"), r"(?P=ref)")
@@ -134,7 +134,7 @@ def _long_ids(path: Path) -> None:
         path: The file.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
-    new = OLD_LONG_ID.sub(KIT_REPO, text)
+    new = _OLD_LONG_ID.sub(KIT_REPO, text)
     if new != text:
         write_text(path, new)
 
@@ -150,7 +150,7 @@ def _ci(root: Path) -> None:
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         found = _old_form(_data(data)).fullmatch(text) if text else None
         if found and not (root / new).exists():
-            write_text(root / new, text.replace(OLD_NAME, NEW_NAME))
+            write_text(root / new, text.replace(_OLD_NAME, _NEW_NAME))
             delete_file(path)
     _replace_in(root / ".gitlab-ci.yml", GITLAB_INCLUDE)
 
@@ -166,7 +166,7 @@ def _renamed(node: Mapping[str, object]) -> dict[str, object]:
     """
     return {
         key: (
-            {**cast("dict[str, object]", value), "repo": NEW_NAME}
+            {**cast("dict[str, object]", value), "repo": _NEW_NAME}
             if key in ("locked", "original") and isinstance(value, dict)
             else value
         )
@@ -186,18 +186,16 @@ def _flake_lock(path: Path) -> None:
     nodes = cast("dict[str, dict[str, object]]", data.get("nodes", {}))
     top = str(data.get("root", "root"))
     inputs = cast("dict[str, str]", nodes.get(top, {}).get("inputs", {}))
-    if inputs.get(OLD_NAME) != OLD_NAME or OLD_NAME not in nodes or NEW_NAME in nodes:
+    if inputs.get(_OLD_NAME) != _OLD_NAME or _OLD_NAME not in nodes or _NEW_NAME in nodes:
         return
+    new_inputs = {
+        (_NEW_NAME if name == _OLD_NAME else name): (_NEW_NAME if node == _OLD_NAME else node)
+        for name, node in inputs.items()
+    }
     new_nodes = {
-        **{name: node for name, node in nodes.items() if name != OLD_NAME},
-        NEW_NAME: _renamed(nodes[OLD_NAME]),
-        top: {
-            **nodes[top],
-            "inputs": {
-                (NEW_NAME if name == OLD_NAME else name): (NEW_NAME if node == OLD_NAME else node)
-                for name, node in inputs.items()
-            },
-        },
+        **{name: node for name, node in nodes.items() if name != _OLD_NAME},
+        _NEW_NAME: _renamed(nodes[_OLD_NAME]),
+        top: {**nodes[top], "inputs": new_inputs},
     }
     write_text(path, json.dumps({**data, "nodes": new_nodes}, indent=2, sort_keys=True) + "\n")
 
@@ -213,7 +211,7 @@ def _flake(root: Path) -> None:
     path = root / "flake.nix"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     if text and _old_form(_data("flake.nix")).fullmatch(text):
-        write_text(path, text.replace(OLD_NAME, NEW_NAME))
+        write_text(path, text.replace(_OLD_NAME, _NEW_NAME))
         _flake_lock(root / "flake.lock")
 
 
@@ -232,10 +230,11 @@ def _mcp(root: Path) -> None:
         return
     fields = cast("dict[str, object]", data) if isinstance(data, dict) else {}
     servers = fields.get("mcpServers")
-    if not isinstance(servers, dict) or OLD_NAME not in servers or NEW_NAME in servers:
+    if not isinstance(servers, dict) or _OLD_NAME not in servers or _NEW_NAME in servers:
         return
     renamed = {
-        (NEW_NAME if k == OLD_NAME else k): v for k, v in cast("dict[str, object]", servers).items()
+        (_NEW_NAME if k == _OLD_NAME else k): v
+        for k, v in cast("dict[str, object]", servers).items()
     }
     write_text(path, json.dumps({**fields, "mcpServers": renamed}, indent=2) + "\n")
 
@@ -275,7 +274,7 @@ def _agents(root: Path) -> None:
     path = root / "AGENTS.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     new = "\n".join(
-        END if line == OLD_END else line for line in OLD_BEGIN.sub(BEGIN, text).split("\n")
+        END if line == _OLD_END else line for line in OLD_BEGIN.sub(BEGIN, text).split("\n")
     )
     if new != text:
         write_text(path, new)
@@ -324,7 +323,7 @@ def project(root: Path) -> None:
     Args:
         root: The root of the project.
     """
-    for old, new in FILES.items():
+    for old, new in _FILES.items():
         _move(root, old, new)
         _replace_in(root / new, {f'"{OLD_KIT_REPO}"': f'"{KIT_REPO}"'})
     _move(root, f"specs/{UPSTREAM}/{OLD_KIT_REPO}", f"specs/{UPSTREAM}/{KIT_REPO}")

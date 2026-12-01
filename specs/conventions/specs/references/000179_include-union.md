@@ -18,8 +18,7 @@ scope:
 
 # One commit of a transitive upstream gives the union of include
 
-When two direct upstreams name the same transitive upstream with the same commit, the copy must
-hold the union of the two `include` lists. An empty `include` is all rules.
+When two direct upstreams name the same transitive upstream with the same commit, the copy must hold the union of the two `include` lists. An empty `include` is all rules.
 
 Reason: Each direct upstream gets the rules that it refers to.
 

@@ -16,8 +16,7 @@ scope:
 
 # spezi update writes the editor folders again
 
-For the kit, `spezi update` must write each editor folder (spec 000089) again that is in the
-project. The folder of VS Code stays as it is when the program has no `spezi.vsix`.
+For the kit, `spezi update` must write each editor folder (spec 000089) again that is in the project. The folder of VS Code stays as it is when the program has no `spezi.vsix`.
 
 Reason: The extension starts the language server of the new kit.
 

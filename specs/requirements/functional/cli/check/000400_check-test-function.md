@@ -15,8 +15,7 @@ scope:
 
 # spezi check finds each test function
 
-For each entry `<path>:<function>` of `tests` (spec 000009), `spezi check` must find the function
-in the file:
+For each entry `<path>:<function>` of `tests` (spec 000009), `spezi check` must find the function in the file:
 
 | File | The function is there when |
 | --- | --- |
@@ -25,12 +24,8 @@ in the file:
 
 `<name>` is the part of `<function>` after the last `.`, or all of `<function>` without a `.`.
 
-For a function that is not there, the command must give the warning
-`<path>:<line>: warning: tests entry '<entry>' names no test function (000400)`. The line is the
-line of the entry. The warning does not change the exit code (spec 000344). The switch `ste`
-(spec 000339) does not turn the warning off.
+For a function that is not there, the command must give the warning `<path>:<line>: warning: tests entry '<entry>' names no test function (000400)`. The line is the line of the entry. The warning does not change the exit code (spec 000344). The switch `ste` (spec 000339) does not turn the warning off.
 
-Reason: An entry that names no test does not show that a test checks the rule. A commit can hold
-a spec before its tests (spec 000002), and that commit must pass the check.
+Reason: An entry that names no test does not show that a test checks the rule. A commit can hold a spec before its tests (spec 000002), and that commit must pass the check.
 
 Test: `tests/test_check.py`.

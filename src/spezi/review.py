@@ -8,6 +8,7 @@ a person changed.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
 from pathlib import Path
 
 from spezi.check import FOREIGN_REF
@@ -33,26 +34,34 @@ def rules_in(
     Returns:
         The spec of each number.
     """
-    files = (
-        sorted(
-            p
-            for p in folder.rglob("*.md")
-            if p.parent != folder
-            and not hidden(p.relative_to(folder))
-            and (
-                not include
-                or any(p.relative_to(folder).as_posix().startswith(f"{f}/") for f in include)
-            )
-            and not any(p.relative_to(folder).as_posix().startswith(f"{o}/") for o in own)
-        )
-        if folder.is_dir()
-        else ()
+    found = sorted(folder.rglob("*.md")) if folder.is_dir() else ()
+    files = tuple(
+        p
+        for p in found
+        if p.parent != folder
+        and not hidden(p.relative_to(folder))
+        and _taken(p.relative_to(folder).as_posix(), include, own)
     )
     parsed = (parse_spec(p, folder, repo) for p in files)
     return {spec.number: spec for spec, errors in parsed if spec and not errors}
 
 
-def rule_changes(old: Mapping[str, Spec], new: Mapping[str, Spec]) -> tuple[Change, ...]:
+def _taken(rel: str, include: tuple[str, ...], own: tuple[str, ...]) -> bool:
+    """Tell if a file of a `specs/` folder is in the folders to read.
+
+    Args:
+        rel: The path below the `specs/` folder.
+        include: The folders to read, or empty for all.
+        own: The folders that a copy leaves out.
+
+    Returns:
+        True when a folder of `include` holds the file, and no folder of `own`.
+    """
+    included = not include or any(rel.startswith(f"{f}/") for f in include)
+    return included and not any(rel.startswith(f"{o}/") for o in own)
+
+
+def _rule_changes(old: Mapping[str, Spec], new: Mapping[str, Spec]) -> tuple[Change, ...]:
     """Return each new, changed and removed rule.
 
     Args:
@@ -62,22 +71,15 @@ def rule_changes(old: Mapping[str, Spec], new: Mapping[str, Spec]) -> tuple[Chan
     Returns:
         The mark `A`, `M` or `D`, the number and the title of each change, sorted by number.
     """
-    return tuple(
-        sorted(
-            (
-                *(("A", n, s.title) for n, s in new.items() if n not in old),
-                *(
-                    ("M", n, s.title)
-                    for n, s in new.items()
-                    if n in old
-                    and s.path.read_text(encoding="utf-8")
-                    != old[n].path.read_text(encoding="utf-8")
-                ),
-                *(("D", n, s.title) for n, s in old.items() if n not in new),
-            ),
-            key=lambda c: c[1],
-        )
+    added = (("A", n, s.title) for n, s in new.items() if n not in old)
+    changed = (
+        ("M", n, s.title)
+        for n, s in new.items()
+        if n in old
+        and s.path.read_text(encoding="utf-8") != old[n].path.read_text(encoding="utf-8")
     )
+    removed = (("D", n, s.title) for n, s in old.items() if n not in new)
+    return tuple(sorted((*added, *changed, *removed), key=lambda c: c[1]))
 
 
 def _short(commit: str | None) -> str:
@@ -144,28 +146,19 @@ def summary_lines(
     transitive = sorted(
         {r for r, e in old_lock.items() if e.via} | {r for r, e in new_lock.items() if e.via}
     )
-    parts = (
-        *(
-            _part(
-                repo,
-                (before.config.upstream.get(repo), _commit(old_lock, repo)),
-                (after.config.upstream.get(repo), _commit(new_lock, repo)),
-                (),
-                _repo_changes(before, after, repo),
-            )
-            for repo in direct
-        ),
-        *(
-            _part(
-                repo,
-                (None, _commit(old_lock, repo)),
-                (None, _commit(new_lock, repo)),
-                (new_lock.get(repo) or old_lock[repo]).via,
-                _repo_changes(before, after, repo),
-            )
-            for repo in transitive
-        ),
+    changes = partial(_repo_changes, before, after)
+    direct_parts = (
+        _part(
+            repo, _state(before, old_lock, repo), _state(after, new_lock, repo), (), changes(repo)
+        )
+        for repo in direct
     )
+    commits = {r: ((None, _commit(old_lock, r)), (None, _commit(new_lock, r))) for r in transitive}
+    vias = {r: (new_lock.get(r) or old_lock[r]).via for r in transitive}
+    transitive_parts = (
+        _part(repo, *commits[repo], vias[repo], changes(repo)) for repo in transitive
+    )
+    parts = (*direct_parts, *transitive_parts)
     copies = f"{after.upstream_dir.relative_to(after.root).as_posix()}/"
     listed = tuple(f"{mark} {path}" for mark, path in files if not path.startswith(copies))
     return "\n".join((*parts, *listed))
@@ -190,31 +183,20 @@ def init_summary(
     """
     width = max(len(name) for name, _ in rows) + 2
     lock = read_lock(after.root)
-    copies = (
-        *(
-            f"{repo}: {after.config.upstream.get(repo) or '-'} ({_short(_commit(lock, repo))}), "
-            f"{_count(after, repo)} rules"
-            for repo in (kit, *sorted(r for r in after.config.upstream if r != kit))
-        ),
-        *(
-            f"{repo}: {_short(entry.commit)}, {_count(after, repo)} rules via "
-            f"{', '.join(entry.via)}"
-            for repo, entry in sorted(lock.items())
-            if entry.via
-        ),
+    direct = (
+        f"{repo}: {after.config.upstream.get(repo) or '-'} ({_short(_commit(lock, repo))}), "
+        f"{_count(after, repo)} rules"
+        for repo in (kit, *sorted(r for r in after.config.upstream if r != kit))
+    )
+    transitive = (
+        f"{repo}: {_short(entry.commit)}, {_count(after, repo)} rules via {', '.join(entry.via)}"
+        for repo, entry in sorted(lock.items())
+        if entry.via
     )
     folder = f"{after.upstream_dir.relative_to(after.root).as_posix()}/"
     listed = tuple(f"{mark} {path}" for mark, path in files if not path.startswith(folder))
-    return "\n".join(
-        (
-            "Settings:",
-            *(f"  {name.ljust(width)}{value}" for name, value in rows),
-            "",
-            *copies,
-            "",
-            *listed,
-        )
-    )
+    settings = tuple(f"  {name.ljust(width)}{value}" for name, value in rows)
+    return "\n".join(("Settings:", *settings, "", *direct, *transitive, "", *listed))
 
 
 def _count(project: Project, repo: str) -> int:
@@ -228,6 +210,22 @@ def _count(project: Project, repo: str) -> int:
         The number of rules.
     """
     return len(rules_in(project.upstream_dir / repo, repo))
+
+
+def _state(
+    project: Project, lock: Mapping[str, Locked], repo: str
+) -> tuple[str | None, str | None]:
+    """Return the ref and the commit of one direct upstream.
+
+    Args:
+        project: The project.
+        lock: The entries of its `spezi.lock`.
+        repo: The repository.
+
+    Returns:
+        The ref in `spezi.toml` and the commit in `spezi.lock`, each None when it is not there.
+    """
+    return project.config.upstream.get(repo), _commit(lock, repo)
 
 
 def _commit(lock: Mapping[str, Locked], repo: str) -> str | None:
@@ -255,7 +253,7 @@ def _repo_changes(before: Project, after: Project, repo: str) -> tuple[Change, .
     Returns:
         The changed rules.
     """
-    return rule_changes(
+    return _rule_changes(
         rules_in(before.upstream_dir / repo, repo), rules_in(after.upstream_dir / repo, repo)
     )
 
@@ -271,18 +269,13 @@ def _targets(spec: Spec, repo: str) -> tuple[str, ...]:
         The numbers from `replaces` and from the references in the text.
     """
     text = INLINE_CODE.sub("", spec.body)
-    return tuple(
-        dict.fromkeys(
-            (
-                *(
-                    entry.partition(":")[2]
-                    for entry in spec.entries("replaces") or ()
-                    if entry.startswith(f"{repo}:")
-                ),
-                *(number for found, number in FOREIGN_REF.findall(text) if found == repo),
-            )
-        )
+    replaced = (
+        entry.partition(":")[2]
+        for entry in spec.entries("replaces") or ()
+        if entry.startswith(f"{repo}:")
     )
+    named = (number for found, number in FOREIGN_REF.findall(text) if found == repo)
+    return tuple(dict.fromkeys((*replaced, *named)))
 
 
 def broken_references(project: Project, repo: str, new: Mapping[str, Spec]) -> tuple[str, ...]:

@@ -16,8 +16,7 @@ scope:
 
 # spezi new fills the front matter
 
-`spezi new` must set `id`, `title`, `kind`, `owner`, `updated`, the `#` title and `scope` of the
-new spec.
+`spezi new` must set `id`, `title`, `kind`, `owner`, `updated`, the `#` title and `scope` of the new spec.
 
 Reason: The new spec passes the check of the front matter (spec 000009).
 

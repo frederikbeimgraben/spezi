@@ -16,8 +16,7 @@ scope:
 
 # A migration removes the comments of an old template
 
-A migration (spec 000081) must remove each line of `spezi.toml` that is a comment of an earlier
-template. A different comment must stay.
+A migration (spec 000081) must remove each line of `spezi.toml` that is a comment of an earlier template. A different comment must stay.
 
 Reason: The comments of the old template get old. The comments of a person stay.
 

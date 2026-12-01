@@ -21,7 +21,9 @@ from spezi.changes import write_text
 
 LOCK_NAME = "spezi.lock"
 OLD_LOCK_NAME = "specs.lock"
-HEAD = "# Written by spezi install, spezi update and spezi add (000082). Do not edit.\n"
+HEAD = (
+    "# Written by spezi init, install, update, add, remove and configure (000082). Do not edit.\n"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,18 +209,27 @@ def lock_text(entries: Mapping[str, Locked]) -> str:
     Returns:
         The text, with the repositories sorted.
     """
-    return HEAD + "".join(
-        f"\n[upstream.{_quoted(repo)}]\n"
-        + (
-            f"via = [{', '.join(_quoted(v) for v in e.via)}]\n"
-            if e.via
-            else f"ref = {_quoted(e.ref)}\n"
-        )
-        + f"commit = {_quoted(e.commit)}\n"
-        f"include = [{', '.join(_quoted(f'{f}/') for f in e.include)}]\n"
-        f"hash = {_quoted(e.hash)}\n"
-        for repo, e in sorted(entries.items())
+    return HEAD + "".join(_entry_text(repo, e) for repo, e in sorted(entries.items()))
+
+
+def _entry_text(repo: str, entry: Locked) -> str:
+    """Return the table of one repository in `spezi.lock`.
+
+    Args:
+        repo: The repository.
+        entry: Its entry.
+
+    Returns:
+        The text of the table, with an empty line before it.
+    """
+    origin = (
+        f"via = [{', '.join(_quoted(v) for v in entry.via)}]\n"
+        if entry.via
+        else f"ref = {_quoted(entry.ref)}\n"
     )
+    include = f"include = [{', '.join(_quoted(f'{f}/') for f in entry.include)}]\n"
+    commit = f"commit = {_quoted(entry.commit)}\n"
+    return f"\n[upstream.{_quoted(repo)}]\n{origin}{commit}{include}hash = {_quoted(entry.hash)}\n"
 
 
 def _write_lock(root: Path, entries: Mapping[str, Locked]) -> None:

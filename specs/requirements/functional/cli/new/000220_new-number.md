@@ -16,8 +16,7 @@ scope:
 
 # spezi new gives the next free number
 
-`spezi new` must give the new spec the highest number of `specs/` and of `base_ref` plus one
-(spec 000013).
+`spezi new` must give the new spec the highest number of `specs/` and of `base_ref` plus one (spec 000013).
 
 Reason: Two branches then get different numbers in most cases (spec 000122).
 

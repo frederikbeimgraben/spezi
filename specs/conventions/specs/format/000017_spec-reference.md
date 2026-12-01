@@ -17,8 +17,7 @@ scope:
 
 # Code refers to a rule with (spec <number>)
 
-A text must refer to a rule with `(spec <ref>)`. `<ref>` is the short form of the rule
-(spec 000047). Examples: `(spec 000024)`, `(spec github.com/frederikbeimgraben/spezi:000012)`.
+A text must refer to a rule with `(spec <ref>)`. `<ref>` is the short form of the rule (spec 000047). Examples: `(spec 000024)`, `(spec github.com/frederikbeimgraben/spezi:000012)`.
 
 This rule applies to these texts:
 
@@ -26,8 +25,7 @@ This rule applies to these texts:
 2. A spec and each other Markdown file that git tracks.
 3. A commit message and the text of a pull request.
 
-Reason: One search for `(spec ` finds every text that refers to a rule. Code and text use one
-form.
+Reason: One search for `(spec ` finds every text that refers to a rule. Code and text use one form.
 
 Test: `spezi check`: every `(spec ...)` holds only short forms of rules that exist. No text of
 1. or 2. has `§` before a rule number.

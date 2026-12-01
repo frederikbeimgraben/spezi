@@ -31,7 +31,7 @@ from spezi.project import (
 
 type Value = str | int | bool | tuple[str, ...]
 
-SIMPLE: Mapping[str, str] = {
+_TOP_KEYS: Mapping[str, str] = {
     "repo": "text",
     "forge": "text",
     "base_ref": "text",
@@ -40,15 +40,15 @@ SIMPLE: Mapping[str, str] = {
     "max_elements": "number",
     "ste": "switch",
     "own": "list",
-    **{f"features.{name}": "switch" for name in FEATURES},
 }
+SIMPLE: Mapping[str, str] = {**_TOP_KEYS, **{f"features.{name}": "switch" for name in FEATURES}}
 
 
 NO_FORGE = "none"
 """The value of `forge` in the menu of `spezi configure` for no forge (spec 000086)."""
 
 
-TOML_MAX = 2**63 - 1
+_TOML_MAX = 2**63 - 1
 """The highest whole number that TOML can hold."""
 
 
@@ -78,10 +78,10 @@ def parse_value(key: str, text: str) -> Value:
             return word == "true"
         case "switch", _:
             raise SettingError(f"{key} must be true or false")
-        case "number", word if re.fullmatch("[0-9]+", word) and 1 <= int(word) <= TOML_MAX:
+        case "number", word if re.fullmatch("[0-9]+", word) and 1 <= int(word) <= _TOML_MAX:
             return int(word)
         case "number", _:
-            raise SettingError(f"{key} must be a whole number from 1 to {TOML_MAX}")
+            raise SettingError(f"{key} must be a whole number from 1 to {_TOML_MAX}")
         case "list", word if key == "code_suffixes" and not all(
             part.strip().startswith(".") for part in word.split(",") if part.strip()
         ):

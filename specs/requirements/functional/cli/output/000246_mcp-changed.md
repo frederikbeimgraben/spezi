@@ -16,8 +16,7 @@ scope:
 
 # The MCP tools return the list of files
 
-The MCP tools `install`, `new`, `configure` and `remove` must return the list of changed files
-(spec 000077) as plain text, in the same place as the command.
+The MCP tools `install`, `new`, `configure` and `remove` must return the list of changed files (spec 000077) as plain text, in the same place as the command.
 
 Reason: An agent sees what the tool changed.
 

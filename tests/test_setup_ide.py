@@ -156,8 +156,24 @@ class _Cancel(Script):
         raise CancelledError("cancelled; no file changed")
 
 
-def test_code_asks_before_it_writes(project: Path) -> None:
+def _fake_code(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Put a program `code` that does nothing at the start of `PATH`.
+
+    Args:
+        folder: The folder for the program.
+        monkeypatch: The patch of the environment.
+    """
+    program = folder / "code"
+    program.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
+
+
+def test_code_asks_before_it_writes(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A cancel at the question about code --install-extension changes no file (spec 000363)."""
+    _fake_code(tmp_path, monkeypatch)
     with pytest.raises(CancelledError):
         ide.setup(Project.open(project), ide.Editor.CODE, _Cancel([]))
     assert not (project / ".vscode").exists()
@@ -170,3 +186,19 @@ def test_the_folder_has_the_mode_of_a_new_folder(kit: Kit, project: Path) -> Non
     assert _run(kit, project, "setup-ide", "zed", "--raw").code == 0
     mode = stat.S_IMODE((project / ".zed" / "spezi").stat().st_mode)
     assert mode == 0o777 & ~mask
+
+
+def test_code_without_the_program_code_does_not_ask(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without `code` on `PATH`, the command does not ask and shows the command (spec 000335)."""
+    vsix = tmp_path / "spezi.vsix"
+    vsix.write_bytes(b"vsix")
+    monkeypatch.setenv("SPEZI_VSIX", str(vsix))
+    folders = os.environ["PATH"].split(os.pathsep)
+    monkeypatch.setenv(
+        "PATH", os.pathsep.join(f for f in folders if not (Path(f) / "code").exists())
+    )
+    message, hints = ide.setup(Project.open(project), ide.Editor.CODE, _Cancel([]))
+    assert message == "wrote .vscode/spezi/"
+    assert "install the extension: code --install-extension .vscode/spezi/spezi.vsix" in hints

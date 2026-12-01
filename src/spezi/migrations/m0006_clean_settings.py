@@ -15,7 +15,7 @@ from spezi.project import CONFIG_NAME
 
 COMMIT = "710d7ff8f429d8feb1aa93e4e683531403d236b1"
 DESCRIPTION = "remove the comments of the template from spezi.toml"
-TEMPLATE_COMMENTS = frozenset(
+_TEMPLATE_COMMENTS = frozenset(
     (
         '# "C/specs/content/000025" = "The specs of this project are in German."',
         "# .envrc with use flake.",
@@ -96,7 +96,7 @@ def clean(text: str) -> str:
         text: The text.
 
     Returns:
-        The text without the lines of `TEMPLATE_COMMENTS`, also with `(spec <ref>)` in place of
+        The text without the lines of `_TEMPLATE_COMMENTS`, also with `(spec <ref>)` in place of
         `(<ref>)`, without empty lines at the start and with one empty line at most between two
         lines.
     """
@@ -106,7 +106,7 @@ def clean(text: str) -> str:
         "".join(
             line
             for line in text.splitlines(keepends=True)
-            if line.rstrip().replace("(spec ", "(") not in TEMPLATE_COMMENTS
+            if line.rstrip().replace("(spec ", "(") not in _TEMPLATE_COMMENTS
         ).lstrip("\n"),
     )
 

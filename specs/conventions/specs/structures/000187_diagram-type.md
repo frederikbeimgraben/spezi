@@ -14,8 +14,7 @@ scope:
 
 # The first line of the diagram names its type
 
-The first line of the Mermaid block (spec 000034) must name the diagram type of the key
-`diagram`:
+The first line of the Mermaid block (spec 000034) must name the diagram type of the key `diagram`:
 
 | `diagram` | First line | Use |
 | --- | --- | --- |

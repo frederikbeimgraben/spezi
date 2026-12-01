@@ -22,8 +22,7 @@ scope:
 
 # A command writes only the parts that are on
 
-`spezi init`, `spezi update` and `spezi install` must write or replace only the parts whose
-switch is on (spec 000084).
+`spezi init`, `spezi update` and `spezi install` must write or replace only the parts whose switch is on (spec 000084).
 
 Reason: A part that the project turned off does not come back.
 

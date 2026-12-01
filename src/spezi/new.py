@@ -44,7 +44,7 @@ TEMPLATES: Mapping[Kind, str] = {
 
 
 def kind_name(kind: str) -> Kind:
-    """Return the kind name of a kind name or a kind letter.
+    """Return the kind name of a kind name or a kind letter, in upper or lower case.
 
     Args:
         kind: For example `convention` or `C`.
@@ -55,9 +55,11 @@ def kind_name(kind: str) -> Kind:
     Raises:
         NewError: The kind is unknown.
     """
-    found = KINDS_BY_PREFIX.get(kind.upper(), kind)
+    found = KINDS_BY_PREFIX.get(kind.upper(), kind.lower())
     if found not in tuple(Kind):
-        raise _NewError(f"unknown kind {kind!r}; use one of {', '.join(Kind)}")
+        letters = {name: letter for letter, name in KINDS_BY_PREFIX.items()}
+        named = ", ".join(f"{k} ({letters[k]})" for k in Kind if k in letters)
+        raise _NewError(f"unknown kind {kind!r}; use one of {named}")
     return Kind(found)
 
 
@@ -157,14 +159,9 @@ def _fill(
         )
         for line in head.splitlines(keepends=True)
     )
+    paths = "scope:" + "".join(f"\n  - {_scalar(p)}" for p in scope)
     scoped = (
-        re.sub(
-            r"^scope:(?:\n  - .*)*",
-            lambda _: "scope:" + "".join(f"\n  - {_scalar(p)}" for p in scope),
-            filled,
-            count=1,
-            flags=re.MULTILINE,
-        )
+        re.sub(r"^scope:(?:\n  - .*)*", lambda _: paths, filled, count=1, flags=re.MULTILINE)
         if scope
         else filled
     )

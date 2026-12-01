@@ -14,8 +14,7 @@ scope:
 
 # Short title of the format
 
-The rule in one to three sentences: who sends the format, who reads it, and when. Use `must` and
-`must not`.
+The rule in one to three sentences: who sends the format, who reads it, and when. Use `must` and `must not`.
 
 ## Transport
 
@@ -29,8 +28,7 @@ The rule in one to three sentences: who sends the format, who reads it, and when
 
 ## Schema
 
-The body must match `NNNNNN_<name>.schema.json` (JSON Schema 2020-12). A format that is not
-JSON has no schema file and has a table of its parts here.
+The body must match `NNNNNN_<name>.schema.json` (JSON Schema 2020-12). A format that is not JSON has no schema file and has a table of its parts here.
 
 ## Example
 

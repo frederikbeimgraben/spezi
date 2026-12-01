@@ -20,7 +20,7 @@ COMMIT = "6ff756906382eaccb5126ca778b2dc3b7822da55"
 DESCRIPTION = "remove the switches flake and envrc from spezi.toml"
 
 
-def without_switches(text: str) -> str:
+def _without_switches(text: str) -> str:
     """Return the text of `spezi.toml` without the switches `flake` and `envrc`.
 
     Args:
@@ -47,7 +47,7 @@ def project(root: Path) -> None:
     path = root / CONFIG_NAME
     if path.is_file():
         text = path.read_text(encoding="utf-8")
-        new = without_switches(text)
+        new = _without_switches(text)
         if new != text:
             write_text(path, new)
 

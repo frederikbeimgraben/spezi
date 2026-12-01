@@ -46,6 +46,7 @@ from spezi.project import (
     kit_rev,
     kit_source,
     read_config,
+    shown_path,
     user_key,
 )
 from spezi.refs import for_project, replacements, resolve_replaced
@@ -68,7 +69,7 @@ class KitError(SpeziError):
     """A command of the kit cannot finish."""
 
 
-class MissingRefError(KitError):
+class _MissingRefError(KitError):
     """git finds no such ref in a repository (spec 000379).
 
     Attributes:
@@ -102,23 +103,14 @@ def _fetch(tmp: str, repo: str, ref: str, *options: str) -> None:
         *options: More options of `git fetch`.
 
     Raises:
-        MissingRefError: The repository has no such ref.
+        _MissingRefError: The repository has no such ref.
     """
     try:
-        run_command(
-            "git",
-            "-C",
-            tmp,
-            "fetch",
-            "-q",
-            *options,
-            "--end-of-options",
-            f"https://{repo}.git",
-            ref,
-        )
+        url = f"https://{repo}.git"
+        run_command("git", "-C", tmp, "fetch", "-q", *options, "--end-of-options", url, ref)
     except KitError as error:
         if any(m in str(error) for m in _NO_REF):
-            raise MissingRefError(repo, ref) from error
+            raise _MissingRefError(repo, ref) from error
         raise
 
 
@@ -137,7 +129,7 @@ def _ref_hint(command: str) -> Generator[None]:
     """
     try:
         yield
-    except MissingRefError as error:
+    except _MissingRefError as error:
         raise KitError(
             f"{error.repo} has no ref {error.ref!r}; give a tag, a branch or a full commit:"
             f" spezi {command} {error.repo} <ref>"
@@ -186,9 +178,33 @@ def run_command(*args: str, cwd: Path | None = None) -> str:
     try:
         return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError) as error:
-        raise KitError(
-            f"{' '.join(args)} failed: {getattr(error, 'stderr', '') or error}"
-        ) from error
+        text = str(getattr(error, "stderr", "") or error)
+        raise KitError(command_error(args, text)) from error
+
+
+_NO_REMOTE = re.compile(r"could not resolve host|failed to connect|timed out", re.IGNORECASE)
+
+
+def command_error(args: tuple[str, ...], text: str) -> str:
+    """Return the error of a command that failed.
+
+    Args:
+        args: The command and its arguments.
+        text: The error output of the command.
+
+    Returns:
+        For `git ls-remote` without a network problem: the repository does not exist, or git has
+        no access to it. Else the command and its error output.
+    """
+    url = next((a for a in args if a.startswith("https://")), None)
+    match args[:2]:
+        case ("git", "ls-remote") if url and not _NO_REMOTE.search(text):
+            return (
+                f"git cannot read {url}: it does not exist, or git has no access to it;"
+                " fix the name, or give git access to it"
+            )
+        case _:
+            return f"{' '.join(args)} failed: {text}"
 
 
 @contextmanager
@@ -338,6 +354,28 @@ def _version_tags(repo: str) -> tuple[str, ...]:
     return _versions(_tag_commits(repo))
 
 
+def _head(repo: str) -> tuple[str | None, str | None]:
+    """Return the default branch of a repository and its commit.
+
+    Args:
+        repo: The repository as `<host>/<group>/.../<repo>`.
+
+    Returns:
+        The name of the branch and the commit, each None when git does not give it.
+    """
+    with step(f"reading the default branch of {repo}"):
+        head = run_command("git", "ls-remote", "--symref", f"https://{repo}.git", "HEAD")
+    lines = head.splitlines()
+    names = (line.split()[1] for line in lines if line.startswith("ref: "))
+    commits = (
+        line.split()[0]
+        for line in lines
+        if line.endswith("\tHEAD") and not line.startswith("ref: ")
+    )
+    branch = next(names, None)
+    return (None if branch is None else branch.removeprefix("refs/heads/"), next(commits, None))
+
+
 def _default_branch(repo: str) -> str | None:
     """Return the default branch of a repository.
 
@@ -347,16 +385,7 @@ def _default_branch(repo: str) -> str | None:
     Returns:
         The name of the branch, or None.
     """
-    with step(f"reading the default branch of {repo}"):
-        head = run_command("git", "ls-remote", "--symref", f"https://{repo}.git", "HEAD")
-    return next(
-        (
-            line.split()[1].removeprefix("refs/heads/")
-            for line in head.splitlines()
-            if line.startswith("ref: ")
-        ),
-        None,
-    )
+    return _head(repo)[0]
 
 
 def default_ref(repo: str) -> str:
@@ -401,10 +430,31 @@ def choose_ref(ask: Ask, repo: str, proposal: str) -> str:
     choices = (*tags, *((branch,) if branch and branch not in tags else ()), OTHER)
     picked = ask.select(f"Ref of {repo}?", choices, proposal)
     return (
-        ask.text(f"Tag, branch or commit of {repo}?", "", lambda t: None if t else "type a ref")
+        ask.text(f"Tag, branch or commit of {repo}?", "", lambda t: ref_error(repo, t))
         if picked == OTHER
         else picked
     )
+
+
+def ref_error(repo: str, ref: str) -> str | None:
+    """Return why a typed ref of a repository is not valid, or None (spec 000317).
+
+    Args:
+        repo: The repository.
+        ref: The typed ref.
+
+    Returns:
+        The error, or None for a full commit and for a tag or a branch that the repository has.
+    """
+    match ref:
+        case "":
+            return "type a ref"
+        case _ if re.fullmatch(r"[0-9a-f]{40}", ref):
+            return None
+        case _:
+            url = f"https://{repo}.git"
+            found = run_command("git", "ls-remote", "--tags", "--heads", url, ref).strip()
+            return None if found else f"{repo} has no tag or branch {ref!r}; type a full commit"
 
 
 def _newer_tag(repo: str, ref: str) -> bool:
@@ -440,17 +490,26 @@ def checkout(repo: str, ref: str) -> Generator[Path]:
         yield Path(tmp)
 
 
-def known_repositories() -> tuple[Known, ...]:
+def _known_repositories(kit: tuple[Path, str] | None = None) -> tuple[Known, ...]:
     """Read the known repositories from the default branch of the kit (spec 000381).
+
+    Args:
+        kit: A checkout of the kit and its commit, or None. When the default branch is at this
+            commit, the list comes from this checkout, and the kit is not fetched again.
 
     Returns:
         The repositories, sorted by name.
     """
-    with checkout(KIT_REPO, _default_branch(KIT_REPO) or "main") as source:
-        return read_known(source)
+    branch, commit = _head(KIT_REPO)
+    match kit:
+        case (source, at) if at == commit:
+            return read_known(source)
+        case _:
+            with checkout(KIT_REPO, branch or "main") as source:
+                return read_known(source)
 
 
-def normal_include(include: tuple[str, ...]) -> tuple[str, ...]:
+def _normal_include(include: tuple[str, ...]) -> tuple[str, ...]:
     """Return the folders of `include` without a slash at the ends and without nested ones, sorted.
 
     Args:
@@ -848,21 +907,16 @@ def own_ref(project: Project) -> str | None:
         The commit or the ref, or None when the project has no kit entry.
     """
     lock = read_lock(project.root)
-    return next(
-        (
-            ref
-            for name in (KIT_REPO, OLD_KIT_REPO)
-            for ref in (
-                (lock[name].commit if name in lock else None),
-                project.config.upstream.get(name),
-            )
-            if ref
-        ),
-        None,
+    refs = (
+        ref
+        for name in (KIT_REPO, OLD_KIT_REPO)
+        for ref in (lock[name].commit if name in lock else None, project.config.upstream.get(name))
+        if ref
     )
+    return next(refs, None)
 
 
-def check_program(history: History, own: str | None) -> None:
+def check_program(history: History, own: str | None, *, locked: bool = True) -> None:
     """Fail when this program is an older commit of the kit than the kit of the project.
 
     Spec 000375.
@@ -870,6 +924,7 @@ def check_program(history: History, own: str | None) -> None:
     Args:
         history: Returns a clone of the kit with its history.
         own: The kit commit or ref of the project, or None.
+        locked: True when `own` comes from `spezi.lock`, False for the kit of `spezi init`.
 
     Raises:
         KitError: The commit of this program is an ancestor of `own` and not the same commit.
@@ -883,12 +938,12 @@ def check_program(history: History, own: str | None) -> None:
         and not contains(history(), own, rev)
     ):
         raise KitError(
-            f"this program is the kit at {rev}, older than the kit at {own} in spezi.lock;"
-            " load a newer program"
+            f"this program is the kit at {rev}, older than the kit at {own}"
+            f"{' in spezi.lock' if locked else ''}; load a newer program"
         )
 
 
-UNKNOWN_COMMIT = (
+_UNKNOWN_COMMIT = (
     "hint: this program does not know its kit commit; it can take commits that it cannot read"
 )
 
@@ -998,7 +1053,7 @@ def _kit_history_of(history: History, ref: str) -> tuple[str, ...]:
         return ()
 
 
-def limited(repo: str, ref: str, history: History, *, given: bool) -> tuple[str, tuple[str, ...]]:
+def _limited(repo: str, ref: str, history: History, *, given: bool) -> tuple[str, tuple[str, ...]]:
     """Return the newest commit of a ref that this program can read, and the hints.
 
     Spec 000371, 000372, 000373, 000374.
@@ -1018,7 +1073,7 @@ def limited(repo: str, ref: str, history: History, *, given: bool) -> tuple[str,
     """
     rev = kit_rev()
     if rev is None or not contains(history(), rev, rev):
-        return ref, (UNKNOWN_COMMIT,)
+        return ref, (_UNKNOWN_COMMIT,)
     commits = _kit_history_of(history, ref) if repo == KIT_REPO else _history_of(repo, ref)
     if not commits:
         return ref, ()
@@ -1151,13 +1206,27 @@ def _stale_copies(project: Project) -> tuple[str, ...]:
     return tuple(
         repo
         for repo, ref in sorted(project.config.upstream.items())
-        if ref is not None
-        and not (
-            (entry := lock.get(repo)) is not None
-            and entry.ref == ref
-            and entry.include == normal_include(project.config.include.get(repo, ()))
-            and entry.hash == tree_hash(project.upstream_dir / repo)
-        )
+        if ref is not None and not _copy_agrees(project, repo, ref, lock.get(repo))
+    )
+
+
+def _copy_agrees(project: Project, repo: str, ref: str, entry: Locked | None) -> bool:
+    """Tell if the copy of one repository agrees with its entry of `spezi.lock` and `spezi.toml`.
+
+    Args:
+        project: The project.
+        repo: The repository.
+        ref: Its `ref` in `spezi.toml`.
+        entry: Its entry in `spezi.lock`, or None.
+
+    Returns:
+        True when the entry has the ref, the folders and the hash of the copy.
+    """
+    include = _normal_include(project.config.include.get(repo, ()))
+    return (
+        entry is not None
+        and (entry.ref, entry.include) == (ref, include)
+        and entry.hash == tree_hash(project.upstream_dir / repo)
     )
 
 
@@ -1201,7 +1270,7 @@ def _sync_copy(
         The descriptions of the migrations of the copy that ran.
     """
     ref = project.config.upstream[repo] or ""
-    include = normal_include(project.config.include.get(repo, ()))
+    include = _normal_include(project.config.include.get(repo, ()))
     fetch = entry.commit if entry is not None and entry.ref == ref else ref
     commit, done, _ = _fetch_copy(project, repo, fetch, include, history, own, kit_files=False)
     _lock(project, repo, ref, commit, include)
@@ -1403,24 +1472,27 @@ def suffix_choices(
     return tuple((s, s in found) for s in sorted(default | found))
 
 
-def _features_answer(ask: Ask, offered: tuple[str, ...] = FEATURES) -> tuple[str, ...]:
-    """Ask for the parts of the kit until `claude` comes only with `agents` (spec 000084).
+def features_answer(
+    ask: Ask, offered: tuple[str, ...] = FEATURES, on: tuple[str, ...] | None = None
+) -> tuple[str, ...]:
+    """Ask for the parts of the kit until `claude` comes only with `agents` (spec 000084, 000316).
 
     Args:
         ask: The questions.
         offered: The parts to choose from.
+        on: The parts of the last answer, or None for each part on.
 
     Returns:
         The parts that are on.
     """
-    picked = ask.checkbox("Parts of the kit?", tuple((f, True) for f in offered))
+    picked = ask.checkbox("Parts of the kit?", tuple((f, on is None or f in on) for f in offered))
     if "claude" in picked and "agents" not in picked:
         ask.show("claude needs agents: CLAUDE.md imports AGENTS.md")
-        return _features_answer(ask, offered)
+        return features_answer(ask, offered, picked)
     return picked
 
 
-def subfolder_warning(root: Path) -> tuple[str, ...]:
+def _subfolder_warning(root: Path) -> tuple[str, ...]:
     """Return the warning for a project below the root of its git repository (spec 000397).
 
     Args:
@@ -1546,7 +1618,7 @@ def _ask_start(
     """
     for warning in warnings:
         ask.show(warning)
-    features = _features_answer(ask, tuple(f for f in FEATURES if not (warnings and f == "ci")))
+    features = features_answer(ask, tuple(f for f in FEATURES if not (warnings and f == "ci")))
     found = forge or (_forge_answer(root, ask) if "ci" in features else None)
     base = ask.text(
         "Base branch (base_ref)?", _remote_base(root), lambda t: None if t else "type a branch"
@@ -1637,24 +1709,19 @@ def answer_rows(start: Start) -> tuple[tuple[str, str], ...]:
         The rows.
     """
     off = tuple(f for f in FEATURES if f not in start.features)
-    return (
+    features = ", ".join(start.features) + (f" (off: {', '.join(off)})" if off else "")
+    login = f"{start.owner} (git config --local {user_key(start.forge)})"
+    settings = (
         ("forge", start.forge or "-"),
         ("base_ref", start.base_ref),
         ("code_dirs", ", ".join(start.code_dirs) or "-"),
         ("code_suffixes", ", ".join(start.code_suffixes) or "-"),
         ("repo", start.repo or "-"),
-        ("repositories", ", ".join(k.repo for k in start.added) or "-"),
-        (
-            "features",
-            ", ".join(start.features) + (f" (off: {', '.join(off)})" if off else ""),
-        ),
-        *(
-            (("login", f"{start.owner} (git config --local {user_key(start.forge)})"),)
-            if start.owner
-            else ()
-        ),
-        *(("line", f"{_LINE[name][0]} to {name}") for name in start.lines),
     )
+    repositories = ("repositories", ", ".join(k.repo for k in start.added) or "-")
+    lines = tuple(("line", f"{_LINE[name][0]} to {name}") for name in start.lines)
+    logins = (("login", login),) if start.owner else ()
+    return (*settings, repositories, ("features", features), *logins, *lines)
 
 
 def _write_start(root: Path, start: Start) -> None:
@@ -1698,20 +1765,19 @@ def _kept(root: Path, source: Path, start: Start) -> tuple[str, ...]:
     Returns:
         The line `hint: <path> exists; spezi init keeps it` for each such file.
     """
-    files = (
-        *(
-            f"specs/{TEMPLATES}/{p.relative_to(templates(source)).as_posix()}"
-            for p in sorted(templates(source).rglob("*"))
-            if p.is_file()
-        ),
-        *(
-            f".claude/skills/{skill.name}/{p.relative_to(skill).as_posix()}"
-            for skill in (skills(source) if "skills" in start.features else ())
-            for p in sorted(skill.rglob("*"))
-            if p.is_file()
-        ),
-        *(job[1] for job in (ci_file(start.forge, "ci" in start.features),) if job is not None),
+    template_files = (
+        f"specs/{TEMPLATES}/{p.relative_to(templates(source)).as_posix()}"
+        for p in sorted(templates(source).rglob("*"))
+        if p.is_file()
     )
+    skill_files = (
+        f".claude/skills/{skill.name}/{p.relative_to(skill).as_posix()}"
+        for skill in (skills(source) if "skills" in start.features else ())
+        for p in sorted(skill.rglob("*"))
+        if p.is_file()
+    )
+    job = ci_file(start.forge, "ci" in start.features)
+    files = (*template_files, *skill_files, *(() if job is None else (job[1],)))
     servers = cast("dict[str, object]", read_mcp(root / ".mcp.json").get("mcpServers", {}))
     mcp = (".mcp.json",) if "mcp" in start.features and MCP_NAME in servers else ()
     return tuple(
@@ -1753,8 +1819,12 @@ def planned_init(root: Path, forge: Forge | None, ask: Ask | None = None) -> Gen
         The plan, while the checkout of the kit exists.
 
     Raises:
-        KitError: The project has the kit already, or is the kit.
+        KitError: The project has the kit already, is the kit, or is no folder.
     """
+    if not root.is_dir():
+        raise KitError(
+            f"{shown_path(str(root))} is no folder; fix the path, or make the folder first"
+        )
     if root.resolve() == kit_source().resolve():
         raise KitError("the project must not be the kit itself")
     if config_file(root).exists():
@@ -1824,11 +1894,13 @@ def _init_plan(
     """
     source, ref = kit
     commit = run_command("git", "-C", str(source), "rev-parse", "HEAD").strip()
-    check_program(history, commit)
+    check_program(history, commit, locked=False)
     if not templates(source).is_dir():
         raise KitError(f"the kit at {commit} has no templates; it is too old")
-    warnings = subfolder_warning(root)
-    start = _ask_start(root, forge, ask or Proposals(), known_repositories(), warnings)
+    warnings = _subfolder_warning(root)
+    start = _ask_start(
+        root, forge, ask or Proposals(), _known_repositories((source, commit)), warnings
+    )
     check_forge(root, start.forge, "ci" in start.features)
     yield InitPlan(source, ref, commit, start, (*warnings, *_kept(root, source, start)))
 
@@ -1916,7 +1988,7 @@ def _repo_name(repo: str) -> str:
     return KIT_REPO if repo == "kit" else repo.removesuffix(".git")
 
 
-def two_levels(folder: Path) -> tuple[str, ...]:
+def _two_levels(folder: Path) -> tuple[str, ...]:
     """Return the kind folders of a `specs/` folder and their direct folders.
 
     Args:
@@ -1960,7 +2032,7 @@ def folder_choices(
         The folders with their ticks, and the folders that are not in `own`.
     """
     own = tuple(o.strip("/") for o in read_config(source / CONFIG_NAME).own)
-    folders = two_levels(source / "specs")
+    folders = _two_levels(source / "specs")
     plain = frozenset(f for f in folders if not _inside(f, own))
     named = tuple(n.strip("/") for n in now)
     return tuple((f, _inside(f, named) if named else f in plain) for f in folders), plain
@@ -1976,7 +2048,7 @@ def chosen_include(picked: tuple[str, ...], plain: frozenset[str]) -> tuple[str,
     Returns:
         The folders of `include`, or empty for all.
     """
-    return () if frozenset(picked) == plain else normal_include(picked)
+    return () if frozenset(picked) == plain else _normal_include(picked)
 
 
 def _covered(path: str, include: tuple[str, ...]) -> bool:
@@ -2009,63 +2081,97 @@ def _changed_kit_files(
     Returns:
         The local text and the text of the new kit of each changed file.
     """
-    pairs = (
-        *(
-            (
-                project.templates_dir / rel,
-                templates(source) / rel,
-                ("specs/.templates", ".specs/templates"),
-                rel,
-            )
-            for rel in _rel_files(project.templates_dir)
-        ),
-        *(
-            (
-                project.root / ".claude" / "skills" / skill / rel,
-                source / ".claude" / "skills" / skill / rel,
-                (f".claude/skills/{skill}",),
-                rel,
-            )
-            for skill in (
-                s.name for s in sorted((project.root / ".claude" / "skills").glob("spezi-*"))
-            )
-            if project.config.on("skills")
-            for rel in _rel_files(project.root / ".claude" / "skills" / skill)
-        ),
-    )
+    pairs = (*_template_pairs(project, source), *_skill_pairs(project, source))
     replaced = replacements(project.load()[0])
     differs = tuple(
         (local, new, bases, rel)
         for local, new, bases, rel in pairs
-        if local.read_text(encoding="utf-8")
-        != (
-            _project_form(project, local, new.read_text(encoding="utf-8"), replaced)
-            if new.is_file()
-            else None
-        )
+        if local.read_text(encoding="utf-8") != _new_form(project, local, new, replaced)
     )
     if not differs:
         return {}
     with checkout(KIT_REPO, old) as before:
-        olds = {
-            local: _project_form(
-                project, local, (before / base / rel).read_text(encoding="utf-8"), replaced
-            )
+        old_files = (
+            (local, before / base / rel)
             for local, _, bases, rel in differs
             for base in (*bases, *(name for b in bases for name in _old_names(b)))
-            if (before / base / rel).is_file()
+        )
+        olds = {
+            local: _project_form(project, local, path.read_text(encoding="utf-8"), replaced)
+            for local, path in old_files
+            if path.is_file()
         }
         migrated = _migrated(project, history, old, before, olds)
         return {
             local: (
                 local.read_text(encoding="utf-8"),
-                _project_form(project, local, new.read_text(encoding="utf-8"), replaced)
-                if new.is_file()
-                else "",
+                _new_form(project, local, new, replaced) or "",
             )
             for local, new, _, _ in differs
             if local.read_text(encoding="utf-8") not in (olds.get(local), migrated.get(local))
         }
+
+
+type _Pair = tuple[Path, Path, tuple[str, ...], Path]
+"""A file of the project, the file of the new kit, the folders of the file in the kit, the path."""
+
+
+def _template_pairs(project: Project, source: Path) -> tuple[_Pair, ...]:
+    """Return each template of the project with its file in the new kit.
+
+    Args:
+        project: The project.
+        source: The checkout of the new kit.
+
+    Returns:
+        The pairs.
+    """
+    bases = ("specs/.templates", ".specs/templates")
+    return tuple(
+        (project.templates_dir / rel, templates(source) / rel, bases, rel)
+        for rel in _rel_files(project.templates_dir)
+    )
+
+
+def _skill_pairs(project: Project, source: Path) -> tuple[_Pair, ...]:
+    """Return each file of a skill of the kit in the project with its file in the new kit.
+
+    Args:
+        project: The project.
+        source: The checkout of the new kit.
+
+    Returns:
+        The pairs, or nothing when the switch `skills` is off.
+    """
+    folder = project.root / ".claude" / "skills"
+    names = (s.name for s in sorted(folder.glob("spezi-*")) if project.config.on("skills"))
+    kit = source / ".claude" / "skills"
+    return tuple(
+        (folder / name / rel, kit / name / rel, (f".claude/skills/{name}",), rel)
+        for name in names
+        for rel in _rel_files(folder / name)
+    )
+
+
+def _new_form(
+    project: Project, local: Path, new: Path, replaced: Mapping[str, tuple[str, ...]]
+) -> str | None:
+    """Return the text of a file of the new kit in the form of the project.
+
+    Args:
+        project: The project.
+        local: The file of the project.
+        new: The file of the new kit.
+        replaced: The project specs that replace each rule of a copy.
+
+    Returns:
+        The text, or None when the new kit has no such file.
+    """
+    return (
+        _project_form(project, local, new.read_text(encoding="utf-8"), replaced)
+        if new.is_file()
+        else None
+    )
 
 
 def _changed_ci_file(
@@ -2304,16 +2410,16 @@ def _with_new_folders(
         The folders of `include` and the chosen new folders.
     """
     with checkout(repo, old_commit) as before:
-        old = set(two_levels(before / "specs"))
+        old = set(_two_levels(before / "specs"))
     fresh = tuple(
-        f for f in two_levels(source / "specs") if f not in old and not _covered(f, include)
+        f for f in _two_levels(source / "specs") if f not in old and not _covered(f, include)
     )
     added = (
         ask.checkbox(f"New folders of {repo} for include?", tuple((f, False) for f in fresh))
         if fresh
         else ()
     )
-    return normal_include((*include, *added))
+    return _normal_include((*include, *added))
 
 
 def _update_review(
@@ -2374,21 +2480,34 @@ def _update_review(
             risk=f"the new version of {repo} replaces or removes rules that project rules name",
         ):
             raise CancelledError(f"cancelled; the copy of {repo} did not change")
-        keep = (
-            _keep_answers(
-                project,
-                {
-                    **_changed_kit_files(project, source, entry.commit, history),
-                    **_changed_ci_file(project, entry.commit, commit, history),
-                },
-                ask,
-            )
+        changed = (
+            {
+                **_changed_kit_files(project, source, entry.commit, history),
+                **_changed_ci_file(project, entry.commit, commit, history),
+            }
             if repo == KIT_REPO and entry is not None
-            else dict[Path, str]()
+            else {}
         )
+        keep = _keep_answers(project, changed, ask) if changed else dict[Path, str]()
         return _Plan(chosen, keep, transitive if transitive != tuple(sorted(now)) else None)
 
     return review
+
+
+def _migrate_all(project: Project, history: History, own: str) -> tuple[str, ...]:
+    """Run the migrations of the kit on the project and on each copy.
+
+    Args:
+        project: The project.
+        history: Returns a clone of the kit with its history.
+        own: The kit commit of the project.
+
+    Returns:
+        The lines of the migrations.
+    """
+    copies = sorted(Project.open(project.root).copies())
+    in_copies = (d for c in copies for d in migrate_copy(history, project.upstream_dir / c, own))
+    return (*migrate_project(history, project.root, own), *in_copies)
 
 
 def update(
@@ -2427,14 +2546,7 @@ def update(
         own = own_ref(project)
         check_program(history, own)
         migrated = (
-            (
-                *migrate_project(history, project.root, own),
-                *(
-                    d
-                    for other in sorted(Project.open(project.root).copies())
-                    for d in migrate_copy(history, project.upstream_dir / other, own)
-                ),
-            )
+            _migrate_all(project, history, own)
             if name in (None, KIT_REPO) and own is not None
             else ()
         )
@@ -2497,19 +2609,14 @@ def _update_copy(
         or now
         or default_ref(target)
     )
-    include = normal_include(current.config.include.get(target, ()))
+    include = _normal_include(current.config.include.get(target, ()))
     fresh = Project.open(project.root)
     before = read_lock(fresh.root).get(target)
-    fetch, hints = limited(target, wanted_ref, history, given=ref is not None)
+    fetch, hints = _limited(target, wanted_ref, history, given=ref is not None)
+    review = _update_review(fresh, target, wanted_ref, include, questions, history, recursive)
+    kit_files = target == KIT_REPO
     commit, copied, plan = _fetch_copy(
-        fresh,
-        target,
-        fetch,
-        include,
-        history,
-        own,
-        kit_files=target == KIT_REPO,
-        review=_update_review(fresh, target, wanted_ref, include, questions, history, recursive),
+        fresh, target, fetch, include, history, own, kit_files=kit_files, review=review
     )
     chosen = plan.include
     write_repo(fresh, target, wanted_ref, chosen if chosen != include else None, plan.transitive)
@@ -2578,7 +2685,7 @@ def _add_review(
             if not include and choices
             else include
         )
-        chosen = () if not include and frozenset(picked) == plain else normal_include(picked)
+        chosen = () if not include and frozenset(picked) == plain else _normal_include(picked)
         offered = offers(project, repo, read_lock(source))
         transitive = _ask_transitive(ask, repo, offered, recursive)
         skipped = () if recursive or ask.interactive else offered
@@ -2600,7 +2707,7 @@ def _chosen_repo(project: Project, ask: Ask) -> tuple[str, tuple[str, ...]]:
     Raises:
         NoRepoError: There is no terminal.
     """
-    known = known_repositories()
+    known = _known_repositories()
     if not ask.interactive:
         raise NoRepoError(no_repo_text(known))
     labels = {k.label: k for k in known}
@@ -2647,7 +2754,7 @@ def add(
         raise KitError(f"{name} is in spezi.toml; run spezi update {name} <ref>")
     if name == project.config.repo:
         raise KitError(SELF_ERROR.format(name=name))
-    folders = normal_include(include)
+    folders = _normal_include(include)
     wanted = ref or (
         choose_ref(questions, name, default_ref(name))
         if questions.interactive
@@ -2656,17 +2763,11 @@ def add(
     with _ref_hint("add"), lazy_history() as history:
         own = own_ref(project)
         check_program(history, own)
-        fetch, hints = limited(name, wanted, history, given=ref is not None)
+        fetch, hints = _limited(name, wanted, history, given=ref is not None)
+        review = _add_review(project, name, wanted, folders, questions, recursive, proposal)
+        named = tuple(sorted({f.strip("/") for f in include}))
         commit, ran, plan = _fetch_copy(
-            project,
-            name,
-            fetch,
-            folders,
-            history,
-            own,
-            kit_files=False,
-            review=_add_review(project, name, wanted, folders, questions, recursive, proposal),
-            named=tuple(sorted({f.strip("/") for f in include})),
+            project, name, fetch, folders, history, own, kit_files=False, review=review, named=named
         )
     write_repo(project, name, wanted, plan.include, plan.transitive)
     _lock(project, name, wanted, commit, plan.include)

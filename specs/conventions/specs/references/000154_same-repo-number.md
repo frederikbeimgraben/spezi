@@ -15,7 +15,6 @@ scope:
 
 A reference to a rule of the same repository must be only the number, for example `000012`.
 
-Reason: The number is the identity of a rule (spec 000013), so the reference stays the same
-when a rule moves.
+Reason: The number is the identity of a rule (spec 000013), so the reference stays the same when a rule moves.
 
 Test: `spezi check`.

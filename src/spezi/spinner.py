@@ -18,7 +18,7 @@ UNICODE_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇",
 ASCII_FRAMES = ("-", "\\", "|", "/")
 """The frames on a terminal without UTF-8, one each 130 ms."""
 
-DELAY = 0.2
+_DELAY = 0.2
 """The time in seconds before the first frame."""
 
 ERASE = "\r\x1b[2K"
@@ -104,7 +104,7 @@ def _spin(stream: TextIO, text: str, stop: threading.Event) -> None:
         stop: Set when the step ends.
     """
     shown, interval = frames(stream)
-    started = not stop.wait(DELAY)
+    started = not stop.wait(_DELAY)
     turn = cycle(shown)
     while started and not stop.is_set():
         with _SCREEN:

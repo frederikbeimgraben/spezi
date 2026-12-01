@@ -17,8 +17,7 @@ scope:
 
 # spezi update gives one line for each repository
 
-After the answer yes to `Run?` (spec 000350), the message of `spezi update` must have one line
-for each repository, in the order of the update:
+After the answer yes to `Run?` (spec 000350), the message of `spezi update` must have one line for each repository, in the order of the update:
 
 | Case | Line |
 | --- | --- |

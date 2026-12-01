@@ -15,8 +15,7 @@ scope:
 
 # A structure spec has fixed sections
 
-The body of a structure spec must have the `#` title, the rule text and then exactly these `##`
-sections, in this order:
+The body of a structure spec must have the `#` title, the rule text and then exactly these `##` sections, in this order:
 
 | Section | Content |
 | --- | --- |

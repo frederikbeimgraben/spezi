@@ -13,8 +13,7 @@ scope:
 
 # replaced_by lists each rule that replaces the rule
 
-`replaced_by` of a replaced rule must list each rule of the same repository that names it in
-`replaces`, and no other rule.
+`replaced_by` of a replaced rule must list each rule of the same repository that names it in `replaces`, and no other rule.
 
 Reason: A reader of the old rule finds the rule in force.
 

@@ -16,10 +16,8 @@ scope:
 
 # A copy leaves out the hidden folders
 
-The copy (spec 000048) must not hold the hidden folders of the repository, for example
-`specs/.upstream/`.
+The copy (spec 000048) must not hold the hidden folders of the repository, for example `specs/.upstream/`.
 
-Reason: A hidden folder holds files of the kit or copies of a third repository, and no rules of
-the repository.
+Reason: A hidden folder holds files of the kit or copies of a third repository, and no rules of the repository.
 
 Test: `spezi check`.

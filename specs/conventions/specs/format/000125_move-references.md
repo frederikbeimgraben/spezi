@@ -11,7 +11,6 @@ scope:
 
 # A move changes every reference in the same pull request
 
-A pull request that moves a spec file must change every reference to its long form in the same
-pull request.
+A pull request that moves a spec file must change every reference to its long form in the same pull request.
 
 Reason: A long form names the path, and an old path points to nothing.

@@ -20,8 +20,7 @@ scope:
 
 # The text around the block stays
 
-`spezi install` must not change the text before and after the block in `AGENTS.md`
-(spec 000079).
+`spezi install` must not change the text before and after the block in `AGENTS.md` (spec 000079).
 
 Reason: A person writes the other rules for agents in the same file.
 

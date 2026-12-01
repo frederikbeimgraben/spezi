@@ -19,15 +19,10 @@ scope:
 
 # A Markdown file has no rule number outside a reference
 
-In a Markdown file, a rule number must not stand outside `(spec ...)`. These parts are the only
-exceptions: the front matter, the tables that `spezi` writes, and text in backticks or in a code
-block.
+In a Markdown file, a rule number must not stand outside `(spec ...)`. These parts are the only exceptions: the front matter, the tables that `spezi` writes, and text in backticks or in a code block.
 
-A rule number is a number of six digits or a foreign short form (spec 000047). It must name a rule
-of the project or of a copy (spec 000048). A different number of six digits is no rule number. An
-example is an order number.
+A rule number is a number of six digits or a foreign short form (spec 000047). It must name a rule of the project or of a copy (spec 000048). A different number of six digits is no rule number. An example is an order number.
 
 Reason: Each rule number is then a reference that the check can examine (spec 000017).
 
-Test: `spezi check` gives a warning for a rule number outside `(spec ...)`, outside the
-exceptions. A number of six digits that names no rule gives no warning.
+Test: `spezi check` gives a warning for a rule number outside `(spec ...)`, outside the exceptions. A number of six digits that names no rule gives no warning.

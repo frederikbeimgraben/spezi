@@ -18,8 +18,7 @@ scope:
 
 # The list of files comes before the report of the check
 
-The list of changed files (spec 000077) must come after the message and the hints, and before
-the report of `spezi check`. A command without a check must end with the list.
+The list of changed files (spec 000077) must come after the message and the hints, and before the report of `spezi check`. A command without a check must end with the list.
 
 Reason: The report of the check is then at the end.
 

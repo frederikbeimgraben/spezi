@@ -18,11 +18,9 @@ scope:
 
 # The summary of spezi init shows a table of the answers
 
-The summary of `spezi init` before `Run?` (spec 000319) must have three parts. An empty line
-must separate the parts.
+The summary of `spezi init` before `Run?` (spec 000319) must have three parts. An empty line must separate the parts.
 
-The first part is the line `Settings:`. Below it, each answer (spec 000316) has one line. The
-line holds two spaces, the name, and then the value. The values must start in one column.
+The first part is the line `Settings:`. Below it, each answer (spec 000316) has one line. The line holds two spaces, the name, and then the value. The values must start in one column.
 
 | Name | Value |
 | --- | --- |
@@ -36,10 +34,7 @@ line holds two spaces, the name, and then the value. The values must start in on
 | `login` | Only with a login: the login and `(git config --local <key>)` |
 | `line` | One line for each file that gets its missing line: `<line> to <file>` |
 
-The second part has one line for each copy below `specs/.upstream/`. The line for the kit and for
-each chosen repository is `<repo>: <ref> (<commit>), <count> rules`. The line for a transitive
-upstream is `<repo>: <commit>, <count> rules via <direct>`. `<commit>` is the first 12 characters of
-the commit. `<count>` is the number of rules in the copy.
+The second part has one line for each copy below `specs/.upstream/`. The line for the kit and for each chosen repository is `<repo>: <ref> (<commit>), <count> rules`. The line for a transitive upstream is `<repo>: <commit>, <count> rules via <direct>`. `<commit>` is the first 12 characters of the commit. `<count>` is the number of rules in the copy.
 
 The third part is the list of the changed files (spec 000353).
 

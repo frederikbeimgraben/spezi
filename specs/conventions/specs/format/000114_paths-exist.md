@@ -16,8 +16,7 @@ scope:
 
 # Each path of the front matter exists
 
-Each path in `tests`, `implementation` and `scope` must exist, as a path from the repository
-root.
+Each path in `tests`, `implementation` and `scope` must exist, as a path from the repository root.
 
 Reason: A path that does not exist points the reader to nothing.
 

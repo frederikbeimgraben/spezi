@@ -18,9 +18,7 @@ scope:
 
 # spezi init asks Run? before the copy
 
-Before the copy, `spezi init` must show a summary (spec 000320) and ask `Run?`, with the
-proposal yes. When the user answers no, or cancels, the command stops with an error before it
-changes a file. `spezi update` and `spezi add` ask `Run?` one time (spec 000350).
+Before the copy, `spezi init` must show a summary (spec 000320) and ask `Run?`, with the proposal yes. When the user answers no, or cancels, the command stops with an error before it changes a file. `spezi update` and `spezi add` ask `Run?` one time (spec 000350).
 
 Reason: The person sees the change before it happens.
 

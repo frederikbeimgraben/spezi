@@ -14,9 +14,7 @@ scope:
 
 # A JSON format has a JSON Schema file beside its spec
 
-A protocol spec with the media type `application/json` or a `+json` media type must have a
-schema file beside it. The schema file has the name of the spec file with `.schema.json` instead
-of `.md`.
+A protocol spec with the media type `application/json` or a `+json` media type must have a schema file beside it. The schema file has the name of the spec file with `.schema.json` instead of `.md`.
 
 Reason: The schema exists before the code (spec 000002).
 

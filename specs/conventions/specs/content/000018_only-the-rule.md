@@ -13,7 +13,6 @@ scope:
 
 # A spec contains only the rule
 
-A spec must contain only the rule. It must not contain introductions, summaries, overviews or
-filler text.
+A spec must contain only the rule. It must not contain introductions, summaries, overviews or filler text.
 
 Reason: A reader must find the rule at once.

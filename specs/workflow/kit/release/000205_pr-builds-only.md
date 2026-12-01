@@ -14,10 +14,8 @@ scope:
 
 # A pull request builds and tests the release
 
-Each pull request must run the release workflow (spec 000091) without the jobs `tests`, `pypi`
-and `github`.
+Each pull request must run the release workflow (spec 000091) without the jobs `tests`, `pypi` and `github`.
 
-Reason: A pull request shows that the release builds, and it publishes nothing. The workflow
-`spezi.yml` runs the tests of a pull request.
+Reason: A pull request shows that the release builds, and it publishes nothing. The workflow `spezi.yml` runs the tests of a pull request.
 
 Test: `.github/workflows/release.yml`.

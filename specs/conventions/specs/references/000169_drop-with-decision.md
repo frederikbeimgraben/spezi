@@ -13,8 +13,7 @@ scope:
 
 # A decision spec drops a rule of a copy
 
-A rule of a copy that the project drops without a new rule must be in `replaces` of a decision
-spec (spec 000042).
+A rule of a copy that the project drops without a new rule must be in `replaces` of a decision spec (spec 000042).
 
 Reason: The decision spec holds the reason for the drop.
 

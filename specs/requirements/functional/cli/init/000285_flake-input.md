@@ -19,10 +19,7 @@ scope:
 
 # The flake input spezi names the commit of the lock
 
-The input of the kit in the hint of `spezi init` (spec 000370) must be the line
-`inputs.spezi.url = "github:frederikbeimgraben/spezi/<commit>";`, with the commit of
-`spezi.lock`. The line must be below the comment
-`# The spezi command of the kit. The ref must be the commit in spezi.lock.`.
+The input of the kit in the hint of `spezi init` (spec 000370) must be the line `inputs.spezi.url = "github:frederikbeimgraben/spezi/<commit>";`, with the commit of `spezi.lock`. The line must be below the comment `# The spezi command of the kit. The ref must be the commit in spezi.lock.`.
 
 Reason: The program of the devShell is the kit of the copy.
 

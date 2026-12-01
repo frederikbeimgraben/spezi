@@ -18,9 +18,7 @@ scope:
 
 # The language server shows each finding of the check
 
-The language server (spec 000088) must show each error of `spezi check` (spec 000065) as a
-diagnostic with the severity error, at the line of the error. It must show each warning
-(spec 000093) in the same way, with the severity warning.
+The language server (spec 000088) must show each error of `spezi check` (spec 000065) as a diagnostic with the severity error, at the line of the error. It must show each warning (spec 000093) in the same way, with the severity warning.
 
 Reason: The editor shows the errors and the warnings with their own color.
 

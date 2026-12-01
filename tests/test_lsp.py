@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import sys
-from collections.abc import AsyncGenerator, Callable, Coroutine
+import time
+from collections.abc import AsyncGenerator, Callable, Coroutine, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Protocol, cast
@@ -14,6 +15,8 @@ from conftest import Kit, write_rule
 from lsprotocol import types
 from pygls.exceptions import JsonRpcException
 from pygls.lsp.client import LanguageClient
+
+from spezi import lsp
 
 type Seen = dict[str, list[types.Diagnostic]]
 
@@ -429,3 +432,64 @@ def test_the_server_gives_the_version_of_the_package() -> None:
     from spezi.version import package_version
 
     assert lsp.server.version == package_version()
+
+
+def test_a_hover_on_a_file_that_cannot_be_read_gets_no_rule(kit: Kit, project: Path) -> None:
+    """A hover on a missing file or a file that is no UTF-8 gets None, not an error."""
+    path = _rule(project, "000100", "short-names", "A name must be short.")
+    assert kit.run(project, "install", "--raw").code == 0
+    broken = path.with_name("000101_broken.md")
+    broken.write_bytes(b"\xff\xfe(spec 000100)\n")
+
+    async def test() -> None:
+        async with _session(kit, project) as (client, _):
+            for file in (path.with_name("000102_missing.md"), broken):
+                hover = await client.text_document_hover_async(
+                    types.HoverParams(
+                        text_document=types.TextDocumentIdentifier(uri=file.resolve().as_uri()),
+                        position=types.Position(line=0, character=3),
+                    )
+                )
+                assert hover is None
+
+    _run(test())
+
+
+def test_a_check_of_the_project_does_not_hold_other_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A check runs in a thread, and other requests get their answer first (spec 000324)."""
+
+    def slow(root: Path | None, texts: Mapping[Path, str]) -> dict[Path, tuple[object, ...]]:
+        """Check slowly.
+
+        Args:
+            root: The root of the project.
+            texts: The changed texts.
+
+        Returns:
+            No diagnostics.
+        """
+        del root, texts
+        time.sleep(0.5)
+        return {}
+
+    monkeypatch.setattr(lsp, "_found", slow)
+    order: list[str] = []
+
+    async def answer() -> None:
+        """Answer a request while the check runs."""
+        await asyncio.sleep(0.05)
+        order.append("answer")
+
+    async def check() -> None:
+        """Run the check."""
+        await lsp.checked(None, {})
+        order.append("check")
+
+    async def test() -> None:
+        """Run the check and the answer together."""
+        await asyncio.gather(check(), answer())
+
+    _run(test())
+    assert order == ["answer", "check"]

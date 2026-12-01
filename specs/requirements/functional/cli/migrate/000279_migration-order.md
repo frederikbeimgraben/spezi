@@ -18,10 +18,7 @@ scope:
 
 # A command runs each migration that a ref does not hold
 
-A kit ref holds a migration (spec 000081) when its commit is the commit of the migration or a
-later commit on the same history (`git merge-base --is-ancestor`). `spezi update`, `spezi add`
-and `spezi install` must run each migration that a ref does not hold, oldest first, before they
-copy:
+A kit ref holds a migration (spec 000081) when its commit is the commit of the migration or a later commit on the same history (`git merge-base --is-ancestor`). `spezi update`, `spezi add` and `spezi install` must run each migration that a ref does not hold, oldest first, before they copy:
 
 | Target | Ref |
 | --- | --- |

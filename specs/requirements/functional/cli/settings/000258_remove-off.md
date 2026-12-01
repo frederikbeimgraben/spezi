@@ -22,8 +22,7 @@ scope:
 
 # spezi install removes the parts that are off
 
-`spezi install` must remove each part whose switch is off, as the table of the switches tells
-(spec 000084).
+`spezi install` must remove each part whose switch is off, as the table of the switches tells (spec 000084).
 
 Reason: A switch that goes off takes the part out of the project.
 

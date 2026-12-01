@@ -26,9 +26,6 @@ For each repository of `transitive` (spec 000092), these rules must apply:
 | The repository has its own table in `spezi.toml`. | No copy from `transitive`. The direct table wins. |
 | Else | A copy below `specs/.upstream/<repo>/` (spec 000048), at the `commit` that the `spezi.lock` of the direct upstream names for it, with its `include` from that entry. |
 
-Reason: `repo` stops a cycle, for example when two repositories copy the rules of each other. The
-commit of the `spezi.lock` of the upstream is the commit that the upstream checked its rules
-against.
+Reason: `repo` stops a cycle, for example when two repositories copy the rules of each other. The commit of the `spezi.lock` of the upstream is the commit that the upstream checked its rules against.
 
-Test: `spezi check` checks that each repository of `transitive` has a copy, or that the table
-skips it. The check uses no network.
+Test: `spezi check` checks that each repository of `transitive` has a copy, or that the table skips it. The check uses no network.

@@ -19,8 +19,7 @@ scope:
 
 # spezi install stops for a broken .mcp.json
 
-`spezi install` must stop with an error that names `.mcp.json` and keep `.mcp.json` as it is in
-these cases:
+`spezi install` must stop with an error that names `.mcp.json` and keep `.mcp.json` as it is in these cases:
 
 - `.mcp.json` is no valid JSON.
 - `.mcp.json` is not a JSON object.

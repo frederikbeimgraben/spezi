@@ -26,15 +26,17 @@ def project(root: Path) -> None:
     """
     config = read_config(root / OLD_CONFIG_NAME)
     copies = root / "specs" / UPSTREAM
-    entries = {
-        repo: Locked(
-            ref,
-            ref,
-            tuple(f.strip("/") for f in config.include.get(repo, ())),
-            tree_hash(copies / repo),
-        )
+    pinned = (
+        (repo, ref)
         for repo, ref in config.upstream.items()
         if ref and re.fullmatch(r"[0-9a-f]{40}", ref) and (copies / repo).is_dir()
+    )
+    include = {
+        repo: tuple(f.strip("/") for f in folders) for repo, folders in config.include.items()
+    }
+    entries = {
+        repo: Locked(ref, ref, include.get(repo, ()), tree_hash(copies / repo))
+        for repo, ref in pinned
     }
     if entries and not (root / OLD_LOCK_NAME).exists():
         write_text(root / OLD_LOCK_NAME, lock_text(entries))

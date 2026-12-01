@@ -16,8 +16,7 @@ scope:
 
 # spezi new needs a scope that exists
 
-`spezi new` must get one `--scope` for each path. Each path must exist. Without a scope, or when a
-scope path does not exist, the command must stop with an error and write no file.
+`spezi new` must get one `--scope` for each path. Each path must exist. Without a scope, or when a scope path does not exist, the command must stop with an error and write no file.
 
 Reason: Each spec controls a part of the project that exists (spec 000009).
 

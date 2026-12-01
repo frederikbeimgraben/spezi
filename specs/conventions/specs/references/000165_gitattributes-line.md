@@ -18,10 +18,8 @@ scope:
 
 # gitattributes keeps the line ends of the copies
 
-When `specs/.upstream/` holds a copy, `.gitattributes` in the root of the project must hold the line
-`specs/.upstream/** -text`.
+When `specs/.upstream/` holds a copy, `.gitattributes` in the root of the project must hold the line `specs/.upstream/** -text`.
 
-Reason: Git on Windows can change the line ends of a file at checkout. The line stops this, so
-the copy keeps the bytes of its hash.
+Reason: Git on Windows can change the line ends of a file at checkout. The line stops this, so the copy keeps the bytes of its hash.
 
 Test: When `specs/.upstream/` holds a copy, `spezi check` checks that `.gitattributes` holds the line.

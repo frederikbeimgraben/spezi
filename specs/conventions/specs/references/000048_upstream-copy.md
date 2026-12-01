@@ -18,10 +18,8 @@ scope:
 
 # The rules of a different repository are an unchanged copy
 
-The rules of a different repository must be a copy of its `specs/` folder below
-`specs/.upstream/<host>/<group>/.../<repo>/`.
+The rules of a different repository must be a copy of its `specs/` folder below `specs/.upstream/<host>/<group>/.../<repo>/`.
 
 Reason: The copy lets an agent and the check read the rules without a network.
 
-Test: `spezi check` checks that each repository of `spezi.toml` has a copy, and that each copy
-has a repository in `spezi.toml` or in a list `transitive` (spec 000092).
+Test: `spezi check` checks that each repository of `spezi.toml` has a copy, and that each copy has a repository in `spezi.toml` or in a list `transitive` (spec 000092).

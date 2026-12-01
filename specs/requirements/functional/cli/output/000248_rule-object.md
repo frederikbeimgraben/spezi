@@ -16,8 +16,7 @@ scope:
 
 # A rule object has five keys
 
-A rule object of the JSON output (spec 000080) must hold `kind` (the kind letter), `id` (the short
-form (spec 000047)), `status`, `title` and `path`.
+A rule object of the JSON output (spec 000080) must hold `kind` (the kind letter), `id` (the short form (spec 000047)), `status`, `title` and `path`.
 
 Reason: A script finds each part of a rule without parsing.
 

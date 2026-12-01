@@ -16,11 +16,8 @@ scope:
 
 # A message names its rule at the end
 
-An error or a warning of `spezi` that names a rule must name it at the end, in parentheses
-(spec 000403). An example is `file name has the wrong form (000016)`. The message must not name
-the rule in a different place.
+An error or a warning of `spezi` that names a rule must name it at the end, in parentheses (spec 000403). An example is `file name has the wrong form (000016)`. The message must not name the rule in a different place.
 
-Reason: A person finds the rule in each message at the same place. The key `rule` of the JSON
-output (spec 000249) then holds the rule of each message.
+Reason: A person finds the rule in each message at the same place. The key `rule` of the JSON output (spec 000249) then holds the rule of each message.
 
 Test: `tests/test_json.py`.

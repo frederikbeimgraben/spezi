@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import Kit
+from conftest import Kit, write_rule
 
 SHORT = "github.com/frederikbeimgraben/spezi:000001"
 PATH = (
@@ -24,7 +24,7 @@ def test_resolve_and_show_stop_for_a_long_form(kit: Kit, project: Path) -> None:
     for command in ("resolve", "show"):
         result = kit.run(project, command, long, "--raw")
         assert result.code == 1
-        assert f"{long} names no rule" in result.err
+        assert f"{long!r} names no rule" in result.err
 
 
 def test_resolve_stops_for_an_unknown_id(kit: Kit, project: Path) -> None:
@@ -67,7 +67,15 @@ def test_list_filters_by_kind(kit: Kit, project: Path) -> None:
     assert all(line.startswith("A\t") for line in by_letter.splitlines())
     unknown = kit.run(project, "list", "nothing", "--raw")
     assert unknown.code == 1
-    assert "unknown kind" in unknown.err
+    assert "unknown kind 'nothing'; use one of functional (F), non-functional (NF)," in unknown.err
+
+
+def test_list_takes_the_kind_in_each_case(kit: Kit, project: Path) -> None:
+    """`spezi list` takes a kind name and a kind letter in upper or lower case (spec 000227)."""
+    agents = kit.run(project, "list", "agent", "--raw").out
+    assert agents
+    assert kit.run(project, "list", "Agent", "--raw").out == agents
+    assert kit.run(project, "list", "a", "--raw").out == agents
 
 
 def test_search_ignores_the_case(kit: Kit, project: Path) -> None:
@@ -76,3 +84,27 @@ def test_search_ignores_the_case(kit: Kit, project: Path) -> None:
     lower = kit.run(project, "search", "assumption", "--raw").out
     assert upper == lower
     assert "000044" in upper
+
+
+def test_show_names_a_file_that_is_no_rule(kit: Kit, project: Path) -> None:
+    """A file with the number that is no readable rule gets a hint (spec 000071)."""
+    folder = project / "specs/agents/work/ask"
+    folder.mkdir(parents=True)
+    (folder / "000101_ask.md").write_text("no front matter\n", encoding="utf-8")
+    result = kit.run(project, "show", "000101", "--raw")
+    assert result.code == 1
+    assert (
+        "'000101' names no rule; specs/agents/work/ask/000101_ask.md has its number, but it is no"
+        " rule that can be read; run spezi check"
+    ) in result.err
+
+
+def test_resolve_takes_the_name_of_the_project_itself(kit: Kit, project: Path) -> None:
+    """A short form with `repo` of `spezi.toml` names a rule of the project (spec 000070)."""
+    settings = project / "spezi.toml"
+    text = settings.read_text(encoding="utf-8")
+    settings.write_text('repo = "example.com/me/self"\n' + text, encoding="utf-8")
+    write_rule(project, "agents/work/ask", "000101", "ask", "Ask", "agent", "An agent must ask.")
+    result = kit.run(project, "resolve", "example.com/me/self:000101", "--raw")
+    assert result.code == 0, result.err
+    assert result.out.startswith("specs/agents/work/ask/000101_")

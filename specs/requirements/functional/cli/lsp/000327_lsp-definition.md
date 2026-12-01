@@ -17,8 +17,7 @@ scope:
 
 # The definition opens the spec
 
-On a reference (spec 000325), the language server must give a definition. The
-definition is the first line of the file of the rule.
+On a reference (spec 000325), the language server must give a definition. The definition is the first line of the file of the rule.
 
 Reason: The person opens the rule with one key.
 

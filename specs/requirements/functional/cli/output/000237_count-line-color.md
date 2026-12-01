@@ -16,8 +16,7 @@ scope:
 
 # The color of the count line tells the result
 
-On a terminal, the count line of `spezi check` (spec 000214) must be green without
-errors and warnings, yellow with only warnings, else red.
+On a terminal, the count line of `spezi check` (spec 000214) must be green without errors and warnings, yellow with only warnings, else red.
 
 Reason: A person sees the result without reading the numbers.
 

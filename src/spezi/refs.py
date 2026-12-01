@@ -176,17 +176,20 @@ def kit_form(text: str) -> str:
     Returns:
         The text for a project.
     """
-    return SPEC_REF.sub(
-        lambda m: (
-            "(spec "
-            + ", ".join(
-                part if ":" in part or not ITEM.fullmatch(part) else f"{KIT_REPO}:{part}"
-                for part, _ in _parts(m[1], 0)
-            )
-            + ")"
-        ),
-        text,
-    )
+    return SPEC_REF.sub(lambda m: f"(spec {', '.join(map(_foreign, _parts(m[1], 0)))})", text)
+
+
+def _foreign(part: tuple[str, int]) -> str:
+    """Return one item of a reference of the kit in the foreign short form.
+
+    Args:
+        part: The item and its place.
+
+    Returns:
+        The item with the name of the kit, or the same item when it names a different repository.
+    """
+    item = part[0]
+    return item if ":" in item or not ITEM.fullmatch(item) else f"{KIT_REPO}:{item}"
 
 
 def for_project(upstream: Collection[str], text: str) -> str:
@@ -237,18 +240,22 @@ def resolve_replaced(text: str, replaced: Mapping[str, tuple[str, ...]]) -> str:
     Returns:
         The text with the changed references.
     """
-    return SPEC_REF.sub(
-        lambda m: (
-            "(spec "
-            + ", ".join(
-                sorted({n for part, _ in _parts(m[1], 0) for n in replaced.get(part, (part,))})
-            )
-            + ")"
-            if any(part in replaced for part, _ in _parts(m[1], 0))
-            else m[0]
-        ),
-        text,
-    )
+    return SPEC_REF.sub(lambda m: _replaced_items(m, replaced), text)
+
+
+def _replaced_items(match: re.Match[str], replaced: Mapping[str, tuple[str, ...]]) -> str:
+    """Return one reference with the project specs in place of the replaced rules.
+
+    Args:
+        match: The reference.
+        replaced: The project specs that replace each rule.
+
+    Returns:
+        The new reference, or the same reference without a replaced rule.
+    """
+    items = tuple(part for part, _ in _parts(match[1], 0))
+    named = sorted({n for part in items for n in replaced.get(part, (part,))})
+    return f"(spec {', '.join(named)})" if any(p in replaced for p in items) else match[0]
 
 
 NO_GIT = "git not found; checked all Markdown files"

@@ -19,8 +19,7 @@ scope:
 
 # A message names a rule that the project can read
 
-An error or a warning of spezi can name a rule of the kit in parentheses, for example
-`(000009)`. spezi must write this rule in the form of this table:
+An error or a warning of spezi can name a rule of the kit in parentheses, for example `(000009)`. spezi must write this rule in the form of this table:
 
 | Project | Rule in the copy of the kit (spec 000048) | Form |
 | --- | --- | --- |
@@ -28,8 +27,7 @@ An error or a warning of spezi can name a rule of the kit in parentheses, for ex
 | A different project | Yes | The short form of a different repository (spec 000047), for example `(github.com/frederikbeimgraben/spezi:000009)`. |
 | A different project | No | No rule. The message has no parentheses. |
 
-In a different project, a warning of the STE check (spec 000093) names a different rule of the
-kit: the rule for ASD-STE100 (spec 000025). It uses the form of the table.
+In a different project, a warning of the STE check (spec 000093) names a different rule of the kit: the rule for ASD-STE100 (spec 000025). It uses the form of the table.
 
 `spezi show` with this form shows the rule in each project (spec 000071).
 

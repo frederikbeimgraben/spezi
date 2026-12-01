@@ -21,8 +21,7 @@ scope:
 
 # spezi.toml holds the settings of the spezi command
 
-`spezi` must read its settings from `spezi.toml` in the root of the project. Each key is
-optional and must have this type and default:
+`spezi` must read its settings from `spezi.toml` in the root of the project. Each key is optional and must have this type and default:
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |

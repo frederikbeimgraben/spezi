@@ -18,7 +18,6 @@ scope:
 
 A person or an agent must not change a file of a copy (spec 000048).
 
-Reason: The next `spezi install` or `spezi update` removes the change. The hash in `spezi.lock`
-shows it (spec 000082).
+Reason: The next `spezi install` or `spezi update` removes the change. The hash in `spezi.lock` shows it (spec 000082).
 
 Test: `spezi check` fails when the hash of a copy is not the hash in `spezi.lock`.

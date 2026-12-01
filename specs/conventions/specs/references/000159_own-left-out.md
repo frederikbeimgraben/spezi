@@ -20,8 +20,7 @@ scope:
 
 # A copy leaves out the own folders of its repository
 
-When the `spezi.toml` of the repository has `own`, the copy (spec 000048) must not
-hold the folders below `specs/` that `own` names. An example is `own = ["requirements/"]`.
+When the `spezi.toml` of the repository has `own`, the copy (spec 000048) must not hold the folders below `specs/` that `own` names. An example is `own = ["requirements/"]`.
 
 Reason: These folders hold the rules that apply only to the repository itself.
 

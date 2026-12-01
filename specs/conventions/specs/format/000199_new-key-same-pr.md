@@ -14,8 +14,7 @@ scope:
 
 # A new key of the front matter changes the model in the same pull request
 
-A pull request with a new key of the front matter must also change the spec model
-(spec 000040). It must also change the rule of the front matter (spec 000009).
+A pull request with a new key of the front matter must also change the spec model (spec 000040). It must also change the rule of the front matter (spec 000009).
 
 Reason: The model, the rule and the code then agree after each merge.
 

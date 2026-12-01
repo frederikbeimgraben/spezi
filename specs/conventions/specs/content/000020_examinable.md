@@ -13,7 +13,6 @@ scope:
 
 # A rule can be examined
 
-A rule must let a person or a test decide if the code obeys it. The rule uses numbers, names,
-states, status codes and paths for this.
+A rule must let a person or a test decide if the code obeys it. The rule uses numbers, names, states, status codes and paths for this.
 
 Reason: A rule that nobody can examine is an opinion.

@@ -18,11 +18,8 @@ scope:
 
 # Five commands end with the steps of spezi install
 
-`spezi init`, `spezi update`, `spezi add`, `spezi configure` and `spezi remove` must end with the
-steps of `spezi install` (spec 000083). For `spezi configure`, this is after it writes
-`spezi.toml`.
+`spezi init`, `spezi update`, `spezi add`, `spezi configure` and `spezi remove` must end with the steps of `spezi install` (spec 000083). For `spezi configure`, this is after it writes `spezi.toml`.
 
-Reason: Each command leaves the project in the state of its settings. New rules can show errors,
-and the index shows the new rules.
+Reason: Each command leaves the project in the state of its settings. New rules can show errors, and the index shows the new rules.
 
 Test: `tests/test_kit.py`.

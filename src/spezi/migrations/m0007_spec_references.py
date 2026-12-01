@@ -26,18 +26,18 @@ COMMIT = "6bbce6f83d3451c3d3b34ecb35296eb43aeaea1a"
 DESCRIPTION = "write each reference to a rule as (spec <ref>)"
 
 RULE = rf"(?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9/-]+/)?{NUMBER}"
-OLD = rf"§ ?{RULE}(?![0-9])"
-BARE = rf"(?<![\w/.:§-]){RULE}(?![\w-])"
-JOIN = r"(?:, | to )"
-OLD_GROUP = re.compile(rf"\(({OLD}(?:{JOIN}{OLD})*)\)")
-OLD_SINGLE = re.compile(rf"§ ?({RULE})(?![0-9])")
-BARE_GROUP = re.compile(rf"\(({BARE}(?:{JOIN}{BARE})*)\)")
-BARE_SINGLE = re.compile(rf"({BARE})")
+_OLD = rf"§ ?{RULE}(?![0-9])"
+_BARE = rf"(?<![\w/.:§-]){RULE}(?![\w-])"
+_JOIN = r"(?:, | to )"
+_OLD_GROUP = re.compile(rf"\(({_OLD}(?:{_JOIN}{_OLD})*)\)")
+_OLD_SINGLE = re.compile(rf"§ ?({RULE})(?![0-9])")
+_BARE_GROUP = re.compile(rf"\(({_BARE}(?:{_JOIN}{_BARE})*)\)")
+_BARE_SINGLE = re.compile(rf"({_BARE})")
 type Change = Callable[[re.Match[str]], str]
 
-RANGE = re.compile(rf"({RULE}) to ({RULE})")
-PLAIN = re.compile(rf"{NUMBER}")
-FILE_NUMBER = re.compile(rf"^({NUMBER})_")
+_RANGE = re.compile(rf"({RULE}) to ({RULE})")
+_PLAIN = re.compile(rf"{NUMBER}")
+_FILE_NUMBER = re.compile(rf"^({NUMBER})_")
 HEADING = re.compile(r"^# .*$", re.MULTILINE)
 
 
@@ -67,7 +67,7 @@ def _list(inner: str) -> str:
     Returns:
         The reference.
     """
-    return f"(spec {RANGE.sub(_expand, inner.replace('§ ', '').replace('§', ''))})"
+    return f"(spec {_RANGE.sub(_expand, inner.replace('§ ', '').replace('§', ''))})"
 
 
 def code_references(text: str) -> str:
@@ -79,7 +79,7 @@ def code_references(text: str) -> str:
     Returns:
         The new text.
     """
-    return OLD_SINGLE.sub(lambda m: f"(spec {m[1]})", OLD_GROUP.sub(lambda m: _list(m[1]), text))
+    return _OLD_SINGLE.sub(lambda m: f"(spec {m[1]})", _OLD_GROUP.sub(lambda m: _list(m[1]), text))
 
 
 def _rule(rel: str) -> bool:
@@ -105,7 +105,7 @@ def _known(refs: str, known: frozenset[str]) -> bool:
         True when each item with no repository and no kind path is in `known`.
     """
     return all(
-        item.strip() in known for item in re.split(JOIN, refs) if PLAIN.fullmatch(item.strip())
+        item.strip() in known for item in re.split(_JOIN, refs) if _PLAIN.fullmatch(item.strip())
     )
 
 
@@ -119,7 +119,7 @@ def _numbers(folder: Path) -> frozenset[str]:
         The numbers of the file names `<number>_<name>.md`.
     """
     return frozenset(
-        m[1] for p in folder.rglob("*.md") if p.is_file() and (m := FILE_NUMBER.match(p.name))
+        m[1] for p in folder.rglob("*.md") if p.is_file() and (m := _FILE_NUMBER.match(p.name))
     )
 
 
@@ -161,17 +161,26 @@ def _singles(text: str, rel: str, known: frozenset[str]) -> str:
     Returns:
         The new text.
     """
-    kept = tuple((m.start(), m.end()) for m in BARE_GROUP.finditer(text) if not _known(m[1], known))
-    return _step(
-        text,
-        rel,
-        BARE_SINGLE,
-        lambda m: (
-            f"(spec {m[1]})"
-            if _known(m[1], known) and not any(s <= m.start() < e for s, e in kept)
-            else m[0]
-        ),
+    kept = tuple(
+        (m.start(), m.end()) for m in _BARE_GROUP.finditer(text) if not _known(m[1], known)
     )
+    return _step(
+        text, rel, _BARE_SINGLE, lambda m: f"(spec {m[1]})" if _free(m, known, kept) else m[0]
+    )
+
+
+def _free(match: re.Match[str], known: frozenset[str], kept: tuple[tuple[int, int], ...]) -> bool:
+    """Tell if a bare number names a known rule and is not in a list that stays.
+
+    Args:
+        match: The bare number.
+        known: The numbers of the rules of the project and of its copies.
+        kept: The start and the end of each list that stays.
+
+    Returns:
+        True when the number becomes `(spec <ref>)`.
+    """
+    return _known(match[1], known) and not any(s <= match.start() < e for s, e in kept)
 
 
 def markdown_references(text: str, rel: str, known: frozenset[str]) -> str:
@@ -186,9 +195,9 @@ def markdown_references(text: str, rel: str, known: frozenset[str]) -> str:
         The new text.
     """
     steps: tuple[tuple[re.Pattern[str], Change], ...] = (
-        (OLD_GROUP, lambda m: _list(m[1])),
-        (OLD_SINGLE, lambda m: f"(spec {m[1]})"),
-        (BARE_GROUP, lambda m: _list(m[1]) if _known(m[1], known) else m[0]),
+        (_OLD_GROUP, lambda m: _list(m[1])),
+        (_OLD_SINGLE, lambda m: f"(spec {m[1]})"),
+        (_BARE_GROUP, lambda m: _list(m[1]) if _known(m[1], known) else m[0]),
     )
     return _singles(reduce(lambda done, step: _step(done, rel, *step), steps, text), rel, known)
 
@@ -257,18 +266,12 @@ def project(root: Path) -> None:
         for p in sorted(specs.rglob("*.md"))
         if p.is_file() and not hidden(p.relative_to(specs))
     )
-    texts = tuple(
-        dict.fromkeys(
-            (
-                *rules,
-                *(
-                    rel
-                    for rel in markdown_files(root, new=True)
-                    if not rel.startswith("specs/") or not hidden(Path(rel).relative_to("specs"))
-                ),
-            )
-        )
+    others = (
+        rel
+        for rel in markdown_files(root, new=True)
+        if not rel.startswith("specs/") or not hidden(Path(rel).relative_to("specs"))
     )
+    texts = tuple(dict.fromkeys((*rules, *others)))
     skills = tuple(sorted((root / ".claude" / "skills").glob("spezi-*/**/*.md")))
     done = frozenset(p for p in skills if converted(p.read_text(encoding="utf-8")))
     for path in code:

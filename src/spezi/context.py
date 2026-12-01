@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from spezi.project import Project, Spec, Status
+from spezi.project import Project, Spec, Status, shown_path
 
 type Errors = tuple[str, ...]
 
@@ -36,4 +36,17 @@ def where(project: Project, spec: Spec) -> str:
     Returns:
         The path as text.
     """
-    return spec.path.relative_to(project.root).as_posix()
+    return shown_path(spec.path.relative_to(project.root).as_posix())
+
+
+def error_if(bad: bool, error: str) -> Errors:
+    """Return one error when a check fails.
+
+    Args:
+        bad: True when the check fails.
+        error: The error.
+
+    Returns:
+        The error, or nothing.
+    """
+    return (error,) if bad else ()

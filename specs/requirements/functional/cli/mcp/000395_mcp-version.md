@@ -15,8 +15,7 @@ scope:
 
 # The MCP server gives the version of the program
 
-The MCP server (spec 000074) must give the version of the package in `serverInfo.version` of its
-answer to `initialize`. The version is the same as in `spezi --version` (spec 000207).
+The MCP server (spec 000074) must give the version of the package in `serverInfo.version` of its answer to `initialize`. The version is the same as in `spezi --version` (spec 000207).
 
 Reason: A client shows which version of spezi it uses.
 

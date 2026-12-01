@@ -14,8 +14,7 @@ scope:
 
 # An element names the code that holds it
 
-`Path` must be the file or the folder that holds the element, as a path from the repository
-root.
+`Path` must be the file or the folder that holds the element, as a path from the repository root.
 
 Reason: A reader goes from the diagram to the code in one step.
 

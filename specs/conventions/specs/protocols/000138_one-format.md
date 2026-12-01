@@ -13,8 +13,7 @@ scope:
 
 # A protocol spec describes one format
 
-A protocol spec must describe exactly one data exchange format: one message, one payload, one
-file or one export. Two formats must not share one spec.
+A protocol spec must describe exactly one data exchange format: one message, one payload, one file or one export. Two formats must not share one spec.
 
 Reason: The rule ID then points to one format.
 

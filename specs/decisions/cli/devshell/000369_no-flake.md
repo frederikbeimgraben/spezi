@@ -21,22 +21,17 @@ scope:
 
 # spezi writes no flake
 
-`spezi` must not write `flake.nix`, `flake.lock` or `.envrc` in a project. It must only show
-hints with the lines to add.
+`spezi` must not write `flake.nix`, `flake.lock` or `.envrc` in a project. It must only show hints with the lines to add.
 
 ## Context
 
-`spezi init` wrote a new `flake.nix` with a devShell and ran `nix flake lock`. This command
-loads the newest `nixpkgs`, so `spezi init` took a long time after the answer yes. `spezi update`
-changed the input of the kit in `flake.nix` and ran `nix flake update spezi`. The program must
-also work on a computer without Nix.
+`spezi init` wrote a new `flake.nix` with a devShell and ran `nix flake lock`. This command loads the newest `nixpkgs`, so `spezi init` took a long time after the answer yes. `spezi update`
+changed the input of the kit in `flake.nix` and ran `nix flake update spezi`. The program must also work on a computer without Nix.
 
 ## Decision
 
 `spezi init` and `spezi update` do not change `flake.nix`, `flake.lock` or `.envrc`. `spezi init`
-shows how to add the input of the kit and its package to the devShell. `spezi update` shows the
-new commit for the input when the input has a different commit. The switches `flake` and `envrc`
-of `[features]` go away. A file that an older kit wrote stays as it is.
+shows how to add the input of the kit and its package to the devShell. `spezi update` shows the new commit for the input when the input has a different commit. The switches `flake` and `envrc` of `[features]` go away. A file that an older kit wrote stays as it is.
 
 ## Alternatives
 
@@ -48,10 +43,8 @@ of `[features]` go away. A file that an older kit wrote stays as it is.
 
 ## Consequences
 
-`spezi init` is fast and runs without Nix. A person who uses Nix adds the input and the package
-to the devShell, and sets the commit of the input after `spezi update`.
+`spezi init` is fast and runs without Nix. A person who uses Nix adds the input and the package to the devShell, and sets the commit of the input after `spezi update`.
 
-Reason: The program works on a computer without Nix, and a project keeps control of its Nix
-files.
+Reason: The program works on a computer without Nix, and a project keeps control of its Nix files.
 
 Test: Review.

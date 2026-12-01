@@ -156,6 +156,19 @@ def test_install_does_not_write_a_file_with_the_same_content(kit: Kit, project: 
             path.chmod(0o644)
 
 
+def _tool_text(result: object) -> str:
+    """Return the text of a tool that did not stop with an error.
+
+    Args:
+        result: The result of the tool.
+
+    Returns:
+        The text.
+    """
+    assert isinstance(result, str)
+    return result
+
+
 def test_mcp_tools_give_the_plain_results(
     kit: Kit, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -166,13 +179,13 @@ def test_mcp_tools_give_the_plain_results(
     from spezi import mcp_server
 
     (project / "specs" / "README.md").write_text("changed\n", encoding="utf-8")
-    assert "the index is not current" in mcp_server.check()
+    assert "the index is not current" in _tool_text(mcp_server.check())
     assert (project / "specs" / "README.md").read_text(encoding="utf-8") == "changed\n"
-    assert "M specs/README.md" in mcp_server.install()
-    assert "the index is not current" not in mcp_server.check()
+    assert "M specs/README.md" in _tool_text(mcp_server.install())
+    assert "the index is not current" not in _tool_text(mcp_server.check())
     assert mcp_server.list_specs() == kit.run(project, "list", "--raw").out
     (project / "src").mkdir()
-    result = mcp_server.new("F", "app/login", "sign-in", "Sign in", ["src"], "someone")
+    result = _tool_text(mcp_server.new("F", "app/login", "sign-in", "Sign in", ["src"], "someone"))
     assert "A specs/requirements/functional/app/login/000001_sign-in.md" in result
 
 
@@ -457,6 +470,22 @@ def test_each_other_part_of_a_message_is_a_note_or_a_help_line(tmp_path: Path) -
     )
 
 
+def test_a_semicolon_in_quotes_does_not_split_the_message(tmp_path: Path) -> None:
+    """A `; ` in a value in quotes stays in the first part (spec 000382)."""
+    assert _plain(problem("'abc; run spezi init' names no rule", tmp_path, warning=False)) == (
+        "error: 'abc; run spezi init' names no rule\n"
+    )
+
+
+def test_a_long_line_ends_with_an_ellipsis(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A line wider than the terminal shows its start and `…` (spec 000382)."""
+    monkeypatch.setenv("COLUMNS", "40")
+    (tmp_path / "a.md").write_text("word " * 100 + "\n", encoding="utf-8")
+    lines = _plain(problem("a.md:1: bad word", tmp_path, warning=False)).splitlines()
+    assert lines[3] == " 1 | " + ("word " * 7)[:34] + "…"
+    assert lines[4] == "   | " + "^" * 35
+
+
 def test_an_empty_line_is_between_two_blocks(tmp_path: Path) -> None:
     """The report of the check has an empty line between two blocks (spec 000382)."""
     shown = _plain(report(Count(1, 0), ("first error", "second error"), ("a warning",), tmp_path))
@@ -484,6 +513,14 @@ def test_a_stop_on_a_terminal_shows_the_block_without_the_command(kit: Kit, empt
     assert shown.startswith("error: ")
     assert "\n  = help: run spezi init\n" in shown
     assert "Command" not in shown
+
+
+def test_a_wrong_argument_on_a_terminal_shows_the_block(kit: Kit, project: Path) -> None:
+    """A wrong argument on a terminal gives the usage and then a block (spec 000382)."""
+    shown = CODES.sub("", _on_terminal(kit, project, "list", "--wrong")).replace("\r\n", "\n")
+    assert shown.startswith("usage: spezi ")
+    assert "\nerror: unrecognized arguments: --wrong\n" in shown
+    assert "spezi: error:" not in shown
 
 
 def test_the_program_does_not_break_a_long_line(monkeypatch: pytest.MonkeyPatch) -> None:

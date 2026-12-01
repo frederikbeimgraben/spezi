@@ -16,8 +16,7 @@ scope:
 
 # update and add show the newer commit that they do not take
 
-When the newest commit of `ref` is not a commit that this program can read (spec 000371),
-`spezi update` and `spezi add` must show this hint for the upstream:
+When the newest commit of `ref` is not a commit that this program can read (spec 000371), `spezi update` and `spezi add` must show this hint for the upstream:
 
 `hint: <repo> has a newer commit <commit>; this program cannot read it, load a newer program`
 

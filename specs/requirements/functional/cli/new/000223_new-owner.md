@@ -17,9 +17,7 @@ scope:
 
 # spezi new takes the owner from the option or from git
 
-`spezi new` must take the owner from `--owner`, else from `git config <forge>.user`. Without
-`forge` in `spezi.toml`, the key is `spezi.user`. Without an owner, the command must stop with an
-error and write no file.
+`spezi new` must take the owner from `--owner`, else from `git config <forge>.user`. Without `forge` in `spezi.toml`, the key is `spezi.user`. Without an owner, the command must stop with an error and write no file.
 
 Reason: Each spec has an owner who approves it (spec 000009).
 

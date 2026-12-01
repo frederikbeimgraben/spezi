@@ -18,8 +18,7 @@ scope:
 
 # spezi setup-ide zed tells how to install the extension
 
-For `zed`, `spezi setup-ide` must show that the Zed action `zed: install dev extension` with the
-folder `.zed/spezi/` installs the extension. It also shows that Zed needs rustup to build it.
+For `zed`, `spezi setup-ide` must show that the Zed action `zed: install dev extension` with the folder `.zed/spezi/` installs the extension. It also shows that Zed needs rustup to build it.
 
 Reason: Zed has no command line to install an extension.
 

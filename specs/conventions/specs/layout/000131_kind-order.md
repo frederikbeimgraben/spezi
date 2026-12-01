@@ -24,7 +24,6 @@ A rule must go to the first kind of this list that applies to it:
 7. It controls how people and agents work: `workflow`.
 8. It applies only to agents: `agent`.
 
-Reason: The list gives one kind to each rule (spec 000004), so that two agents put the same rule
-in the same folder.
+Reason: The list gives one kind to each rule (spec 000004), so that two agents put the same rule in the same folder.
 
 Test: Review.

@@ -17,8 +17,7 @@ scope:
 
 # The help has color only on a terminal
 
-The help must have color only when its stream is a terminal and `NO_COLOR` is not set. Else the
-help must be plain text.
+The help must have color only when its stream is a terminal and `NO_COLOR` is not set. Else the help must be plain text.
 
 Reason: A pipe and a person who sets `NO_COLOR` get no color codes.
 

@@ -12,8 +12,7 @@ scope:
 
 # An agent asks about one detail in one question
 
-An agent must ask about one detail in one question (spec 000043), unless the user allowed a
-different way.
+An agent must ask about one detail in one question (spec 000043), unless the user allowed a different way.
 
 Reason: One detail in one question gives one clear answer.
 

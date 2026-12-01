@@ -1,4 +1,4 @@
-# Written by spezi install, spezi update and spezi add (000082). Do not edit.
+# Written by spezi init, install, update, add, remove and configure (000082). Do not edit.
 
 [upstream."github.com/frederikbeimgraben/spezi-functional"]
 via = ["github.com/frederikbeimgraben/spezi-python"]

@@ -15,8 +15,7 @@ scope:
 
 # The MCP tool configure takes a key and a value
 
-The MCP tool `configure` must take a key and a value, as `spezi configure <key> <value>` does
-(spec 000267).
+The MCP tool `configure` must take a key and a value, as `spezi configure <key> <value>` does (spec 000267).
 
 Reason: An MCP tool cannot show a menu.
 

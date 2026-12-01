@@ -18,8 +18,7 @@ scope:
 
 # spezi check prints the errors before the warnings
 
-`spezi check` must print one line for each error, then one line for each warning
-(spec 000093).
+`spezi check` must print one line for each error, then one line for each warning (spec 000093).
 
 Reason: The errors are more important, so the reader sees them first.
 

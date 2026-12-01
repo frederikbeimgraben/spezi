@@ -152,13 +152,10 @@ def wanted(project: Project) -> Mapping[str, Wanted]:
         for name in sorted({n for n, _, _ in found} - bad)
     }
     return {
-        name: Wanted(
-            pairs[0][1].commit,
-            union(tuple(e.include for _, e in pairs)),
-            tuple(sorted(d for d, _ in pairs)),
-        )
+        name: Wanted(pairs[0][1].commit, union(tuple(e.include for _, e in pairs)), via)
         for name, pairs in entries.items()
         if pairs
+        for via in (tuple(sorted(d for d, _ in pairs)),)
     }
 
 

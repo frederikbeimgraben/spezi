@@ -16,7 +16,6 @@ scope:
 
 `## Diagram` must hold exactly one fenced code block with the language `mermaid`.
 
-Reason: GitHub and most Markdown tools draw a Mermaid block without a plug-in. The source stays
-text, so a diff shows each change.
+Reason: GitHub and most Markdown tools draw a Mermaid block without a plug-in. The source stays text, so a diff shows each change.
 
 Test: `spezi check` checks the block.

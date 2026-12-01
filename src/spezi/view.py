@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -16,7 +17,7 @@ from rich.text import Text
 
 from spezi.changes import MIGRATED, REPO_LINE, Mark
 from spezi.check import Count, summary
-from spezi.project import Spec, Status
+from spezi.project import SHOWN_PATH, Spec, Status, plain_path
 
 _STATUS_STYLE: Mapping[Status, str] = {
     Status.APPROVED: "green",
@@ -35,7 +36,7 @@ _MARK_STYLE: Mapping[Mark, str] = {
 
 
 @dataclass(frozen=True, slots=True)
-class Whole:
+class _Whole:
     """A part of the output that keeps its full width in a narrow terminal (spec 000389).
 
     Attributes:
@@ -63,7 +64,7 @@ def console() -> Console:
     return Console(highlight=False, soft_wrap=True)
 
 
-def table(specs: Iterable[Spec]) -> Whole:
+def table(specs: Iterable[Spec]) -> _Whole:
     """Return a table of rules: kind letter, short form, status and title (spec 000072).
 
     Args:
@@ -82,7 +83,7 @@ def table(specs: Iterable[Spec]) -> Whole:
             Text(spec.status or "", style=_STATUS_STYLE[spec.status] if spec.status else ""),
             spec.title,
         )
-    return Whole(grid)
+    return _Whole(grid)
 
 
 def spec_text(text: str) -> Group:
@@ -95,18 +96,9 @@ def spec_text(text: str) -> Group:
         The two parts (spec 000076).
     """
     _, head, body = text.split("---\n", 2) if text.startswith("---\n") else ("", "", text)
-    return Group(
-        *(
-            (
-                Text("---", style="dim"),
-                Whole(Syntax(head.rstrip(), "yaml", background_color="default")),
-                Text("---", style="dim"),
-            )
-            if head
-            else ()
-        ),
-        Markdown(body),
-    )
+    line = Text("---", style="dim")
+    yaml = _Whole(Syntax(head.rstrip(), "yaml", background_color="default"))
+    return Group(*((line, yaml, line) if head else ()), Markdown(body))
 
 
 def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...], root: Path) -> Group:
@@ -134,10 +126,10 @@ def report(count: Count, errors: tuple[str, ...], warnings: tuple[str, ...], roo
     )
 
 
-_AT_LINE = re.compile(r"(?P<path>[^:\s][^:\n]*):(?P<line>[0-9]+): (?P<message>.*)", re.DOTALL)
+_AT_LINE = re.compile(rf"(?P<path>{SHOWN_PATH}):(?P<line>[0-9]+): (?P<message>.*)", re.DOTALL)
 """An error or a warning with a file and a line."""
 
-_AT_FILE = re.compile(r"(?P<path>[^:\s][^:\n]*): (?P<message>.*)", re.DOTALL)
+_AT_FILE = re.compile(rf"(?P<path>{SHOWN_PATH}): (?P<message>.*)", re.DOTALL)
 """An error or a warning that can start with a file."""
 
 
@@ -155,7 +147,7 @@ def _place(text: str, root: Path) -> tuple[str | None, int | None, str]:
     match at_line, at_file:
         case re.Match(), _:
             return at_line["path"], int(at_line["line"]), at_line["message"]
-        case None, re.Match() if (root / at_file["path"]).is_file():
+        case None, re.Match() if (root / plain_path(at_file["path"])).is_file():
             return at_file["path"], None, at_file["message"]
         case _:
             return None, None, text
@@ -226,6 +218,37 @@ def _place_lines(path: str | None, number: int | None, code: str) -> tuple[str, 
             )
 
 
+_TOKEN = re.compile(r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|; |.""", re.DOTALL)
+"""A quoted value, the separator of two parts, or one other character of a message."""
+
+
+def parts(message: str) -> tuple[str, ...]:
+    """Split a message into its parts at each `; ` outside a quoted value (spec 000382).
+
+    Args:
+        message: The message.
+
+    Returns:
+        The parts. A `; ` in a value in quotes does not split the message.
+    """
+    tokens = tuple(m.group(0) for m in _TOKEN.finditer(message))
+    cuts = (-1, *(i for i, t in enumerate(tokens) if t == "; "), len(tokens))
+    return tuple("".join(tokens[a + 1 : b]) for a, b in itertools.pairwise(cuts))
+
+
+def _shorten(code: str, room: int) -> str:
+    """Return a line of a file that fits in the room of the terminal (spec 000382).
+
+    Args:
+        code: The text of the line.
+        room: The number of characters that fit.
+
+    Returns:
+        The line, or its start and `…` when it is longer than the room.
+    """
+    return code if len(code) <= room else code[: max(room - 1, 1)] + "…"
+
+
 def problem(text: str, root: Path, *, warning: bool) -> Text:
     """Return the block of an error or a warning, with the message first (spec 000382).
 
@@ -235,14 +258,16 @@ def problem(text: str, root: Path, *, warning: bool) -> Text:
         warning: True for a warning.
 
     Returns:
-        The block. The first line is red for an error and yellow for a warning.
+        The block. The first line is red for an error and yellow for a warning. A line of a file
+        that is wider than the terminal ends with `…`.
     """
     path, number, message = _place(text, root)
-    code = "" if path is None or number is None else _line_text(root / path, number)
-    first, *parts = message.removeprefix("warning: ").split("; ")
+    line = "" if path is None or number is None else _line_text(root / plain_path(path), number)
+    code = _shorten(line, console().width - len(str(number)) - 4) if line else ""
+    first, *rest = parts(message.removeprefix("warning: "))
     kind, style = ("warning", "yellow") if warning else ("error", "red")
     margin = len(str(number)) + 2 if code else 2
-    lines = (*_place_lines(path, number, code), *(_part_line(p, margin) for p in parts))
+    lines = (*_place_lines(path, number, code), *(_part_line(p, margin) for p in rest))
     return Text.assemble((f"{kind}: {first}", style), *(f"\n{line}" for line in lines))
 
 

@@ -16,8 +16,7 @@ scope:
 
 # A folder of include is a path of kebab-case folders
 
-A folder of `include` (spec 000157) must be a path of kebab-case folder names below
-`specs/`.
+A folder of `include` (spec 000157) must be a path of kebab-case folder names below `specs/`.
 
 Reason: The folder names are part of the rule IDs (spec 000005).
 

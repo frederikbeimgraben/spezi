@@ -18,8 +18,7 @@ scope:
 
 # discard and Ctrl+C stop without a change
 
-`discard` in the menu of `spezi configure` must ask one time when a value changed. It must then
-stop without a change. Ctrl+C must also stop without a change.
+`discard` in the menu of `spezi configure` must ask one time when a value changed. It must then stop without a change. Ctrl+C must also stop without a change.
 
 Reason: A person can leave the menu at each time.
 

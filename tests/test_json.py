@@ -119,7 +119,7 @@ def test_a_stop_gives_an_error_object(kit: Kit, project: Path) -> None:
     result = kit.run(project, "resolve", "999999", "--json")
     assert result.code == 1
     assert result.err == ""
-    assert json.loads(result.out) == {"error": "999999 names no rule"}
+    assert json.loads(result.out) == {"error": "'999999' names no rule"}
 
 
 def test_raw_and_json_exclude_each_other(kit: Kit, project: Path) -> None:

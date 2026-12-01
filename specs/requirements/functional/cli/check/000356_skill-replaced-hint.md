@@ -15,15 +15,12 @@ scope:
 
 # spezi check tells to run spezi install for a replaced rule in a skill
 
-When a reference in a file `.claude/skills/spezi-*/*.md` names a rule that a project spec
-replaces, the error line of `spezi check` must end with `; run spezi install` and the rule
-(spec 000404). For example:
+When a reference in a file `.claude/skills/spezi-*/*.md` names a rule that a project spec replaces, the error line of `spezi check` must end with `; run spezi install` and the rule (spec 000404). For example:
 
 ```text
 .claude/skills/spezi-check/SKILL.md:45: github.com/frederikbeimgraben/spezi:000002 names a rule that a project spec replaces; run spezi install (000049)
 ```
 
-Reason: `spezi install` changes the reference in the skill (spec 000355). A change by hand goes
-away at the next `spezi update`.
+Reason: `spezi install` changes the reference in the skill (spec 000355). A change by hand goes away at the next `spezi update`.
 
 Test: `tests/test_check.py`.

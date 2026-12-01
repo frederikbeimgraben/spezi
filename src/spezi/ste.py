@@ -293,26 +293,17 @@ def _sentence_findings(sentence: _Sentence) -> Iterable[_Finding]:
     """
     count = _count(sentence.text)
     signals = len(_SIGNAL.findall(sentence.text))
-    return (
-        *(
-            (_Finding(sentence.line, f"a sentence has {count} words, more than 25 (000093)"),)
-            if count > _MAX_WORDS
-            else ()
-        ),
-        *(
-            _Finding(sentence.line, f"possible passive voice: '{m.group(0)}' (000093)")
-            for m in _passive().finditer(sentence.text)
-        ),
-        *(
-            (_Finding(sentence.line, f"a sentence has {signals} instructions (000093)"),)
-            if signals > 1
-            else ()
-        ),
-        *(
-            _Finding(sentence.line, f"possible -ing form as a noun or an adjective: '{w}' (000093)")
-            for w in _ing_words(sentence.text)
-        ),
+    long = (f"a sentence has {count} words, more than 25 (000093)",) if count > _MAX_WORDS else ()
+    passive = (
+        f"possible passive voice: '{m.group(0)}' (000093)"
+        for m in _passive().finditer(sentence.text)
     )
+    many = (f"a sentence has {signals} instructions (000093)",) if signals > 1 else ()
+    ing = (
+        f"possible -ing form as a noun or an adjective: '{w}' (000093)"
+        for w in _ing_words(sentence.text)
+    )
+    return tuple(_Finding(sentence.line, m) for m in (*long, *passive, *many, *ing))
 
 
 def _first(all_sentences: tuple[_Sentence, ...], verb: str) -> tuple[int, int, str] | None:
@@ -326,15 +317,13 @@ def _first(all_sentences: tuple[_Sentence, ...], verb: str) -> tuple[int, int, s
         The index of the sentence, the line and the verb as written, or None.
     """
     pattern = re.compile(rf"\b{verb}(?:s|es|ed|d|ing)?\b", re.IGNORECASE)
-    return next(
-        (
-            (i, s.line, m.group(0))
-            for i, s in enumerate(all_sentences)
-            for m in (pattern.search(s.text),)
-            if m
-        ),
-        None,
+    found = (
+        (i, s.line, m.group(0))
+        for i, s in enumerate(all_sentences)
+        for m in (pattern.search(s.text),)
+        if m
     )
+    return next(found, None)
 
 
 def _synonym_findings(all_sentences: tuple[_Sentence, ...]) -> Iterable[_Finding]:
@@ -346,14 +335,15 @@ def _synonym_findings(all_sentences: tuple[_Sentence, ...]) -> Iterable[_Finding
     Returns:
         The warnings.
     """
+    groups = (
+        sorted(p for p in (_first(all_sentences, v) for v in group) if p) for group in _groups()
+    )
     return (
         _Finding(
-            line,
-            f"one word for one thing: '{written}' and '{places[0][2]}' have one meaning (000093)",
+            line, f"one word for one thing: '{written}' and '{first}' have one meaning (000093)"
         )
-        for group in _groups()
-        for places in (sorted(p for p in (_first(all_sentences, v) for v in group) if p),)
-        for _, line, written in places[1:]
+        for (_, _, first), *rest in (g for g in groups if g)
+        for _, line, written in rest
     )
 
 

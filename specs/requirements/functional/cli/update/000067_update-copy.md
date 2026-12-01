@@ -20,8 +20,7 @@ scope:
 
 # spezi update resolves the refs again and replaces the copies
 
-`spezi update [<repo> [<ref>]] [-y] [-r]` must update the copies below `specs/.upstream/`
-(spec 000048), after the questions (spec 000085):
+`spezi update [<repo> [<ref>]] [-y] [-r]` must update the copies below `specs/.upstream/` (spec 000048), after the questions (spec 000085):
 
 | Form | Effect |
 | --- | --- |
@@ -30,11 +29,8 @@ scope:
 | `spezi update <repo> <ref>` | Sets `ref` of `<repo>` in `spezi.toml` to `<ref>` as given, a tag, a branch or a commit, and resolves it. |
 
 `<repo>` is the full name of the repository, or `kit` for `github.com/frederikbeimgraben/spezi`.
-For each repository, the command must replace the copy with the `specs/` folder at the commit
-that `ref` names. It writes the `ref`, the commit, `include` and the hash to `spezi.lock`
-(spec 000082). The kit comes first.
+For each repository, the command must replace the copy with the `specs/` folder at the commit that `ref` names. It writes the `ref`, the commit, `include` and the hash to `spezi.lock` (spec 000082). The kit comes first.
 
-Reason: `spezi.toml` keeps the version that the project wants, and one command takes the newest
-commit of each version (spec 000048).
+Reason: `spezi.toml` keeps the version that the project wants, and one command takes the newest commit of each version (spec 000048).
 
 Test: `tests/test_kit.py`.

@@ -16,8 +16,7 @@ scope:
 
 # A stop with --json gives an error object
 
-When a command with `--json` stops with an error, also for a wrong argument, it must print
-`{"error": "<error>"}` to stdout and nothing to stderr. It must end with the exit code 1.
+When a command with `--json` stops with an error, also for a wrong argument, it must print `{"error": "<error>"}` to stdout and nothing to stderr. It must end with the exit code 1.
 
 Reason: A script reads stdout only and still gets the error.
 

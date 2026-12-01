@@ -15,9 +15,7 @@ scope:
 
 # A finding without a line goes to line 1
 
-In the language server (spec 000088), an error without a line must go to line 1 of its file. An
-error of a folder or of a file that is not there must go to line 1 of `spezi.toml`, with its path in
-the text.
+In the language server (spec 000088), an error without a line must go to line 1 of its file. An error of a folder or of a file that is not there must go to line 1 of `spezi.toml`, with its path in the text.
 
 Reason: An editor shows a diagnostic only at a line of a file.
 

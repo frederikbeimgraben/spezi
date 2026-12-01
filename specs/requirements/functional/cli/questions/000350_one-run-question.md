@@ -17,11 +17,9 @@ scope:
 
 # spezi update and spezi add ask Run? one time
 
-After the trial run (spec 000349), `spezi update` and `spezi add` must show one summary
-(spec 000320) for all repositories and ask `Run?` one time, with the proposal yes.
+After the trial run (spec 000349), `spezi update` and `spezi add` must show one summary (spec 000320) for all repositories and ask `Run?` one time, with the proposal yes.
 
-When the user answers no, or cancels, the command stops with an error. It then changes no file
-of the project.
+When the user answers no, or cancels, the command stops with an error. It then changes no file of the project.
 
 Reason: The person sees all changes together and decides one time.
 

@@ -18,8 +18,7 @@ scope:
 # spezi --version shows the version of the program
 
 `spezi --version` must print the line `spezi <version>` to stdout and end with the exit code 0.
-`<version>` is the version of the package `spezi-kit` (spec 000207, 000208). Without the
-metadata of the package, `<version>` is `0.0.0`.
+`<version>` is the version of the package `spezi-kit` (spec 000207, 000208). Without the metadata of the package, `<version>` is `0.0.0`.
 
 Reason: A person and a script see which version of the program runs.
 

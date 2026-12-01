@@ -13,8 +13,7 @@ scope:
 
 # A replaced or removed spec stays out of force
 
-A spec with the status `replaced` or `removed` must not go back to `draft` or `approved`
-(spec 000041).
+A spec with the status `replaced` or `removed` must not go back to `draft` or `approved` (spec 000041).
 
 Reason: A reference to a rule that left force must not change its meaning later.
 

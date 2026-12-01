@@ -15,8 +15,7 @@ scope:
 
 # spezi search finds rules by a text
 
-`spezi search <text>` must print the lines of `spezi list` for each rule whose title or body
-holds `<text>`.
+`spezi search <text>` must print the lines of `spezi list` for each rule whose title or body holds `<text>`.
 
 Reason: An agent finds the rules of a topic without a search by hand.
 

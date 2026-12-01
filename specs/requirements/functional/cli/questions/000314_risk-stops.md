@@ -19,8 +19,7 @@ scope:
 
 # A question with a risk stops a command without a terminal
 
-Without a terminal or with `-y`, a question with a risk (spec 000085) must stop the command with
-an error.
+Without a terminal or with `-y`, a question with a risk (spec 000085) must stop the command with an error.
 
 Reason: A change that can break the project never happens without a person.
 

@@ -14,8 +14,7 @@ scope:
 
 # The diagram holds no styles
 
-The Mermaid block (spec 000034) must not hold styles, colors or click actions: no `style`,
-`classDef`, `linkStyle`, `click`, `cssClass` or `:::`.
+The Mermaid block (spec 000034) must not hold styles, colors or click actions: no `style`, `classDef`, `linkStyle`, `click`, `cssClass` or `:::`.
 
 Reason: Styles make the diagram unclear in dark and high contrast modes.
 

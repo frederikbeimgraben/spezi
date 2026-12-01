@@ -23,9 +23,7 @@ scope:
 
 # Each migration that changed a file gives one line
 
-The command must print one line `migrated: <description>` for each migration (spec 000081) that
-ran and that changed a file. A migration whose files have their content from the start of the
-command again at its end gives no line (spec 000077).
+The command must print one line `migrated: <description>` for each migration (spec 000081) that ran and that changed a file. A migration whose files have their content from the start of the command again at its end gives no line (spec 000077).
 
 Reason: The person sees why files changed.
 

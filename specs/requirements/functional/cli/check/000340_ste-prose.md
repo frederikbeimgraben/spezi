@@ -18,9 +18,7 @@ scope:
 
 # The check of ASD-STE100 reads only the prose
 
-The check of ASD-STE100 (spec 000093) must read only the prose of the body: paragraphs, list
-items and table cells. It must not read the front matter, headings, code blocks, inline code and
-link targets. Each list item and each table cell is a separate text.
+The check of ASD-STE100 (spec 000093) must read only the prose of the body: paragraphs, list items and table cells. It must not read the front matter, headings, code blocks, inline code and link targets. Each list item and each table cell is a separate text.
 
 Reason: Code and names do not follow the rules of a language.
 

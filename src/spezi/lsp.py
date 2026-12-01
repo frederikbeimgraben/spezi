@@ -19,7 +19,7 @@ from pygls.exceptions import JsonRpcServerNotInitialized
 from pygls.lsp.server import LanguageServer
 from pygls.uris import to_fs_path
 
-from spezi.check import run
+from spezi.check import nested, run
 from spezi.project import (
     CONFIG_NAME,
     NUMBER,
@@ -41,7 +41,7 @@ _IN_FRONT_MATTER = re.compile(rf"(?<![\w/.:-])({_RULE_ID})(?![0-9])")
 
 _WARNING = "warning: "
 
-type Found = Mapping[Path, tuple[types.Diagnostic, ...]]
+type _Found = Mapping[Path, tuple[types.Diagnostic, ...]]
 
 
 @dataclass(slots=True)
@@ -51,10 +51,12 @@ class State:
     Attributes:
         published: The files that have diagnostics in the client.
         pending: The waiting check of each changed file by URI.
+        running: The lock that lets one check run at a time.
     """
 
     published: frozenset[Path] = frozenset()
     pending: dict[str, asyncio.Task[None]] = field(default_factory=dict[str, "asyncio.Task[None]"])
+    running: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 server = LanguageServer("spezi", package_version())
@@ -71,17 +73,13 @@ def _diagnostic(line: int, text: str) -> types.Diagnostic:
     Returns:
         The diagnostic over the whole line.
     """
-    return types.Diagnostic(
-        range=types.Range(
-            start=types.Position(line=line - 1, character=0),
-            end=types.Position(line=line, character=0),
-        ),
-        message=text.removeprefix(_WARNING),
-        severity=types.DiagnosticSeverity.Warning
-        if text.startswith(_WARNING)
-        else types.DiagnosticSeverity.Error,
-        source="spezi",
+    place = types.Range(
+        start=types.Position(line=line - 1, character=0), end=types.Position(line=line, character=0)
     )
+    warning = text.startswith(_WARNING)
+    severity = types.DiagnosticSeverity.Warning if warning else types.DiagnosticSeverity.Error
+    message = text.removeprefix(_WARNING)
+    return types.Diagnostic(range=place, message=message, severity=severity, source="spezi")
 
 
 def _place(root: Path, error: str) -> tuple[Path, types.Diagnostic]:
@@ -103,7 +101,7 @@ def _place(root: Path, error: str) -> tuple[Path, types.Diagnostic]:
     )
 
 
-def diagnostics(root: Path, errors: Iterable[str]) -> Found:
+def diagnostics(root: Path, errors: Iterable[str]) -> _Found:
     """Return the diagnostics of the errors by file.
 
     Args:
@@ -207,7 +205,7 @@ def _path(uri: str) -> Path:
     return Path(to_fs_path(uri) or uri).resolve()
 
 
-def _publish(ls: LanguageServer, found: Found, paths: Iterable[Path]) -> None:
+def _publish(ls: LanguageServer, found: _Found, paths: Iterable[Path]) -> None:
     """Send the diagnostics of some files to the client, an empty list for a file without one.
 
     Args:
@@ -221,29 +219,53 @@ def _publish(ls: LanguageServer, found: Found, paths: Iterable[Path]) -> None:
         )
 
 
-def _check_project(ls: LanguageServer) -> None:
+def _found(root: Path | None, texts: Mapping[Path, str]) -> _Found:
+    """Return the diagnostics of a check of the project.
+
+    Args:
+        root: The root of the project, or None without a project.
+        texts: The text of each file that the editor changed, by absolute path.
+
+    Returns:
+        The diagnostics of each file, or none without a project.
+    """
+    return diagnostics(root, check(root, texts)) if root else {}
+
+
+async def checked(root: Path | None, texts: Mapping[Path, str]) -> _Found:
+    """Run the check in a thread, one at a time, so that other requests get an answer (000324).
+
+    Args:
+        root: The root of the project, or None without a project.
+        texts: The text of each file that the editor changed, by absolute path.
+
+    Returns:
+        The diagnostics of each file.
+    """
+    async with state.running:
+        return await asyncio.to_thread(_found, root, texts)
+
+
+async def _check_project(ls: LanguageServer) -> None:
     """Check the whole project from the disk and replace every diagnostic.
 
     Args:
         ls: The server.
     """
-    root = _root(ls)
-    found: Found = diagnostics(root, check(root, {})) if root else {}
+    found = await checked(_root(ls), {})
     _publish(ls, found, (*state.published, *(p for p in found if p not in state.published)))
     state.published = frozenset(found)
 
 
-def _check_file(ls: LanguageServer, uri: str) -> None:
+async def _check_file(ls: LanguageServer, uri: str) -> None:
     """Check one open file with the text in the editor and replace its diagnostics.
 
     Args:
         ls: The server.
         uri: The URI of the file.
     """
-    root = _root(ls)
     path = _path(uri)
-    text = ls.workspace.get_text_document(uri).source
-    found: Found = diagnostics(root, check(root, {path: text})) if root else {}
+    found = await checked(_root(ls), {path: ls.workspace.get_text_document(uri).source})
     _publish(ls, found, (path,))
     state.published = state.published | {path} if path in found else state.published - {path}
 
@@ -256,7 +278,7 @@ async def _later(ls: LanguageServer, uri: str) -> None:
         uri: The URI of the file.
     """
     await asyncio.sleep(_DELAY)
-    _check_file(ls, uri)
+    await _check_file(ls, uri)
 
 
 def _cancel(uri: str) -> None:
@@ -285,9 +307,8 @@ def _kind(project: Project, path: Path) -> str | None:
     """
     rel = path.relative_to(project.root).as_posix() if path.is_relative_to(project.root) else ""
     spec = path.is_relative_to(project.specs_dir) and path.suffix == ".md"
-    code = path.suffix in project.config.code_suffixes and any(
-        path.is_relative_to(project.root / d) for d in project.config.code_dirs
-    )
+    inside = any(path.is_relative_to(project.root / d) for d in project.config.code_dirs)
+    code = path.suffix in project.config.code_suffixes and inside and not nested(project.root, path)
     match spec, code or rel in markdown_files(project.root):
         case True, _:
             return "spec"
@@ -347,7 +368,7 @@ def reference(kind: str, text: str, line: int, column: int) -> tuple[str, types.
         `(spec ...)` reference. None when there is no reference at the position.
     """
     lines = text.splitlines()
-    here = lines[line] if line < len(lines) else ""
+    here = lines[line] if 0 <= line < len(lines) else ""
     front = kind == "spec" and 0 < line < _front_matter_end(lines)
     found = (
         ((m[1], m.start(1), m.end(1)) for m in _IN_FRONT_MATTER.finditer(here))
@@ -393,6 +414,22 @@ def _project(ls: LanguageServer) -> Project | None:
         return None
 
 
+def _text(ls: LanguageServer, uri: str) -> str | None:
+    """Return the text of a document: the text of the editor, else the file.
+
+    Args:
+        ls: The server.
+        uri: The URI of the document.
+
+    Returns:
+        The text, or None when the file is missing or no UTF-8.
+    """
+    try:
+        return ls.workspace.get_text_document(uri).source
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
 def target(
     ls: LanguageServer, uri: str, position: types.Position
 ) -> tuple[Spec, types.Range] | None:
@@ -409,8 +446,8 @@ def target(
     path = _path(uri)
     project = _project(ls)
     kind = _kind(project, path) if project and _on_disk(uri) else None
-    text = ls.workspace.get_text_document(uri).source
-    found = reference(kind, text, position.line, position.character) if kind else None
+    text = _text(ls, uri) if kind else None
+    found = reference(kind, text, position.line, position.character) if kind and text else None
     match (project, found):
         case (Project(), (ref, span)):
             spec = project.find(_in_copy(project, path, ref))
@@ -432,14 +469,14 @@ def _hover_text(spec: Spec) -> str:
 
 
 @server.feature(types.INITIALIZED)
-def initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
+async def initialized(ls: LanguageServer, params: types.InitializedParams) -> None:
     """Check the whole project when the client starts the server.
 
     Args:
         ls: The server.
         params: The parameters.
     """
-    _check_project(ls)
+    await _check_project(ls)
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_CHANGE)
@@ -460,7 +497,7 @@ def changed(ls: LanguageServer, params: types.DidChangeTextDocumentParams) -> No
 
 
 @server.feature(types.TEXT_DOCUMENT_DID_SAVE)
-def saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
+async def saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
     """Check the whole project after a save.
 
     Args:
@@ -470,7 +507,7 @@ def saved(ls: LanguageServer, params: types.DidSaveTextDocumentParams) -> None:
     match _ready(ls):
         case True:
             _cancel(params.text_document.uri)
-            _check_project(ls)
+            await _check_project(ls)
         case False:
             pass
 

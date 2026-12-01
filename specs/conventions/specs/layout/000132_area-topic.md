@@ -13,9 +13,7 @@ scope:
 
 # Below the kind folder are the area and the topic
 
-Below the kind folder (spec 000004), the first folder must be the area, for example
-`meetings/`. The folder below the area must be the topic, for example `voting/`. The topic
-folder holds the rule files.
+Below the kind folder (spec 000004), the first folder must be the area, for example `meetings/`. The folder below the area must be the topic, for example `voting/`. The topic folder holds the rule files.
 
 Reason: Area and topic put the rules of one part of the product side by side.
 

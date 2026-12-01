@@ -17,8 +17,7 @@ scope:
 
 # A tag publishes the package and the binaries
 
-The kit must have a CI workflow `release.yml`. A push of a tag `v*` must publish a release with
-these jobs:
+The kit must have a CI workflow `release.yml`. A push of a tag `v*` must publish a release with these jobs:
 
 | Job | What it does |
 | --- | --- |
@@ -29,7 +28,6 @@ these jobs:
 | `pypi` | Only for a tag: it publishes the files of the job `wheel` to PyPI with Trusted Publishing, in the environment `release`. |
 | `github` | Only for a tag: it makes a GitHub release with the binaries and with the release notes that GitHub makes from the merged pull requests. |
 
-Reason: A release needs no manual step. Each program of a release can install the VS Code
-extension.
+Reason: A release needs no manual step. Each program of a release can install the VS Code extension.
 
 Test: The workflow `release.yml` builds and tests the binaries and the wheel on each pull request.

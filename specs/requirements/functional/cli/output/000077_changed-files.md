@@ -21,9 +21,7 @@ scope:
 
 # spezi lists the files that a command changes
 
-Each command of `spezi` that changes files must list each file that it created, changed or
-deleted, one file on each line, as in `git status --short`. These commands are `init`,
-`install`, `update`, `add`, `configure`, `remove`, `new` and `setup-ide`.
+Each command of `spezi` that changes files must list each file that it created, changed or deleted, one file on each line, as in `git status --short`. These commands are `init`, `install`, `update`, `add`, `configure`, `remove`, `new` and `setup-ide`.
 
 | Mark | Change | Color on a terminal |
 | --- | --- | --- |
@@ -31,7 +29,6 @@ deleted, one file on each line, as in `git status --short`. These commands are `
 | `M` | The command changed the content of the file. | Yellow |
 | `D` | The command deleted the file. | Red |
 
-Reason: The person sees what a command did without `git status`, and a script can read the
-list.
+Reason: The person sees what a command did without `git status`, and a script can read the list.
 
 Test: `tests/test_output.py`.

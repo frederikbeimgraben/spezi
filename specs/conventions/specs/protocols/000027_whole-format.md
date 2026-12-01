@@ -15,8 +15,7 @@ scope:
 
 # A protocol spec has fixed sections
 
-The body of a protocol spec must have the `#` title, the rule text and then exactly these `##`
-sections, in this order:
+The body of a protocol spec must have the `#` title, the rule text and then exactly these `##` sections, in this order:
 
 | Section | Content |
 | --- | --- |

@@ -9,6 +9,8 @@ from pathlib import Path
 
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
+from spezi.check import nested
+
 KIT = "github.com/frederikbeimgraben/spezi"
 
 
@@ -51,7 +53,7 @@ def test_install_writes_the_index(kit: Kit, project: Path) -> None:
     result = kit.run(project, "install", "--raw")
     index = (project / "specs" / "README.md").read_text(encoding="utf-8")
     assert result.code == 0, result.out
-    assert "| [000100](/specs/style/code/names/000100_" in index
+    assert "| [000100](style/code/names/000100_" in index
     assert "S/code/names" not in index
 
 
@@ -93,7 +95,73 @@ def test_check_finds_a_missing_key(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "install", "--raw")
     assert result.code == 1
-    assert "front matter keys" in result.out
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert f"{rel}:1: the front matter has no key owner ({KIT}:000009)" in result.out
+    assert "None" not in result.out
+
+
+def test_check_names_the_key_that_is_not_in_its_place(kit: Kit, project: Path) -> None:
+    """A key in the wrong place gets the line of the key and the right order (spec 000215)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "status: approved\nowner: someone\n", "owner: someone\nstatus: approved\n"
+        ),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert (
+        f"{rel}:5: front matter key 'owner' is not in its place; the order is id, title, kind,"
+        f" status, owner, updated, implementation, scope ({KIT}:000009)"
+    ) in result.out
+
+
+def test_check_names_an_unknown_key_on_its_line(kit: Kit, project: Path) -> None:
+    """An unknown key gets the line of the key (spec 000215)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "owner: someone\n", "owner: someone\ncolor: red\n"
+        ),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert f"{rel}:7: front matter key 'color' is no key of a spec ({KIT}:000113)" in result.out
+    assert "is not in its place" not in result.out
+
+
+def test_check_gives_the_line_of_a_spec_that_replaces_itself(kit: Kit, project: Path) -> None:
+    """A spec that replaces itself gets the line of the entry (spec 000215)."""
+    path = _rule(project)
+    path.write_text(
+        path.read_text(encoding="utf-8").replace(
+            "implementation: null\n", "replaces:\n  - 000100\nimplementation: null\n"
+        ),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert f"{rel}:9: replaces entry '000100' names the spec itself ({KIT}:000009)" in result.out
+
+
+def test_a_reference_to_a_rule_without_a_valid_status_names_its_line(
+    kit: Kit, project: Path
+) -> None:
+    """A reference to a rule with a wrong status gets its line and no `None` (spec 000215)."""
+    path = _rule(project, "A name must be short.\n\nSee (spec 000101).")
+    other = write_rule(project, "style/code/names", "000101", "other", "Other", "style", "Text.")
+    other.write_text(
+        other.read_text(encoding="utf-8").replace("status: approved", "status: old"),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    rel = "specs/style/code/names/000100_short-names.md"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    number = next(n for n, line in enumerate(lines, 1) if "(spec 000101)" in line)
+    assert f"{rel}:{number}: 000101 names a rule without a valid status" in result.out
+    assert "None" not in result.out
 
 
 def test_check_finds_a_missing_test_function(kit: Kit, project: Path) -> None:
@@ -207,7 +275,7 @@ def test_check_gives_the_line_of_a_missing_rule_and_line_1_for_the_keys(
     lines = path.read_text(encoding="utf-8").splitlines()
     number = next(n for n, line in enumerate(lines, 1) if "(spec 000999)" in line)
     assert f"{rel}:{number}: 000999 names no rule of the project" in result.out
-    assert f"{rel}:1: front matter keys or their order are wrong" in result.out
+    assert f"{rel}:1: the front matter has no key owner" in result.out
 
 
 def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
@@ -289,6 +357,21 @@ def test_check_finds_a_spec_name_without_md(kit: Kit, project: Path) -> None:
     assert "diagram.png" not in result.out
 
 
+def test_a_path_with_a_line_break_stands_in_quotes(kit: Kit, project: Path) -> None:
+    """A path with `: ` or a line break stands in quotes, also in JSON (spec 000382)."""
+    folder = project / "specs/agents/work/ask"
+    folder.mkdir(parents=True)
+    (folder / "000101_a\nb.md").write_text("text\n", encoding="utf-8")
+    (folder / "000102_a: b.md").write_text("text\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert "'specs/agents/work/ask/000101_a\\nb.md':1: file name has the wrong form" in result.out
+    assert "'specs/agents/work/ask/000102_a: b.md':1: file name has the wrong form" in result.out
+    found = json.loads(kit.run(project, "check", "--json").out)
+    files = {e["file"] for e in found["errors"]}
+    assert {"specs/agents/work/ask/000101_a\nb.md", "specs/agents/work/ask/000102_a: b.md"} <= files
+
+
 def test_check_finds_a_bad_reference(kit: Kit, project: Path) -> None:
     """A `(spec ...)` reference holds only short forms, with `, ` between them (000017)."""
     _rule(project, "A name must be short (spec 000100 to 000102).")
@@ -320,6 +403,34 @@ def test_check_finds_an_old_reference_in_the_code(kit: Kit, project: Path) -> No
     assert f"src/app.py:1: use (spec 000100) in place of §000100 ({KIT}:000017)" in result.out
 
 
+def test_check_skips_a_nested_git_repository(kit: Kit, project: Path) -> None:
+    """A code file in a folder with its own `.git` gives no error (000406)."""
+    _rule(project)
+    (project / "src/vendor").mkdir(parents=True)
+    (project / "src/vendor/.git").write_text(
+        "gitdir: ../../.git/modules/vendor\n", encoding="utf-8"
+    )
+    (project / "src/vendor/lib.py").write_text('"""See §000100."""\n', encoding="utf-8")
+    (project / "src/app.py").write_text('"""See §000100."""\n', encoding="utf-8")
+    path = project / "spezi.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("code_dirs = []", 'code_dirs = ["src"]'),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert "src/app.py:1:" in result.out
+    assert "src/vendor" not in result.out
+
+
+def test_nested_finds_a_file_of_a_submodule(tmp_path: Path) -> None:
+    """A file below a folder with `.git` is nested, a file of the project is not (000406)."""
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "a/b").mkdir(parents=True)
+    (tmp_path / "a/.git").write_text("gitdir: x\n", encoding="utf-8")
+    assert nested(tmp_path, tmp_path / "a/b/c.py")
+    assert not nested(tmp_path, tmp_path / "d/c.py")
+
+
 def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path) -> None:
     """A Markdown file outside `specs/` follows the rule when git tracks it (000017)."""
     _rule(project)
@@ -346,7 +457,10 @@ def test_check_finds_front_matter_that_is_no_yaml(kit: Kit, project: Path) -> No
     )
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "front matter: no valid YAML" in result.out
+    rel = "specs/style/code/names/000100_short-names.md"
+    assert (
+        f"{rel}:3: front matter: no valid YAML: mapping values are not allowed here (" in result.out
+    )
     assert f"({KIT}:000009)" in result.out
 
 
@@ -411,7 +525,9 @@ def test_check_finds_a_lock_that_does_not_agree(kit: Kit, project: Path) -> None
     config.write_text(text.replace('ref = "main"', 'ref = "develop"'), encoding="utf-8")
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert "does not agree with ref or include in spezi.toml" in result.out
+    lines = (project / "spezi.lock").read_text(encoding="utf-8").splitlines()
+    number = next(n for n, line in enumerate(lines, 1) if line == f'[upstream."{KIT}"]')
+    assert f"spezi.lock:{number}: '{KIT}' does not agree with ref or include" in result.out
 
 
 def test_check_runs_no_convention_check_on_a_copy(kit: Kit, project: Path) -> None:

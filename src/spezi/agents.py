@@ -29,9 +29,9 @@ _ORDER = ("begin", "end")
 _PREAMBLE = (
     "## Rules for agents",
     "",
-    "The rules for agents (A) and the workflow rules (W) that apply to this project. Before a",
-    "task, read each rule in this table that applies to the task. A rule wins over other text",
-    "in this file. The ID links to the rule.",
+    "The rules for agents (A) and the workflow rules (W) that apply to this project. Before a"
+    " task, read each rule in this table that applies to the task. A rule wins over other text"
+    " in this file. The ID links to the rule.",
 )
 
 
@@ -61,20 +61,8 @@ def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:
         *sorted(_rules(specs), key=lambda s: s.full_id),
         *sorted(_rules(upstream), key=lambda s: s.order),
     )
-    return "\n".join(
-        (
-            BEGIN,
-            *_PREAMBLE,
-            "",
-            *(
-                ("| ID | Title | Status |", "| --- | --- | --- |", *(row(s) for s in rules))
-                if rules
-                else ("No rules.",)
-            ),
-            END,
-            "",
-        )
-    )
+    table = ("| ID | Title | Status |", "| --- | --- | --- |", *(row(s, False) for s in rules))
+    return "\n".join((BEGIN, *_PREAMBLE, "", *(table if rules else ("No rules.",)), END, ""))
 
 
 def marker_error(text: str | None) -> str | None:

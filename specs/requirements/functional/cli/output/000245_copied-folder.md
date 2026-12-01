@@ -16,8 +16,7 @@ scope:
 
 # A copied folder lists only its changed files
 
-For a copied folder, for example `specs/.upstream/`, the list of changed files (spec 000077) must
-hold only the files that are new, changed or deleted.
+For a copied folder, for example `specs/.upstream/`, the list of changed files (spec 000077) must hold only the files that are new, changed or deleted.
 
 Reason: A copy of many files with few changes gives a short list.
 

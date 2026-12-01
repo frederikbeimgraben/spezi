@@ -16,10 +16,8 @@ scope:
 
 # A direct table removes the conflict of two commits
 
-A table for the transitive upstream in `spezi.toml` of the project must remove the error of
-(spec 000180).
+A table for the transitive upstream in `spezi.toml` of the project must remove the error of (spec 000180).
 
-Reason: The table is the decision of the person, and the direct table wins
-(spec 000176).
+Reason: The table is the decision of the person, and the direct table wins (spec 000176).
 
 Test: Review.

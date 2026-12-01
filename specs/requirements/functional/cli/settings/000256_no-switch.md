@@ -19,8 +19,7 @@ scope:
 
 # The index, the copies and the templates have no switch
 
-The index `specs/README.md`, the copies below `specs/.upstream/` and the templates in
-`specs/.templates/` must have no switch in `[features]` (spec 000084).
+The index `specs/README.md`, the copies below `specs/.upstream/` and the templates in `specs/.templates/` must have no switch in `[features]` (spec 000084).
 
 Reason: The check needs these parts in each project.
 

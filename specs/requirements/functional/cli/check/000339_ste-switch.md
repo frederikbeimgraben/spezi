@@ -17,8 +17,7 @@ scope:
 
 # ste = false turns off the check of ASD-STE100
 
-With `ste = false` in `spezi.toml` (spec 000078), `spezi check` must not check ASD-STE100
-(spec 000093).
+With `ste = false` in `spezi.toml` (spec 000078), `spezi check` must not check ASD-STE100 (spec 000093).
 
 Reason: A project in a different language can turn off the check.
 

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import dataclasses
+import io
 import subprocess
+import sys
 import tomllib
 from functools import partial
 from pathlib import Path
@@ -11,16 +13,17 @@ from typing import cast
 
 import pytest
 import questionary
+import questionary.prompts.common as common
 from conftest import RULES_REPO, Kit, git, write_rule
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 from script import PROPOSAL, Script, inside
 
 from spezi import ask, cli
-from spezi.ask import CancelledError
-from spezi.kit import add, remote_repo, update
+from spezi.ask import CancelledError, checklist_marks
+from spezi.kit import add, features_answer, ref_error, remote_repo, update
 from spezi.known import OTHER_REPO
-from spezi.project import Forge, Project
+from spezi.project import FEATURES, Forge, Project
 
 
 def _same(script: Script, *_: object) -> Script:
@@ -407,7 +410,7 @@ class _Prompt:
 
     answer: object
 
-    def ask(self) -> object:
+    def unsafe_ask(self) -> object:
         """Return the proposal."""
         return self.answer
 
@@ -526,13 +529,47 @@ def test_init_asks_for_the_line_before_run(kit: Kit, empty: Path) -> None:
 class _EndOfInput:
     """A questionary question that gets Ctrl+D."""
 
-    def ask(self) -> object:
+    def unsafe_ask(self) -> object:
         """Stop as questionary does after Ctrl+D.
 
         Raises:
             EOFError: Always.
         """
         raise EOFError
+
+
+@dataclasses.dataclass(frozen=True)
+class _Interrupt:
+    """A questionary question that gets Ctrl+C."""
+
+    def unsafe_ask(self) -> object:
+        """Stop as questionary does after Ctrl+C.
+
+        Raises:
+            KeyboardInterrupt: Always.
+        """
+        raise KeyboardInterrupt
+
+
+def test_ctrl_c_at_a_question_gives_only_cancelled(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Ctrl+C at a question stops with cancelled, and questionary shows no text (spec 000315)."""
+    monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+
+    def prompt(*_: object, **__: object) -> _Interrupt:
+        """Return a question that gets Ctrl+C.
+
+        Returns:
+            The question.
+        """
+        return _Interrupt()
+
+    monkeypatch.setattr(ask.questionary, "confirm", prompt)
+    with pytest.raises(CancelledError, match="no file changed"):
+        ask.asker(yes=False, json=False).confirm("Run?", True)
+    assert "Cancelled by user" not in capsys.readouterr().out
 
 
 def test_ctrl_d_stops_like_ctrl_c(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -648,3 +685,30 @@ def test_ctrl_d_stops_each_kind_of_real_question(monkeypatch: pytest.MonkeyPatch
             monkeypatch.undo()
             monkeypatch.setattr(ask.sys.stdin, "isatty", lambda: True)
             monkeypatch.setattr(ask.sys.stdout, "isatty", lambda: True)
+
+
+def test_a_typed_ref_that_does_not_exist_asks_again(kit: Kit, project: Path) -> None:
+    """A typed ref that the repository does not have gives the error of the question (000317)."""
+    with inside(kit.env, project):
+        assert ref_error(RULES_REPO, "main") is None
+        assert ref_error(RULES_REPO, "a" * 40) is None
+        assert ref_error(RULES_REPO, "") == "type a ref"
+        assert ref_error(RULES_REPO, "nonexist-ref") == (
+            f"{RULES_REPO} has no tag or branch 'nonexist-ref'; type a full commit"
+        )
+
+
+def test_a_checklist_without_utf8_shows_ascii_marks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On a stdout without UTF-8, a checklist shows [x] and [ ] (spec 000390)."""
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(io.BytesIO(), encoding="ascii"))
+    names = ("INDICATOR_SELECTED", "INDICATOR_UNSELECTED")
+    with checklist_marks():
+        assert tuple(vars(common)[n] for n in names) == ("[x]", "[ ]")
+    assert tuple(vars(common)[n] for n in names) == ("●", "○")
+
+
+def test_claude_without_agents_asks_again_with_the_last_answer() -> None:
+    """`claude` without `agents` asks again, with the last answer on (spec 000316)."""
+    script = Script([("mcp", "claude"), ("mcp", "agents", "claude")])
+    assert features_answer(script) == ("mcp", "agents", "claude")
+    assert script.proposed == [FEATURES, ("mcp", "claude")]

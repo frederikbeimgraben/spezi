@@ -15,8 +15,7 @@ scope:
 
 # spezi new writes a schema for a JSON protocol
 
-For a protocol with a JSON media type, `spezi new` must also write a minimal JSON Schema next to
-the spec (spec 000028).
+For a protocol with a JSON media type, `spezi new` must also write a minimal JSON Schema next to the spec (spec 000028).
 
 Reason: The schema file of a JSON format exists from the start.
 
