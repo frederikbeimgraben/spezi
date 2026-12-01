@@ -47,6 +47,18 @@ def test_list_and_resolve_give_rules(kit: Kit, project: Path) -> None:
     assert _json(kit, project, "resolve", SHORT) == RULE
 
 
+def test_the_option_can_stand_before_the_command(kit: Kit, project: Path) -> None:
+    """`--json` and `--raw` work before the command, as after it (spec 000080)."""
+    assert json.loads(kit.run(project, "--json", "list").out) == _json(kit, project, "list")
+    assert kit.run(project, "--raw", "check").out == kit.run(project, "check", "--raw").out
+    both = kit.run(project, "--raw", "check", "--json")
+    assert both.code != 0
+    assert "exclude each other" in both.out
+    server = kit.run(project, "--json", "mcp")
+    assert server.code != 0
+    assert "mcp takes no --raw and no --json" in server.out
+
+
 def test_show_gives_meta_and_body(kit: Kit, project: Path) -> None:
     """`specs show` gives the front matter as an object and the body."""
     shown = _json(kit, project, "show", SHORT)

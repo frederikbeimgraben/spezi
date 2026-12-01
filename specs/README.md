@@ -303,7 +303,7 @@ specs/
 | [000225](requirements/functional/cli/new/000225_new-mcp-scope.md) | The MCP tool new takes the scope as a list | approved |
 | [000076](requirements/functional/cli/output/000076_formatted-output.md) | spezi formats its output for a terminal | approved |
 | [000077](requirements/functional/cli/output/000077_changed-files.md) | spezi lists the files that a command changes | approved |
-| [000080](requirements/functional/cli/output/000080_json-output.md) | spezi prints its data as JSON | approved |
+| [000080](requirements/functional/cli/output/000080_json-output.md) | spezi prints its data as JSON | draft |
 | [000237](requirements/functional/cli/output/000237_count-line-color.md) | The color of the count line tells the result | approved |
 | [000238](requirements/functional/cli/output/000238_raw-plain.md) | Raw output is plain text | approved |
 | [000239](requirements/functional/cli/output/000239_help-color.md) | The help has color | approved |
