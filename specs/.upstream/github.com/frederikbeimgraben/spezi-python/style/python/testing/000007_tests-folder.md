@@ -12,8 +12,7 @@ scope:
 
 # Python tests are in tests/
 
-Python tests must be in the folder `tests/` next to `src/`, in the folder that holds the
-`pyproject.toml` of the Python project. This folder can be a subfolder of the repository.
+Python tests must be in the folder `tests/` next to `src/`, in the folder that holds the `pyproject.toml` of the Python project. This folder can be a subfolder of the repository.
 
 Reason: One place for tests makes the test of a rule easy to find.
 

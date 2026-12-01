@@ -12,8 +12,6 @@ scope:
 
 # A branch with three or more outcomes is a match
 
-A branch on one value with three or more outcomes must be a `match`. It must not be a chain of
-`if`, `elif` and `else`.
+A branch on one value with three or more outcomes must be a `match`. It must not be a chain of `if`, `elif` and `else`.
 
-Reason: A `match` shows each outcome at the same level, and the type checker can check it
-(spec 000006).
+Reason: A `match` shows each outcome at the same level, and the type checker can check it (spec 000006).

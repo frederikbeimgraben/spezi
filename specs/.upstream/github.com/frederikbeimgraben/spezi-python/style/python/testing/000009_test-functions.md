@@ -14,7 +14,6 @@ scope:
 
 A Python test must be a function with the name `test_<behavior>`.
 
-Reason: A function with a name for its behavior is the smallest test, and a spec can name it as
-`<file>:<function>`.
+Reason: A function with a name for its behavior is the smallest test, and a spec can name it as `<file>:<function>`.
 
 Test: A review checks the names of the tests.

@@ -16,5 +16,4 @@ A Python test must check its result with `assert`.
 
 Reason: `pytest` shows the values of a failed `assert`.
 
-Test: The ruff rules `PT009` and `PT027` find the checks of `unittest` (spec 000028). A review
-finds the rest.
+Test: The ruff rules `PT009` and `PT027` find the checks of `unittest` (spec 000028). A review finds the rest.

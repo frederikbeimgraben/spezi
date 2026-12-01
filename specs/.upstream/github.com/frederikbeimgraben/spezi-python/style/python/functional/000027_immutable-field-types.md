@@ -12,8 +12,7 @@ scope:
 
 # A collection field has the type tuple, frozenset or Mapping
 
-A collection field of a data type must have the type `tuple`, `frozenset` or `Mapping`
-(spec github.com/frederikbeimgraben/spezi-functional:000014).
+A collection field of a data type must have the type `tuple`, `frozenset` or `Mapping` (spec github.com/frederikbeimgraben/spezi-functional:000014).
 
 Reason: These types have no methods that change the collection.
 
