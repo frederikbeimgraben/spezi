@@ -281,7 +281,7 @@ specs/
 | [000392](requirements/functional/cli/lsp/000392_lsp-not-initialized.md) | The language server answers a request before initialize with -32002 | approved |
 | [000393](requirements/functional/cli/lsp/000393_lsp-files-only.md) | The language server checks only documents that are files | approved |
 | [000074](requirements/functional/cli/mcp/000074_mcp-server.md) | spezi mcp runs the MCP server | approved |
-| [000233](requirements/functional/cli/mcp/000233_mcp-same-result.md) | An MCP tool gives the result of its command | approved |
+| [000233](requirements/functional/cli/mcp/000233_mcp-same-result.md) | An MCP tool gives the result of its command | draft |
 | [000234](requirements/functional/cli/mcp/000234_mcp-configure.md) | The MCP tool configure takes a key and a value | approved |
 | [000235](requirements/functional/cli/mcp/000235_mcp-read-only-tools.md) | Five MCP tools write no file | approved |
 | [000236](requirements/functional/cli/mcp/000236_mcp-plain.md) | The MCP server returns plain text | approved |
