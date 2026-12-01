@@ -302,7 +302,7 @@ specs/
 | [000223](/specs/requirements/functional/cli/new/000223_new-owner.md) | spezi new takes the owner from the option or from git | approved |
 | [000224](/specs/requirements/functional/cli/new/000224_new-schema.md) | spezi new writes a schema for a JSON protocol | approved |
 | [000225](/specs/requirements/functional/cli/new/000225_new-mcp-scope.md) | The MCP tool new takes the scope as a list | approved |
-| [000076](/specs/requirements/functional/cli/output/000076_formatted-output.md) | spezi formats its output for a terminal | draft |
+| [000076](/specs/requirements/functional/cli/output/000076_formatted-output.md) | spezi formats its output for a terminal | approved |
 | [000077](/specs/requirements/functional/cli/output/000077_changed-files.md) | spezi lists the files that a command changes | approved |
 | [000080](/specs/requirements/functional/cli/output/000080_json-output.md) | spezi prints its data as JSON | approved |
 | [000237](/specs/requirements/functional/cli/output/000237_count-line-color.md) | The color of the count line tells the result | approved |
