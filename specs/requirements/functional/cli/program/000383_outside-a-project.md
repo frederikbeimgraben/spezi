@@ -4,7 +4,7 @@ title: A command outside a project stops
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-12-01
 tests:
   - tests/test_program.py:test_a_command_outside_a_project_stops
 implementation:
@@ -16,7 +16,7 @@ scope:
 # A command outside a project stops
 
 When no folder from the current folder upward holds `spezi.toml`, each command other than
-`spezi init` must stop with this line and exit code 1:
+`spezi init` and `spezi lsp` (spec 000088) must stop with this line and exit code 1:
 
 `no spezi.toml here or above; run spezi init`
 

@@ -477,7 +477,7 @@ def config_file(root: Path) -> Path:
     )
 
 
-def _find_root(start: Path) -> Path | None:
+def find_root(start: Path) -> Path | None:
     """Return the nearest folder from `start` upward that holds `spezi.toml`, else None.
 
     A folder with only `specs.toml` from before the migration of the name also counts.
@@ -794,7 +794,7 @@ class Project:
             NoProjectError: Without `root`, no folder from the current folder upward holds
                 `spezi.toml` (spec 000383).
         """
-        found = root.resolve() if root else _find_root(Path.cwd())
+        found = root.resolve() if root else find_root(Path.cwd())
         if found is None:
             raise NoProjectError("no spezi.toml here or above; run spezi init")
         return cls(found, project_config(config_file(found)))

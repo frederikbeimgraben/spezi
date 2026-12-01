@@ -29,6 +29,7 @@ from spezi.project import (
     Project,
     Spec,
     editing,
+    find_root,
 )
 from spezi.refs import LOOSE_ITEM, items, markdown_files
 from spezi.version import package_version
@@ -137,16 +138,17 @@ def check(root: Path, texts: Mapping[Path, str]) -> tuple[str, ...]:
         return (str(error),)
 
 
-def _root(ls: LanguageServer) -> Path:
-    """Return the root of the workspace.
+def _root(ls: LanguageServer) -> Path | None:
+    """Return the root of the project from the root of the workspace upward (spec 000088).
 
     Args:
         ls: The server.
 
     Returns:
-        The root, or the current folder when the client gave none.
+        The nearest folder with `spezi.toml` from the root of the workspace upward, or from the
+        current folder when the client gave no root, or None when no folder has one.
     """
-    return Path(ls.workspace.root_path or Path.cwd()).resolve()
+    return find_root(Path(ls.workspace.root_path or Path.cwd()))
 
 
 def _ready(ls: LanguageServer) -> bool:
@@ -226,7 +228,7 @@ def _check_project(ls: LanguageServer) -> None:
         ls: The server.
     """
     root = _root(ls)
-    found = diagnostics(root, check(root, {}))
+    found: Found = diagnostics(root, check(root, {})) if root else {}
     _publish(ls, found, (*state.published, *(p for p in found if p not in state.published)))
     state.published = frozenset(found)
 
@@ -240,7 +242,8 @@ def _check_file(ls: LanguageServer, uri: str) -> None:
     """
     root = _root(ls)
     path = _path(uri)
-    found = diagnostics(root, check(root, {path: ls.workspace.get_text_document(uri).source}))
+    text = ls.workspace.get_text_document(uri).source
+    found: Found = diagnostics(root, check(root, {path: text})) if root else {}
     _publish(ls, found, (path,))
     state.published = state.published | {path} if path in found else state.published - {path}
 
@@ -374,6 +377,22 @@ def _in_copy(project: Project, path: Path, ref: str) -> str:
     return f"{repo}:{ref}" if repo and ":" not in ref else ref
 
 
+def _project(ls: LanguageServer) -> Project | None:
+    """Return the project of the workspace.
+
+    Args:
+        ls: The server.
+
+    Returns:
+        The project, or None when no folder has `spezi.toml` or it is not valid.
+    """
+    root = _root(ls)
+    try:
+        return Project.open(root) if root else None
+    except ConfigError:
+        return None
+
+
 def target(
     ls: LanguageServer, uri: str, position: types.Position
 ) -> tuple[Spec, types.Range] | None:
@@ -388,15 +407,12 @@ def target(
         The spec and the range, or None when there is no reference or no rule.
     """
     path = _path(uri)
-    try:
-        project = Project.open(_root(ls))
-    except ConfigError:
-        return None
-    kind = _kind(project, path) if _on_disk(uri) else None
+    project = _project(ls)
+    kind = _kind(project, path) if project and _on_disk(uri) else None
     text = ls.workspace.get_text_document(uri).source
     found = reference(kind, text, position.line, position.character) if kind else None
-    match found:
-        case (ref, span):
+    match (project, found):
+        case (Project(), (ref, span)):
             spec = project.find(_in_copy(project, path, ref))
             return (spec, span) if spec else None
         case _:

@@ -45,14 +45,15 @@ class _Client(Protocol):
 
 @asynccontextmanager
 async def _session(
-    kit: Kit, project: Path, *, links: bool = False
+    kit: Kit, project: Path, *, links: bool = False, root: Path | None = None
 ) -> AsyncGenerator[tuple[LanguageClient, Seen]]:
     """Start the server in the project and initialize it.
 
     Args:
         kit: The kit.
-        project: The root of the project.
+        project: The folder to start the server in.
         links: Whether the client takes a `LocationLink` as the definition.
+        root: The root of the workspace, else `project`.
 
     Yields:
         The client and the last diagnostics of each URI.
@@ -78,7 +79,7 @@ async def _session(
                     definition=types.DefinitionClientCapabilities(link_support=links)
                 )
             ),
-            root_uri=project.resolve().as_uri(),
+            root_uri=(root or project).resolve().as_uri(),
         )
     )
     client.initialized(types.InitializedParams())
@@ -377,6 +378,47 @@ def test_an_untitled_document_gets_no_diagnostics(kit: Kit, project: Path) -> No
             await asyncio.sleep(1)
             assert hover is None
             assert not [u for u in seen if "untitled" in u.lower()], seen
+
+    _run(test())
+
+
+def test_the_server_finds_the_project_above_the_workspace(kit: Kit, project: Path) -> None:
+    """A workspace in a subfolder uses the nearest folder above with `spezi.toml` (spec 000088)."""
+    path = _rule(project, "000100", "short-names", "A name must be short.")
+    assert kit.run(project, "install", "--raw").code == 0
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("updated: 2026-11-27", "updated: today"),
+        encoding="utf-8",
+    )
+    uri = path.resolve().as_uri()
+
+    async def test() -> None:
+        async with _session(kit, project, root=project / "src") as (_, seen):
+            first = await _until(lambda: seen.get(uri) or None)
+            assert "updated must be YYYY-MM-DD" in first[0].message
+
+    _run(test())
+
+
+def test_the_server_without_a_project_is_silent(kit: Kit, tmp_path: Path) -> None:
+    """Without `spezi.toml` the server sends no diagnostics and no hover (spec 000088)."""
+    folder = tmp_path / "plain"
+    folder.mkdir()
+    path = folder / "notes.md"
+    path.write_text("A name must be short (spec 000100).\n", encoding="utf-8")
+
+    async def test() -> None:
+        async with _session(kit, folder) as (client, seen):
+            uri = _open(client, path)
+            hover = await client.text_document_hover_async(
+                types.HoverParams(
+                    text_document=types.TextDocumentIdentifier(uri=uri),
+                    position=types.Position(line=0, character=30),
+                )
+            )
+            await asyncio.sleep(1)
+            assert hover is None
+            assert not [d for ds in seen.values() for d in ds], seen
 
     _run(test())
 
