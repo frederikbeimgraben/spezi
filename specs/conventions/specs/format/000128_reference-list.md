@@ -2,7 +2,7 @@
 id: "000128"
 title: One reference can hold a list of rules
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

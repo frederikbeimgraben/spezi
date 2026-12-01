@@ -2,7 +2,7 @@
 id: "000382"
 title: An error or a warning on a terminal is a block with the message first
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

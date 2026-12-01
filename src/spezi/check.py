@@ -836,8 +836,21 @@ def _include_errors(project: Project, repo: str, include: tuple[str, ...]) -> Er
     return (*absent, *extra)
 
 
+def nested(root: Path, path: Path) -> bool:
+    """Return True for a file in a folder with its own `.git` below the root (spec 000406).
+
+    Args:
+        root: The root of the project.
+        path: The absolute path of the file.
+
+    Returns:
+        True for a file of a nested git repository, for example a git submodule.
+    """
+    return any((p / ".git").exists() for p in path.parents if p != root and p.is_relative_to(root))
+
+
 def _code_files(project: Project) -> Iterable[Path]:
-    """Return the code files of `code_dirs`.
+    """Return the code files of `code_dirs`, without a nested git repository (spec 000406).
 
     Args:
         project: The project.
@@ -852,6 +865,7 @@ def _code_files(project: Project) -> Iterable[Path]:
         if path.is_file()
         and path.suffix in project.config.code_suffixes
         and "node_modules" not in path.parts
+        and not nested(project.root, path)
     )
 
 

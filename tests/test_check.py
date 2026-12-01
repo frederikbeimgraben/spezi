@@ -9,6 +9,8 @@ from pathlib import Path
 
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
+from spezi.check import nested
+
 KIT = "github.com/frederikbeimgraben/spezi"
 
 
@@ -399,6 +401,34 @@ def test_check_finds_an_old_reference_in_the_code(kit: Kit, project: Path) -> No
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert f"src/app.py:1: use (spec 000100) in place of §000100 ({KIT}:000017)" in result.out
+
+
+def test_check_skips_a_nested_git_repository(kit: Kit, project: Path) -> None:
+    """A code file in a folder with its own `.git` gives no error (000406)."""
+    _rule(project)
+    (project / "src/vendor").mkdir(parents=True)
+    (project / "src/vendor/.git").write_text(
+        "gitdir: ../../.git/modules/vendor\n", encoding="utf-8"
+    )
+    (project / "src/vendor/lib.py").write_text('"""See §000100."""\n', encoding="utf-8")
+    (project / "src/app.py").write_text('"""See §000100."""\n', encoding="utf-8")
+    path = project / "spezi.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("code_dirs = []", 'code_dirs = ["src"]'),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert "src/app.py:1:" in result.out
+    assert "src/vendor" not in result.out
+
+
+def test_nested_finds_a_file_of_a_submodule(tmp_path: Path) -> None:
+    """A file below a folder with `.git` is nested, a file of the project is not (000406)."""
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "a/b").mkdir(parents=True)
+    (tmp_path / "a/.git").write_text("gitdir: x\n", encoding="utf-8")
+    assert nested(tmp_path, tmp_path / "a/b/c.py")
+    assert not nested(tmp_path, tmp_path / "d/c.py")
 
 
 def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path) -> None:

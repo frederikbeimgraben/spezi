@@ -2,7 +2,7 @@
 id: "000366"
 title: An error of the system stops with one line
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

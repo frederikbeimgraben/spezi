@@ -2,7 +2,7 @@
 id: "000227"
 title: spezi list with a kind prints only this kind
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

@@ -2,7 +2,7 @@
 id: "000113"
 title: The front matter has no other keys
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 implementation:

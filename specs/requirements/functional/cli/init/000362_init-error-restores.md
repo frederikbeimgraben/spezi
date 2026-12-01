@@ -2,7 +2,7 @@
 id: "000362"
 title: An error of spezi init after Run? restores the project
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

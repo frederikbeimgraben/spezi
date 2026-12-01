@@ -2,7 +2,7 @@
 id: "000228"
 title: spezi list stops for an unknown kind
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

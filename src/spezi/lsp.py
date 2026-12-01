@@ -19,7 +19,7 @@ from pygls.exceptions import JsonRpcServerNotInitialized
 from pygls.lsp.server import LanguageServer
 from pygls.uris import to_fs_path
 
-from spezi.check import run
+from spezi.check import nested, run
 from spezi.project import (
     CONFIG_NAME,
     NUMBER,
@@ -307,9 +307,8 @@ def _kind(project: Project, path: Path) -> str | None:
     """
     rel = path.relative_to(project.root).as_posix() if path.is_relative_to(project.root) else ""
     spec = path.is_relative_to(project.specs_dir) and path.suffix == ".md"
-    code = path.suffix in project.config.code_suffixes and any(
-        path.is_relative_to(project.root / d) for d in project.config.code_dirs
-    )
+    inside = any(path.is_relative_to(project.root / d) for d in project.config.code_dirs)
+    code = path.suffix in project.config.code_suffixes and inside and not nested(project.root, path)
     match spec, code or rel in markdown_files(project.root):
         case True, _:
             return "spec"

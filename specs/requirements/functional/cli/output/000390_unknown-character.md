@@ -2,7 +2,7 @@
 id: "000390"
 title: A character that the output cannot encode becomes ?
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

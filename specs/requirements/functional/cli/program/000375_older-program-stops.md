@@ -2,7 +2,7 @@
 id: "000375"
 title: A program older than the kit of the project stops the command
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 replaces:

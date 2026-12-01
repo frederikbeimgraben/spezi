@@ -2,7 +2,7 @@
 id: "000155"
 title: Code, front matter and spec text use the short form
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 implementation:

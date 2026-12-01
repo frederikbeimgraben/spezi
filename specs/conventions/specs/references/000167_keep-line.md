@@ -2,7 +2,7 @@
 id: "000167"
 title: No command removes the line of gitattributes
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 implementation:

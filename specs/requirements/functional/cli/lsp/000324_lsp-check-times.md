@@ -2,7 +2,7 @@
 id: "000324"
 title: The language server checks at three times
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

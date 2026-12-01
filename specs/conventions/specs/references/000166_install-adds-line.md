@@ -2,7 +2,7 @@
 id: "000166"
 title: spezi install adds the line to gitattributes
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

@@ -75,7 +75,7 @@ specs/
 | [000110](conventions/specs/format/000110_copy-with-new.md) | spezi new makes the copy of the template | approved |
 | [000111](conventions/specs/format/000111_front-matter-block.md) | A spec starts with a front matter block | approved |
 | [000112](conventions/specs/format/000112_valid-yaml.md) | The front matter is valid YAML | approved |
-| [000113](conventions/specs/format/000113_no-other-keys.md) | The front matter has no other keys | draft |
+| [000113](conventions/specs/format/000113_no-other-keys.md) | The front matter has no other keys | approved |
 | [000114](conventions/specs/format/000114_paths-exist.md) | Each path of the front matter exists | approved |
 | [000115](conventions/specs/format/000115_no-body-metadata.md) | The body holds no metadata | approved |
 | [000116](conventions/specs/format/000116_approval-in-words.md) | An agent sets approved only after the approval in words | approved |
@@ -90,7 +90,7 @@ specs/
 | [000125](conventions/specs/format/000125_move-references.md) | A move changes every reference in the same pull request | removed |
 | [000126](conventions/specs/format/000126_label-paragraph.md) | A label starts its own paragraph | approved |
 | [000127](conventions/specs/format/000127_labels-last.md) | The labels come after the rule text and the sections | approved |
-| [000128](conventions/specs/format/000128_reference-list.md) | One reference can hold a list of rules | draft |
+| [000128](conventions/specs/format/000128_reference-list.md) | One reference can hold a list of rules | approved |
 | [000129](conventions/specs/format/000129_no-range.md) | A reference holds no range of numbers | approved |
 | [000130](conventions/specs/format/000130_no-bare-number.md) | A Markdown file has no rule number outside a reference | approved |
 | [000199](conventions/specs/format/000199_new-key-same-pr.md) | A new key of the front matter changes the model in the same pull request | approved |
@@ -138,7 +138,7 @@ specs/
 | [000082](conventions/specs/references/000082_lock-file.md) | spezi.lock holds the commit and the hash of each copy | approved |
 | [000092](conventions/specs/references/000092_transitive-copy.md) | A copy brings the upstreams of its repository | approved |
 | [000154](conventions/specs/references/000154_same-repo-number.md) | A reference to a rule of the same repository is the number | approved |
-| [000155](conventions/specs/references/000155_short-form.md) | Code, front matter and spec text use the short form | draft |
+| [000155](conventions/specs/references/000155_short-form.md) | Code, front matter and spec text use the short form | approved |
 | [000156](conventions/specs/references/000156_reference-in-force.md) | A reference names a rule in force | approved |
 | [000157](conventions/specs/references/000157_include-limits.md) | include limits the copy to its folders | approved |
 | [000158](conventions/specs/references/000158_include-folder-form.md) | A folder of include is a path of kebab-case folders | approved |
@@ -149,8 +149,8 @@ specs/
 | [000163](conventions/specs/references/000163_copy-not-by-hand.md) | Nobody changes a file of a copy by hand | approved |
 | [000164](conventions/specs/references/000164_copy-commands.md) | Only these commands change a copy | approved |
 | [000165](conventions/specs/references/000165_gitattributes-line.md) | gitattributes keeps the line ends of the copies | approved |
-| [000166](conventions/specs/references/000166_install-adds-line.md) | spezi install adds the line to gitattributes | draft |
-| [000167](conventions/specs/references/000167_keep-line.md) | No command removes the line of gitattributes | draft |
+| [000166](conventions/specs/references/000166_install-adds-line.md) | spezi install adds the line to gitattributes | approved |
+| [000167](conventions/specs/references/000167_keep-line.md) | No command removes the line of gitattributes | approved |
 | [000168](conventions/specs/references/000168_replace-upstream-rule.md) | A project rule replaces a rule of a copy that must not apply | approved |
 | [000169](conventions/specs/references/000169_drop-with-decision.md) | A decision spec drops a rule of a copy | approved |
 | [000170](conventions/specs/references/000170_no-reference-to-replaced.md) | A reference does not point to a replaced rule | approved |
@@ -233,7 +233,8 @@ specs/
 | [000356](requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
 | [000385](requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
-| [000086](requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | draft |
+| [000406](requirements/functional/cli/check/000406_skip-submodules.md) | spezi check skips a nested git repository | draft |
+| [000086](requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [000264](requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [000265](requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |
 | [000266](requirements/functional/cli/configure/000266_menu-discard.md) | discard and Ctrl+C stop without a change | approved |
@@ -248,9 +249,9 @@ specs/
 | [000285](requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
 | [000286](requirements/functional/cli/init/000286_flake-no-follows.md) | The input spezi does not follow nixpkgs | replaced |
 | [000287](requirements/functional/cli/init/000287_init-forge.md) | spezi init proposes the forge of the remote | approved |
-| [000288](requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in six cases | draft |
+| [000288](requirements/functional/cli/init/000288_init-stops.md) | spezi init stops in six cases | approved |
 | [000360](requirements/functional/cli/init/000360_init-keeps-files.md) | spezi init keeps the files that exist | approved |
-| [000362](requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | draft |
+| [000362](requirements/functional/cli/init/000362_init-error-restores.md) | An error of spezi init after Run? restores the project | approved |
 | [000370](requirements/functional/cli/init/000370_init-flake-hints.md) | spezi init shows how to add the devShell | approved |
 | [000397](requirements/functional/cli/init/000397_init-subfolder.md) | spezi init below the root of git turns the CI job off | approved |
 | [000083](requirements/functional/cli/install/000083_install.md) | spezi install brings a project to the state of its settings | approved |
@@ -263,14 +264,14 @@ specs/
 | [000377](requirements/functional/cli/install/000377_start-command.md) | The entries of the servers use the way the program started | approved |
 | [000398](requirements/functional/cli/install/000398_kit-files-from-git.md) | A program without the kit files loads them from the kit repository | approved |
 | [000072](requirements/functional/cli/list/000072_list-specs.md) | spezi list prints every rule | approved |
-| [000227](requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | draft |
-| [000228](requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | draft |
+| [000227](requirements/functional/cli/list/000227_list-kind.md) | spezi list with a kind prints only this kind | approved |
+| [000228](requirements/functional/cli/list/000228_list-unknown-kind.md) | spezi list stops for an unknown kind | approved |
 | [000229](requirements/functional/cli/list/000229_list-line.md) | A line of spezi list has four columns | approved |
 | [000230](requirements/functional/cli/list/000230_list-mcp-kind.md) | The MCP tool list takes an optional kind | approved |
 | [000088](requirements/functional/cli/lsp/000088_language-server.md) | spezi lsp runs the language server | approved |
 | [000322](requirements/functional/cli/lsp/000322_lsp-diagnostics.md) | The language server shows each finding of the check | approved |
 | [000323](requirements/functional/cli/lsp/000323_lsp-line-one.md) | A finding without a line goes to line 1 | approved |
-| [000324](requirements/functional/cli/lsp/000324_lsp-check-times.md) | The language server checks at three times | draft |
+| [000324](requirements/functional/cli/lsp/000324_lsp-check-times.md) | The language server checks at three times | approved |
 | [000325](requirements/functional/cli/lsp/000325_lsp-reference.md) | A reference in the editor is a rule ID or a spec reference | approved |
 | [000326](requirements/functional/cli/lsp/000326_lsp-hover.md) | The hover shows the rule | approved |
 | [000327](requirements/functional/cli/lsp/000327_lsp-definition.md) | The definition opens the spec | approved |
@@ -318,20 +319,20 @@ specs/
 | [000250](requirements/functional/cli/output/000250_changed-object.md) | An object of changed has a mark and a path | approved |
 | [000251](requirements/functional/cli/output/000251_json-stop.md) | A stop with --json gives an error object | approved |
 | [000252](requirements/functional/cli/output/000252_json-path.md) | A path in JSON is relative | approved |
-| [000365](requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | draft |
-| [000366](requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | draft |
+| [000365](requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | approved |
+| [000366](requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
 | [000378](requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
 | [000380](requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
-| [000382](requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | draft |
+| [000382](requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | approved |
 | [000389](requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
-| [000390](requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | draft |
+| [000390](requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
 | [000403](requirements/functional/cli/output/000403_rule-in-message.md) | A message names a rule that the project can read | approved |
 | [000404](requirements/functional/cli/output/000404_rule-at-end.md) | A message names its rule at the end | approved |
 | [000371](requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [000372](requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [000373](requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |
 | [000374](requirements/functional/cli/program/000374_unknown-own-commit.md) | A program without its own commit has no limit | approved |
-| [000375](requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | draft |
+| [000375](requirements/functional/cli/program/000375_older-program-stops.md) | A program older than the kit of the project stops the command | approved |
 | [000383](requirements/functional/cli/program/000383_outside-a-project.md) | A command outside a project stops | approved |
 | [000384](requirements/functional/cli/program/000384_git-never-asks.md) | Git never asks for a user name or a password | approved |
 | [000399](requirements/functional/cli/program/000399_version-option.md) | spezi --version shows the version of the program | approved |
@@ -341,8 +342,8 @@ specs/
 | [000313](requirements/functional/cli/questions/000313_no-terminal.md) | Without a terminal, each question takes its proposal | approved |
 | [000314](requirements/functional/cli/questions/000314_risk-stops.md) | A question with a risk stops a command without a terminal | approved |
 | [000315](requirements/functional/cli/questions/000315_ctrl-c.md) | Ctrl+C or Ctrl+D stops the questions with an error | approved |
-| [000316](requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | draft |
-| [000317](requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | draft |
+| [000316](requirements/functional/cli/questions/000316_init-questions.md) | The questions of spezi init | approved |
+| [000317](requirements/functional/cli/questions/000317_add-questions.md) | The questions of spezi add | approved |
 | [000318](requirements/functional/cli/questions/000318_update-questions.md) | The questions of spezi update | approved |
 | [000319](requirements/functional/cli/questions/000319_run-question.md) | spezi init asks Run? before the copy | approved |
 | [000320](requirements/functional/cli/questions/000320_run-summary.md) | The summary shows the answers or the changes | approved |
@@ -360,7 +361,7 @@ specs/
 | [000087](requirements/functional/cli/remove/000087_remove.md) | spezi remove removes the copy of a different repository | approved |
 | [000309](requirements/functional/cli/remove/000309_remove-keeps-lines.md) | spezi remove keeps the other lines of spezi.toml | approved |
 | [000310](requirements/functional/cli/remove/000310_remove-stops.md) | spezi remove stops for the kit and for an unknown repository | approved |
-| [000364](requirements/functional/cli/remove/000364_remove-error-restores.md) | An error of spezi remove or spezi configure restores the project | draft |
+| [000364](requirements/functional/cli/remove/000364_remove-error-restores.md) | An error of spezi remove or spezi configure restores the project | approved |
 | [000070](requirements/functional/cli/resolve/000070_resolve-id.md) | spezi resolve prints the path of a rule | draft |
 | [000226](requirements/functional/cli/resolve/000226_unknown-id.md) | resolve and show stop for an unknown ID | approved |
 | [000073](requirements/functional/cli/search/000073_search-specs.md) | spezi search finds rules by a text | approved |
