@@ -221,7 +221,7 @@ def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
-    assert f"a state diagram must start with stateDiagram-v2 ({KIT}:000034)" in result.out
+    assert f"a state diagram must start with stateDiagram-v2 ({KIT}:000187)" in result.out
 
 
 def test_check_finds_a_reference_to_no_rule(kit: Kit, project: Path) -> None:
