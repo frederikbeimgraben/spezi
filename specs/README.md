@@ -329,6 +329,7 @@ specs/
 | [000389](/specs/requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [000390](/specs/requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
 | [000403](/specs/requirements/functional/cli/output/000403_rule-in-message.md) | A message names a rule that the project can read | approved |
+| [000404](/specs/requirements/functional/cli/output/000404_rule-at-end.md) | A message names its rule at the end | approved |
 | [000371](/specs/requirements/functional/cli/program/000371_readable-commits.md) | update and add take only commits that this program can read | approved |
 | [000372](/specs/requirements/functional/cli/program/000372_newer-commit-hint.md) | update and add show the newer commit that they do not take | approved |
 | [000373](/specs/requirements/functional/cli/program/000373_given-ref-stops.md) | A given ref that this program cannot read stops the command | approved |

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import cast
 
-from conftest import Kit
+from conftest import Kit, write_rule
 
 SHORT = "github.com/frederikbeimgraben/spezi:000001"
 PATH = (
@@ -73,6 +73,20 @@ def test_check_gives_errors_as_objects(kit: Kit, project: Path) -> None:
         "message": "the index is not current; run spezi install",
         "rule": "github.com/frederikbeimgraben/spezi:000007",
     } in checked["errors"]
+
+
+def test_each_message_names_its_rule_at_the_end(kit: Kit, project: Path) -> None:
+    """Each message gives its rule in the key `rule` (spec 000404)."""
+    done = write_rule(project, "agents/work/ask", "000101", "ask", "Ask", "agent", "Ask: must.")
+    done.write_text(done.read_text(encoding="utf-8").replace("approved", "done"), encoding="utf-8")
+    keys = write_rule(project, "agents/work/ask", "000102", "keys", "Keys", "agent", "As 000101.")
+    text = keys.read_text(encoding="utf-8")
+    keys.write_text(text.replace('id: "000102"\ntitle: Keys', 'title: Keys\nid: "000102"'), "utf-8")
+    write_rule(project, "agents/Work/ask", "000103", "folder", "Folder", "agent", "Must.")
+    (project / "specs/agents/work/ask/ask.md").write_text(text, encoding="utf-8")
+    checked = json.loads(kit.run(project, "check", "--json").out)
+    rules = {found["rule"] for found in (*checked["errors"], *checked["warnings"])}
+    assert {f"{KIT}:{n}" for n in ("000005", "000009", "000010", "000016", "000130")} <= rules
 
 
 def test_a_command_that_changes_files_gives_all_parts(kit: Kit, project: Path) -> None:

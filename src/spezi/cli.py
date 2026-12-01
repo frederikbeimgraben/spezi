@@ -526,7 +526,7 @@ def _stop_on_conflict(trial: Project) -> None:
                 f" {' and '.join(map(repr, directs))}"
                 for name, directs in found.items()
             )
-            + "; add a table for it to spezi.toml (000181); no file changed"
+            + "; add a table for it to spezi.toml; no file changed (000181)"
         )
 
 

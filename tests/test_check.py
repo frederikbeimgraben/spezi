@@ -207,7 +207,7 @@ def test_check_gives_the_line_of_a_missing_rule_and_line_1_for_the_keys(
     lines = path.read_text(encoding="utf-8").splitlines()
     number = next(n for n, line in enumerate(lines, 1) if "(spec 000999)" in line)
     assert f"{rel}:{number}: 000999 names no rule of the project" in result.out
-    assert f"{rel}:1: front matter keys or their order break 000009" in result.out
+    assert f"{rel}:1: front matter keys or their order are wrong" in result.out
 
 
 def test_check_finds_an_old_diagram_type(kit: Kit, project: Path) -> None:
@@ -259,7 +259,7 @@ def test_check_finds_a_bare_number_in_a_spec(kit: Kit, project: Path) -> None:
     _rule(project, "A name must be short, as 000100 says. See `000100` and (spec 000100).")
     result = kit.run(project, "install", "--raw")
     assert result.code == 0
-    warning = f"warning: a rule number must stand in (spec ...) ({KIT}:000130): '000100'"
+    warning = f"warning: a rule number must stand in (spec ...): '000100' ({KIT}:000130)"
     assert result.out.count(warning) == 1
 
 
@@ -314,7 +314,7 @@ def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path)
     git(project, "add", "docs/guide.md")
     result = kit.run(project, "check", "--raw")
     warning = (
-        f"docs/guide.md:1: warning: a rule number must stand in (spec ...) ({KIT}:000130): '000100'"
+        f"docs/guide.md:1: warning: a rule number must stand in (spec ...): '000100' ({KIT}:000130)"
     )
     assert warning in result.out
     assert "docs/notes.md" not in result.out
@@ -444,7 +444,7 @@ def test_check_tells_to_run_install_for_a_replaced_rule_in_a_skill(kit: Kit, pro
     assert result.code == 1
     assert re.search(
         rf"\.claude/skills/spezi-check/SKILL\.md:\d+: {re.escape(KIT_SPEC_FIRST)} names a rule"
-        rf" that a project spec replaces \({re.escape(KIT)}:000049\); run spezi install",
+        rf" that a project spec replaces; run spezi install \({re.escape(KIT)}:000049\)",
         result.out,
     )
 

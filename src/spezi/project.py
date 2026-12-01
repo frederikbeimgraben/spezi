@@ -441,8 +441,12 @@ def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[st
     if len(below.parts) != 3:
         return None, ("must be <area>/<topic>/<file> below the kind folder (000004)",)
     errors = (
-        *(() if FILE_NAME.match(path.name) else ("file name breaks 000016",)),
-        *(f"folder {f!r} breaks 000005" for f in below.parts[:2] if not FOLDER.match(f)),
+        *(() if FILE_NAME.match(path.name) else ("file name has the wrong form (000016)",)),
+        *(
+            f"folder {f!r} has the wrong form (000005)"
+            for f in below.parts[:2]
+            if not FOLDER.match(f)
+        ),
     )
     try:
         parsed = parse_front_matter(source(path))
