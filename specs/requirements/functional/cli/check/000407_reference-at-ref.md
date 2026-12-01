@@ -8,6 +8,7 @@ updated: 2026-12-01
 tests:
   - tests/test_check.py:test_check_reads_a_reference_at_a_ref
   - tests/test_check.py:test_replaces_with_a_ref_names_the_rule
+  - tests/test_check.py:test_a_new_tag_counts_in_the_next_check
 implementation:
   - src/spezi/check.py
   - src/spezi/history.py

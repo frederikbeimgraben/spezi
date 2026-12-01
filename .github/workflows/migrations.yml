@@ -14,10 +14,10 @@ jobs:
     outputs:
       starts: ${{ steps.list.outputs.starts }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - id: list
         run: echo "starts=$(nix develop -c env PYTHONPATH=src python .github/scripts/migration_starts.py)" >> "$GITHUB_OUTPUT"
 
@@ -31,8 +31,8 @@ jobs:
         demo: [kit, init, replaces]
     name: ${{ matrix.demo }} from ${{ matrix.start }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - run: .github/scripts/migration-demo.sh "${{ matrix.start }}" "${{ matrix.demo }}"

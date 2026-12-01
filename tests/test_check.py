@@ -9,7 +9,8 @@ from pathlib import Path
 
 from conftest import KIT_SPEC_FIRST, Kit, git, replace_spec_first, write_rule
 
-from spezi.check import nested
+from spezi.check import nested, run
+from spezi.project import Project
 
 KIT = "github.com/frederikbeimgraben/spezi"
 
@@ -357,6 +358,18 @@ def test_check_finds_a_spec_name_without_md(kit: Kit, project: Path) -> None:
     assert "diagram.png" not in result.out
 
 
+def test_the_schema_beside_its_spec_has_a_valid_name(kit: Kit, project: Path) -> None:
+    """The schema file of 000028 beside its spec is no wrong file name (spec 000016)."""
+    folder = project / "specs/protocols/api/events"
+    folder.mkdir(parents=True)
+    (folder / "000101_event.md").write_text("text\n", encoding="utf-8")
+    (folder / "000101_event.schema.json").write_text("{}\n", encoding="utf-8")
+    (folder / "000102_lost.schema.json").write_text("{}\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert "000101_event.schema.json:1: file name has the wrong form" not in result.out
+    assert "000102_lost.schema.json:1: file name has the wrong form" in result.out
+
+
 def test_a_path_with_a_line_break_stands_in_quotes(kit: Kit, project: Path) -> None:
     """A path with `: ` or a line break stands in quotes, also in JSON (spec 000382)."""
     folder = project / "specs/agents/work/ask"
@@ -682,10 +695,25 @@ def test_check_reads_a_reference_at_a_ref(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "check", "--raw")
     rel = "specs/style/code/names/000100_short-names.md"
-    assert f"{rel}:15: @v1:000999 names no rule of the project at v1" in result.out
-    assert "warning: git does not know the ref 'nope' of (spec @nope:000100)" in result.out
+    assert f"{rel}:15: @v1:000999 names no rule of the project at v1 ({KIT}:000047)" in result.out
+    assert (
+        f"warning: git does not know the ref 'nope' of (spec @nope:000100) ({KIT}:000047)"
+        in result.out
+    )
     assert "@v1:000100 names" not in result.out
     assert "@other:000999" not in result.out
+
+
+def test_a_new_tag_counts_in_the_next_check(project: Path) -> None:
+    """A tag made after a check counts in the next check of the same process (spec 000407)."""
+    _rule(project, "A name must be short (spec @v2:000100).")
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "v1")
+    before = run(Project.open(project), write=False)[2]
+    git(project, "tag", "v2")
+    after = run(Project.open(project), write=False)[2]
+    assert any("'v2'" in line for line in before)
+    assert not any("'v2'" in line for line in after)
 
 
 def test_replaces_with_a_ref_names_the_rule(kit: Kit, project: Path) -> None:

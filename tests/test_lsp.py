@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
-from conftest import Kit, write_rule
+from conftest import Kit, git, write_rule
 from lsprotocol import types
 from pygls.exceptions import JsonRpcException
 from pygls.lsp.client import LanguageClient
@@ -432,6 +432,61 @@ def test_the_server_gives_the_version_of_the_package() -> None:
     from spezi.version import package_version
 
     assert lsp.server.version == package_version()
+
+
+def _hover_on(kit: Kit, project: Path, path: Path, word: str) -> types.Hover | None:
+    """Return the hover on the first place of a text in a file.
+
+    Args:
+        kit: The kit.
+        project: The root of the project.
+        path: The file.
+        word: The text to hover on.
+
+    Returns:
+        The hover, or None.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    line = next(i for i, text in enumerate(lines) if word in text)
+    position = types.Position(line=line, character=lines[line].index(word) + 2)
+
+    async def test() -> types.Hover | None:
+        async with _session(kit, project) as (client, _):
+            return await client.text_document_hover_async(
+                types.HoverParams(
+                    text_document=types.TextDocumentIdentifier(uri=_open(client, path)),
+                    position=position,
+                )
+            )
+
+    return asyncio.run(test())
+
+
+def test_the_hover_at_a_ref_shows_the_rule_at_the_ref(kit: Kit, project: Path) -> None:
+    """The hover over `(spec @<ref>:NNN)` shows the text at the ref, as `spezi show` (000088)."""
+    rule = _rule(project, "000100", "short-names", "A name must be short.")
+    assert kit.run(project, "install", "--raw").code == 0
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "v1")
+    git(project, "tag", "v1")
+    rule.write_text(
+        rule.read_text(encoding="utf-8").replace("must be short", "must be very short"),
+        encoding="utf-8",
+    )
+    other = _rule(
+        project,
+        "000101",
+        "long-names",
+        "A name must not be long"
+        " (spec @v1:000100, github.com/frederikbeimgraben/spezi@other:000001).",
+    )
+    assert kit.run(project, "install", "--raw").code == 0
+    hover = _hover_on(kit, project, other, "@v1:000100")
+    assert hover is not None
+    assert isinstance(hover.contents, types.MarkupContent)
+    assert "`@v1:000100` (approved)" in hover.contents.value
+    assert "A name must be short." in hover.contents.value
+    assert _hover_on(kit, project, other, "spezi@other:000001") is None
 
 
 def test_a_hover_on_a_file_that_cannot_be_read_gets_no_rule(kit: Kit, project: Path) -> None:

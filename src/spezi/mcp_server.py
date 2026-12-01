@@ -193,24 +193,24 @@ def remove(repo: str) -> str:
 
 @server.tool()
 @_plain
-def resolve(ref: str) -> str:
+def resolve(id: str) -> str:
     """Return the path of a rule, for example for 000012 or github.com/o/r:000012.
 
     Args:
-        ref: The short form.
+        id: The short form, as `spezi resolve <id>` (spec 000233).
     """
-    return queries.resolve(Project.open(), ref)
+    return queries.resolve(Project.open(), id)
 
 
 @server.tool()
 @_plain
-def show(ref: str) -> str:
+def show(id: str) -> str:
     """Return the full text of a spec.
 
     Args:
-        ref: The short form.
+        id: The short form, as `spezi show <id>` (spec 000233).
     """
-    return queries.show(Project.open(), ref)
+    return queries.show(Project.open(), id)
 
 
 @server.tool(name="list")

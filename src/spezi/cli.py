@@ -18,8 +18,9 @@ Usage:
     spezi mcp
     spezi lsp
 
-Each command except `mcp` and `lsp` takes `--raw` or `--json`. On a terminal, `init`, `add`,
-`update` and `configure` ask questions; `--yes` takes the proposals instead (spec 000085).
+Each command except `mcp` and `lsp` takes `--raw` or `--json`, before or after the command.
+On a terminal, `init`, `add`, `update` and `configure` ask questions; `--yes` takes the
+proposals instead (spec 000085).
 """
 
 from __future__ import annotations
@@ -198,6 +199,9 @@ def parser() -> argparse.ArgumentParser:
         version=f"spezi {package_version()}",
         help="print the version of the program",
     )
+    first = root.add_mutually_exclusive_group()
+    first.add_argument("--raw", action="store_true", help="print plain text (spec 000080)")
+    first.add_argument("--json", action="store_true", help="print the data as JSON")
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="check the specs; change no file")
     commands.add_parser(
@@ -260,8 +264,15 @@ def parser() -> argparse.ArgumentParser:
     for name, sub in commands.choices.items():
         if name not in ("mcp", "lsp"):
             form = sub.add_mutually_exclusive_group()
-            form.add_argument("--raw", action="store_true", help="print plain text")
-            form.add_argument("--json", action="store_true", help="print the data as JSON")
+            form.add_argument(
+                "--raw", action="store_true", default=argparse.SUPPRESS, help="print plain text"
+            )
+            form.add_argument(
+                "--json",
+                action="store_true",
+                default=argparse.SUPPRESS,
+                help="print the data as JSON",
+            )
     commands.add_parser("mcp", help="run the MCP server on stdin and stdout")
     commands.add_parser("lsp", help="run the language server on stdin and stdout")
     return root
@@ -894,7 +905,7 @@ def main() -> None:
             case _:
                 pass
     try:
-        args = parser().parse_args()
+        args = _parsed(parser())
     except _UsageError as error:
         sys.stdout.write(data.dumps({"error": str(error)}))
         sys.exit(1)
@@ -908,6 +919,28 @@ def main() -> None:
         _stop(args, _os_text(error), 1)
     except KeyboardInterrupt:
         _stop(args, "interrupted", 130)
+
+
+def _parsed(root: argparse.ArgumentParser) -> argparse.Namespace:
+    """Parse the command line, with `--raw` and `--json` before or after the command.
+
+    Spec 000080.
+
+    Args:
+        root: The parser.
+
+    Returns:
+        The arguments.
+    """
+    args = root.parse_args()
+    match args.command in ("mcp", "lsp") and (args.raw or args.json), args.raw and args.json:
+        case True, _:
+            root.error(f"{args.command} takes no --raw and no --json")
+        case _, True:
+            root.error("--raw and --json exclude each other")
+        case _:
+            pass
+    return args
 
 
 def _os_text(error: OSError) -> str:

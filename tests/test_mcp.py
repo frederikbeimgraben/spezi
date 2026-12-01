@@ -178,6 +178,21 @@ def test_the_tool_list_takes_an_optional_kind(
     assert "W\tgithub.com/frederikbeimgraben/spezi:000001" not in agents
 
 
+def test_show_and_resolve_take_an_id_as_the_commands(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tools `show` and `resolve` take `id`, as `spezi show <id>` (spec 000233)."""
+    monkeypatch.chdir(project)
+    tools = {t.name: t for t in asyncio.run(mcp_server.server.list_tools())}
+    for name in ("show", "resolve"):
+        assert tools[name].input_schema["required"] == ["id"]
+    rule = "github.com/frederikbeimgraben/spezi:000001"
+    shown = _text(asyncio.run(mcp_server.server.call_tool("show", {"id": rule})))
+    assert "# A spec wins over other guidance" in shown
+    path = _text(asyncio.run(mcp_server.server.call_tool("resolve", {"id": rule})))
+    assert path.strip().endswith("000001_precedence.md")
+
+
 def test_the_tool_configure_takes_a_key_and_a_value(
     kit: Kit, project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

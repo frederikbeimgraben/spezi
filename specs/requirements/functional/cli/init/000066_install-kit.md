@@ -4,7 +4,7 @@ title: spezi init adds the kit to a project
 kind: functional
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-30
+updated: 2026-12-01
 tests:
   - tests/test_known.py:test_init_adds_the_chosen_known_repository
   - tests/test_kit.py:test_init_writes_the_kit_files
@@ -29,7 +29,7 @@ scope:
 | File | Content |
 | --- | --- |
 | `spezi.toml` | The settings, with the answers (spec 000085) and the `ref` of the kit (see the next table). |
-| `spezi.lock` | The commit of the kit (see the next table), the hash of the copy of the kit, and the entry of each copy of a transitive upstream (spec 000082). |
+| `spezi.lock` | The commit of the kit (see the next table) and the hash of the copy of the kit. The entry of each copy of a transitive upstream (spec 000082). |
 | `specs/` | An empty folder for the rules of the project. |
 | `specs/.upstream/github.com/frederikbeimgraben/spezi/` | The rules of the kit at this commit, with its `spezi.lock` (spec 000048). |
 | `specs/.upstream/<repo>/` | The repositories that the user chooses (spec 000316) and their transitive upstreams. Each chosen repository gets a table `[upstream."<repo>"]` with `ref`, `include` and `transitive`, as `spezi add` writes it (spec 000068, 000092). The kit gets no transitive upstream. |
