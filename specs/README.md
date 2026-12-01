@@ -199,7 +199,7 @@ specs/
 | [000305](/specs/requirements/functional/cli/add/000305_add-include.md) | spezi add copies only the chosen folders | approved |
 | [000306](/specs/requirements/functional/cli/add/000306_include-no-nested.md) | include holds no folder below a different folder of include | approved |
 | [000307](/specs/requirements/functional/cli/add/000307_add-stops.md) | spezi add stops for a known repository or a missing folder | approved |
-| [000308](/specs/requirements/functional/cli/add/000308_add-transitive.md) | spezi add copies the chosen transitive upstreams | draft |
+| [000308](/specs/requirements/functional/cli/add/000308_add-transitive.md) | spezi add copies the chosen transitive upstreams | approved |
 | [000381](/specs/requirements/functional/cli/add/000381_known-repositories.md) | The kit lists the known repositories in repositories/ | approved |
 | [000387](/specs/requirements/functional/cli/add/000387_add-message.md) | spezi add names the repository in its message | approved |
 | [000396](/specs/requirements/functional/cli/add/000396_no-self-copy.md) | A project does not copy itself | approved |
