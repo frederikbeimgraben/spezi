@@ -2,7 +2,7 @@
 id: "000071"
 title: spezi show prints the full text of a spec
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
@@ -18,6 +18,7 @@ scope:
 # spezi show prints the full text of a spec
 
 `spezi show <id>` must print the full text of the spec file for the short form of its ID (spec 000047). For a different form, the command must stop with the error `'<id>' names no rule`.
+With `@<ref>`, the command must print the text of the spec file at this ref. For the same repository, the text comes from the local git. For a different repository, the command prints the text only when `<ref>` is the `ref` of the repository in `spezi.toml`. Else it stops with an error that names the `ref` of the copy.
 When a file in `specs/` has the number of `<id>` but is no rule that can be read, the error names the file and adds `; run spezi check`.
 
 Reason: An agent reads a rule of a copy with the same command as a rule of the project.
