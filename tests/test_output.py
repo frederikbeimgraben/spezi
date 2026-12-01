@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import Kit
+from conftest import Kit, write_rule
 from rich.console import Console
 
 from spezi import cli
@@ -518,3 +518,38 @@ def test_a_character_that_stdout_cannot_encode_becomes_a_question_mark(
         cli.main()
     stream.flush()
     assert (stop.value.code, raw.getvalue()) == (0, b"a ? b\n")
+
+
+_TITLE = "A rule with a title that is much wider than a narrow terminal"
+
+
+def _plain_lines(text: str) -> list[str]:
+    """Return the lines of a terminal output without the codes of color.
+
+    Args:
+        text: The output.
+
+    Returns:
+        The lines without spaces at the end.
+    """
+    return [line.rstrip() for line in CODES.sub("", text).replace("\r\n", "\n").split("\n")]
+
+
+def test_show_gives_the_front_matter_without_a_frame(kit: Kit, project: Path) -> None:
+    """`show` gives the front matter between two lines `---`, with no frame (spec 000076)."""
+    write_rule(project, "agents/work/ask", "000101", "ask", _TITLE, "agent", "Ask: must.")
+    lines = _plain_lines(_on_terminal(kit, project, "show", "000101"))
+    assert lines[0] == "---"
+    assert lines[1] == 'id: "000101"'
+    assert "---" in lines[2:]
+    assert not any(line.startswith(("╭", "│", "╰")) for line in lines)
+
+
+def test_show_and_list_keep_each_line_whole_in_a_narrow_terminal(kit: Kit, project: Path) -> None:
+    """In a terminal of 30 columns, `show` and `list` write each line in one piece (spec 000389)."""
+    write_rule(project, "agents/work/ask", "000101", "ask", _TITLE, "agent", "Ask: must.")
+    narrow = (("COLUMNS", "30"),)
+    shown = _plain_lines(_on_terminal(kit, project, "show", "000101", extra=narrow))
+    listed = _plain_lines(_on_terminal(kit, project, "list", extra=narrow))
+    assert f"title: {_TITLE}" in shown
+    assert any(line.split() == ["A", "000101", "approved", *_TITLE.split()] for line in listed)
