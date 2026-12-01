@@ -4,7 +4,7 @@ title: spezi writes no flake
 kind: decision
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-11-30
 replaces:
   - "000284"
   - "000286"
@@ -22,7 +22,7 @@ scope:
 # spezi writes no flake
 
 `spezi` must not write `flake.nix`, `flake.lock` or `.envrc` in a project. It must only show
-hints with the lines to add (spec 000370, 000300).
+hints with the lines to add.
 
 ## Context
 

@@ -358,6 +358,26 @@ def test_check_finds_a_reference_to_an_own_rule_in_a_skill(kit: Kit, project: Pa
     )
 
 
+def test_check_finds_a_reference_to_an_own_rule_in_a_copied_spec(kit: Kit, project: Path) -> None:
+    """A rule outside the folders of `own` must not name a rule of `own`."""
+    write_rule(project, "style/code/names", "000101", "names", "Names", "style", "Names: must.")
+    write_rule(
+        project, "agents/work/ask", "000102", "ask", "Ask", "agent", "Ask (spec 000101): must."
+    )
+    config = project / "spezi.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8").replace("own = []", 'own = ["style/"]'),
+        encoding="utf-8",
+    )
+    result = kit.run(project, "check", "--raw")
+    assert result.code == 1
+    assert re.search(
+        r"^specs/agents/work/ask/000102_ask\.md:[0-9]+: \(spec 000101\) names a rule of own$",
+        result.out,
+        re.MULTILINE,
+    )
+
+
 def test_check_finds_a_lock_that_does_not_agree(kit: Kit, project: Path) -> None:
     """A `ref` in `spezi.toml` that is not the `ref` in `spezi.lock` is an error (spec 000209)."""
     config = project / "spezi.toml"
