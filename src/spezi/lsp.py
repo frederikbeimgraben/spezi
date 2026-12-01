@@ -20,6 +20,7 @@ from pygls.lsp.server import LanguageServer
 from pygls.uris import to_fs_path
 
 from spezi.check import nested, run
+from spezi.errors import SpeziError
 from spezi.project import (
     CONFIG_NAME,
     NUMBER,
@@ -30,7 +31,10 @@ from spezi.project import (
     Spec,
     editing,
     find_root,
+    parse_front_matter,
+    without_ref,
 )
+from spezi.queries import located
 from spezi.refs import LOOSE_ITEM, items, markdown_files
 from spezi.version import package_version
 
@@ -395,7 +399,13 @@ def _in_copy(project: Project, path: Path, ref: str) -> str:
     repo = next(
         (r for r in project.copies() if path.is_relative_to(project.upstream_dir / r)), None
     )
-    return f"{repo}:{ref}" if repo and ":" not in ref else ref
+    match repo:
+        case str() if ref.startswith("@"):
+            return f"{repo}{ref}"
+        case str() if ":" not in ref:
+            return f"{repo}:{ref}"
+        case _:
+            return ref
 
 
 def _project(ls: LanguageServer) -> Project | None:
@@ -443,6 +453,28 @@ def target(
     Returns:
         The spec and the range, or None when there is no reference or no rule.
     """
+    match _rule_id(ls, uri, position):
+        case (project, ref, span):
+            spec = project.find(ref)
+            return (spec, span) if spec else None
+        case None:
+            return None
+
+
+def _rule_id(
+    ls: LanguageServer, uri: str, position: types.Position
+) -> tuple[Project, str, types.Range] | None:
+    """Return the project, the full rule ID of the reference at a position and its range.
+
+    Args:
+        ls: The server.
+        uri: The URI of the file.
+        position: The position.
+
+    Returns:
+        The project, the ID with the repository of a copy, and the range, or None when there is
+        no reference.
+    """
     path = _path(uri)
     project = _project(ls)
     kind = _kind(project, path) if project and _on_disk(uri) else None
@@ -450,9 +482,30 @@ def target(
     found = reference(kind, text, position.line, position.character) if kind and text else None
     match (project, found):
         case (Project(), (ref, span)):
-            spec = project.find(_in_copy(project, path, ref))
-            return (spec, span) if spec else None
+            return project, _in_copy(project, path, ref), span
         case _:
+            return None
+
+
+def _hover_at_ref(project: Project, ref: str) -> str | None:
+    """Return the text of the hover of a rule at a ref, as `spezi show` reads it (spec 000088).
+
+    Args:
+        project: The project.
+        ref: The full rule ID with `@<ref>`.
+
+    Returns:
+        The hover text, or None when `spezi show` gives an error for the ID.
+    """
+    try:
+        parsed = parse_front_matter(located(project, ref)[1])
+    except SpeziError:
+        return None
+    match parsed:
+        case (meta, _, body):
+            title, status = meta.get("title", ""), meta.get("status", "")
+            return f"`{ref}` ({status})\n\n**{title}**\n\n---\n\n{body.strip()}\n"
+        case None:
             return None
 
 
@@ -524,15 +577,20 @@ def hover(ls: LanguageServer, params: types.HoverParams) -> types.Hover | None:
         The hover, or None.
     """
     _needs_ready(ls)
-    found = target(ls, params.text_document.uri, params.position)
+    match _rule_id(ls, params.text_document.uri, params.position):
+        case (project, ref, span) if without_ref(ref)[1] is not None:
+            value = _hover_at_ref(project, ref)
+        case (project, ref, span):
+            spec = project.find(ref)
+            value = _hover_text(spec) if spec else None
+        case None:
+            return None
     return (
         None
-        if found is None
+        if value is None
         else types.Hover(
-            contents=types.MarkupContent(
-                kind=types.MarkupKind.Markdown, value=_hover_text(found[0])
-            ),
-            range=found[1],
+            contents=types.MarkupContent(kind=types.MarkupKind.Markdown, value=value),
+            range=span,
         )
     )
 
