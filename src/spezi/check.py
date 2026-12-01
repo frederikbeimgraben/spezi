@@ -399,7 +399,7 @@ def _text_errors(ctx: Context, rel: str, text: str, *, markdown: bool) -> Errors
         ctx: The context of the check.
         rel: Where the text is.
         text: The text, for Markdown without the parts that the rule does not cover.
-        markdown: True for a Markdown file, where a rule number must not stand alone.
+        markdown: True for a Markdown file, which must not hold the long form of a foreign rule.
 
     Returns:
         The errors.
@@ -411,18 +411,8 @@ def _text_errors(ctx: Context, rel: str, text: str, *, markdown: bool) -> Errors
             for ref in bad_references(text)
         ),
         *(
-            (
-                *(
-                    f"{rel}: use the short form {repo}:{rule[-6:]} (000047)"
-                    for repo, rule in _FOREIGN_LONG_REF.findall(text)
-                ),
-                *(
-                    f"{rel}: a rule number must stand in (spec ...) (000017): '{ref}'"
-                    for ref in bare_numbers(text)
-                ),
-            )
-            if markdown
-            else ()
+            f"{rel}: use the short form {repo}:{rule[-6:]} (000047)"
+            for repo, rule in (_FOREIGN_LONG_REF.findall(text) if markdown else ())
         ),
         *(e for ref in dict.fromkeys(references(text)) for e in _ref_error(ctx, rel, ref)),
     )
@@ -843,14 +833,72 @@ def _markdown_refs(ctx: Context, specs: Iterable[Spec]) -> Errors:
     Returns:
         The errors.
     """
-    root = ctx.project.root
-    skip = frozenset(s.path.relative_to(root).as_posix() for s in specs)
-    upstream = ctx.project.upstream_dir.relative_to(root).as_posix()
     return tuple(
         e
+        for rel, text in _other_markdown(ctx.project, specs)
+        for e in _text_errors(ctx, rel, text, markdown=True)
+    )
+
+
+def _other_markdown(project: Project, specs: Iterable[Spec]) -> Iterable[tuple[str, str]]:
+    """Return each Markdown file that git tracks and that is no spec and no copy (spec 000017).
+
+    Args:
+        project: The project.
+        specs: The specs of the project.
+
+    Returns:
+        The path and the prose of each file.
+    """
+    root = project.root
+    skip = frozenset(s.path.relative_to(root).as_posix() for s in specs)
+    upstream = project.upstream_dir.relative_to(root).as_posix()
+    return (
+        (rel, prose(source(root / rel, "ignore"), rel))
         for rel in markdown_files(root)
         if rel not in skip and not rel.startswith(f"{upstream}/")
-        for e in _text_errors(ctx, rel, prose(source(root / rel, "ignore"), rel), markdown=True)
+    )
+
+
+def _names_a_rule(ctx: Context, ref: str) -> bool:
+    """Return True when a number or a foreign short form names a rule (spec 000130).
+
+    Args:
+        ctx: The context of the check.
+        ref: The number or the foreign short form.
+
+    Returns:
+        True for a rule of the project or of a copy.
+    """
+    repo, _, number = ref.rpartition(":")
+    return (
+        ref in ctx.foreign
+        if repo
+        else number in ctx.local or any(k.rpartition(":")[2] == number for k in ctx.foreign)
+    )
+
+
+def _bare_findings(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
+    """Return the warning for each rule number outside `(spec ...)` in Markdown (spec 000130).
+
+    Args:
+        ctx: The context of the check.
+        specs: The specs of the project.
+
+    Returns:
+        The warning lines.
+    """
+    texts = (
+        *((where(ctx.project, s), prose(s.body)) for s in specs),
+        *_other_markdown(ctx.project, specs),
+    )
+    return tuple(
+        _with_line(
+            ctx.project.root, f"{rel}: a rule number must stand in (spec ...) (000130): '{ref}'"
+        ).replace(": a rule number", ": warning: a rule number", 1)
+        for rel, text in texts
+        for ref in dict.fromkeys(bare_numbers(text))
+        if _names_a_rule(ctx, ref)
     )
 
 
@@ -1235,7 +1283,11 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
     if write and agents is not None:
         write_text(agents_path, agents)
     raw = {s.short: s.status for s in copied}
-    warnings = (*_test_findings(project, specs), *_ste_findings(project, specs))
+    warnings = (
+        *_test_findings(project, specs),
+        *_bare_findings(ctx, specs),
+        *_ste_findings(project, specs),
+    )
     readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
     return (
         Count(len(specs), len(copied)),
