@@ -7,6 +7,7 @@ owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
   - tests/test_rollback.py:test_a_write_error_restores_each_file
+  - tests/test_rollback.py:test_a_file_that_cannot_be_written_keeps_the_error
 implementation:
   - src/spezi/trial.py
 scope:

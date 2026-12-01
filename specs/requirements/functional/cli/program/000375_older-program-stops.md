@@ -2,14 +2,15 @@
 id: "000375"
 title: A program older than the kit of the project stops the command
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-12-01
 replaces:
   - "000293"
 tests:
   - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
   - tests/test_program.py:test_an_older_program_stops_the_update
+  - tests/test_program.py:test_an_older_program_stops_init_without_spezi_lock_in_the_error
 implementation:
   - src/spezi/kit.py
   - src/spezi/cli.py
@@ -24,6 +25,9 @@ same commit, `spezi init`, `spezi update`, `spezi add` and `spezi install` must 
 error:
 
 `this program is the kit at <own commit>, older than the kit at <commit> in spezi.lock; load a newer program`
+
+For `spezi init`, the kit commit is the commit of the kit that `spezi init` loads. Then the error
+has no ` in spezi.lock`, because the project has no `spezi.lock` yet.
 
 They then change no file.
 

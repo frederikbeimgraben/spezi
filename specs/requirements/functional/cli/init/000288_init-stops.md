@@ -1,12 +1,13 @@
 ---
 id: "000288"
-title: spezi init stops in five cases
+title: spezi init stops in six cases
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-12-01
 tests:
   - tests/test_kit.py:test_init_stops_when_the_kit_is_there
+  - tests/test_kit.py:test_init_stops_when_the_folder_is_not_there
 implementation:
   - src/spezi/kit.py
   - src/spezi/devshell.py
@@ -17,7 +18,7 @@ scope:
   - src/spezi/
 ---
 
-# spezi init stops in five cases
+# spezi init stops in six cases
 
 `spezi init` must stop with an error and change no file in these cases:
 
@@ -25,6 +26,7 @@ scope:
 - The forge is unknown.
 - The switch `ci` is on and `.gitlab-ci.yml` has an `include` that is not a list.
 - `<dir>` is the kit.
+- `<dir>` does not exist, or is not a folder.
 - This program is an older commit of the kit than the commit of the `ref`.
 
 Reason: The command never writes over a project that has the kit.
