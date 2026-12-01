@@ -2,7 +2,7 @@
 id: "000335"
 title: spezi setup-ide code offers to install the extension
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:

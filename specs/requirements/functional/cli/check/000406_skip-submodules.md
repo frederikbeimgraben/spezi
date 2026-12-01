@@ -2,7 +2,7 @@
 id: "000406"
 title: spezi check skips a nested git repository
 kind: functional
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
