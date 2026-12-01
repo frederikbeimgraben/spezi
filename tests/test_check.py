@@ -255,13 +255,23 @@ def test_check_finds_a_reference_to_a_removed_rule(kit: Kit, project: Path) -> N
 
 
 def test_check_finds_a_bare_number_in_a_spec(kit: Kit, project: Path) -> None:
-    """A rule number in the text of a spec must stand in `(spec ...)` (000017)."""
-    _rule(project, "A name must be short, as 000101 says. See `000102` and (spec 000100).")
-    result = kit.run(project, "check", "--raw")
-    assert result.code == 1
-    assert f"a rule number must stand in (spec ...) ({KIT}:000017): '000101'" in result.out
-    assert "000102" not in result.out
-    assert "000100" not in result.out.replace("000100_short-names", "")
+    """A rule number in the text of a spec gives a warning outside `(spec ...)` (000130)."""
+    _rule(project, "A name must be short, as 000100 says. See `000100` and (spec 000100).")
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0
+    warning = f"warning: a rule number must stand in (spec ...) ({KIT}:000130): '000100'"
+    assert result.out.count(warning) == 1
+
+
+def test_check_allows_a_number_that_names_no_rule(kit: Kit, project: Path) -> None:
+    """A number of six digits that names no rule is no rule number (000130)."""
+    _rule(project, "A name must be short. The order 482913 has no rule.")
+    (project / "docs").mkdir()
+    (project / "docs/guide.md").write_text("Call 482913.\n", encoding="utf-8")
+    git(project, "add", "docs/guide.md")
+    result = kit.run(project, "install", "--raw")
+    assert result.code == 0
+    assert "482913" not in result.out
 
 
 def test_check_finds_a_bad_reference(kit: Kit, project: Path) -> None:
@@ -303,9 +313,10 @@ def test_check_reads_each_markdown_file_that_git_tracks(kit: Kit, project: Path)
     (project / "docs/notes.md").write_text("See 000100.\n", encoding="utf-8")
     git(project, "add", "docs/guide.md")
     result = kit.run(project, "check", "--raw")
-    assert result.code == 1
-    error = f"docs/guide.md:1: a rule number must stand in (spec ...) ({KIT}:000017): '000100'"
-    assert error in result.out
+    warning = (
+        f"docs/guide.md:1: warning: a rule number must stand in (spec ...) ({KIT}:000130): '000100'"
+    )
+    assert warning in result.out
     assert "docs/notes.md" not in result.out
 
 
