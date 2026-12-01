@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from spezi.check import run, summary
 from spezi.errors import SpeziError
+from spezi.history import commit, rule_path, text_at
 from spezi.new import kind_name
-from spezi.project import KINDS_BY_PREFIX, SHORT, Project, Spec
+from spezi.project import KINDS_BY_PREFIX, SHORT, Project, Spec, without_ref
 
 
 class _QueryError(SpeziError):
@@ -25,8 +26,7 @@ def find(project: Project, ref: str) -> Spec:
     Raises:
         QueryError: No rule has this ID.
     """
-    own = f"{project.config.repo}:" if project.config.repo else None
-    local = ref.removeprefix(own) if own and ref.startswith(own) else ref
+    local = _local(project, without_ref(ref)[0])
     spec = project.find(local)
     if spec is None:
         raise _QueryError(_no_rule(project, ref, local))
@@ -93,8 +93,22 @@ def path_of(project: Project, spec: Spec) -> str:
     return spec.path.resolve().relative_to(project.root.resolve()).as_posix()
 
 
+def _local(project: Project, short: str) -> str:
+    """Return a short form without the name of the project itself (spec 000070).
+
+    Args:
+        project: The project.
+        short: The short form without a ref.
+
+    Returns:
+        The number for a rule of the project, else the same short form.
+    """
+    own = f"{project.config.repo}:" if project.config.repo else None
+    return short.removeprefix(own) if own and short.startswith(own) else short
+
+
 def show(project: Project, ref: str) -> str:
-    """Return the full text of a spec.
+    """Return the full text of a spec, at its ref for a short form with a ref (spec 000071).
 
     Args:
         project: The project.
@@ -103,7 +117,81 @@ def show(project: Project, ref: str) -> str:
     Returns:
         The text of the file.
     """
-    return find(project, ref).path.read_text(encoding="utf-8")
+    return located(project, ref)[1]
+
+
+def located(project: Project, ref: str) -> tuple[str, str]:
+    """Return the path and the full text of a spec, at its ref for a short form with a ref.
+
+    Args:
+        project: The project.
+        ref: The short form (spec 000071).
+
+    Returns:
+        The path below the root, and the text of the file.
+    """
+    short, at = without_ref(ref)
+    local = _local(project, short)
+    repo = local.rpartition(":")[0]
+    match at:
+        case None:
+            spec = find(project, ref)
+            return path_of(project, spec), spec.path.read_text(encoding="utf-8")
+        case _ if repo:
+            return _copy_at(project, ref, repo, at)
+        case _:
+            return _own_at(project, ref, local, at)
+
+
+def _copy_at(project: Project, ref: str, repo: str, at: str) -> tuple[str, str]:
+    """Return the text of a rule of a copy for a short form with a ref (spec 000071).
+
+    Args:
+        project: The project.
+        ref: The short form as the user gave it.
+        repo: The repository of the rule.
+        at: The ref of the short form.
+
+    Returns:
+        The path and the text of the file of the copy.
+
+    Raises:
+        QueryError: The copy is at a different ref.
+    """
+    copied = project.config.upstream.get(repo)
+    if repo in project.config.upstream and copied != at:
+        raise _QueryError(
+            f"{ref!r}: the copy of {repo} is at {copied!r}, not at {at!r};"
+            f" run spezi update {repo} {at} to read it"
+        )
+    spec = find(project, ref)
+    return path_of(project, spec), spec.path.read_text(encoding="utf-8")
+
+
+def _own_at(project: Project, ref: str, number: str, at: str) -> tuple[str, str]:
+    """Return the text of a rule of the project at a ref from the local git (spec 000071).
+
+    Args:
+        project: The project.
+        ref: The short form as the user gave it.
+        number: The number of the rule.
+        at: The ref.
+
+    Returns:
+        The path and the text of the file at the ref.
+
+    Raises:
+        QueryError: git does not know the ref, or the commit has no rule with the number.
+    """
+    found = commit(project.root, at)
+    specs = project.specs_dir.relative_to(project.root).as_posix()
+    path = rule_path(project.root, specs, found, number) if found else None
+    text = text_at(project.root, found, path) if found and path else None
+    if found is None:
+        raise _QueryError(f"{ref!r}: git does not know the ref {at!r}")
+    if text is None:
+        raise _QueryError(f"{ref!r} names no rule at {at}")
+    return path or "", text
 
 
 def _line(spec: Spec) -> str:

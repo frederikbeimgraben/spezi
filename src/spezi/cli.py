@@ -845,10 +845,9 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             )
         case _Command.SHOW:
             project = Project.open()
-            spec = queries.find(project, args.id)
-            text = spec.path.read_text(encoding="utf-8")
+            path, text = queries.located(project, args.id)
             return _emit(
-                mode, lambda: text, lambda: spec_text(text), lambda: data.spec_text(project, spec)
+                mode, lambda: text, lambda: spec_text(text), lambda: data.text_at(path, text)
             )
         case _Command.LIST:
             project = Project.open()

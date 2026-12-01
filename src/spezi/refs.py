@@ -13,13 +13,13 @@ from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from spezi.project import IN_FORCE, KIT_REPO, LONG_LOCAL, NUMBER, PREFIXES, REPO, Spec
+from spezi.project import AT_REF, IN_FORCE, KIT_REPO, LONG_LOCAL, NUMBER, PREFIXES, REPO, Spec
 
 SPEC_REF = re.compile(r"\(spec ([^()\n]*)\)")
-ITEM = re.compile(rf"(?:{REPO}:)?{NUMBER}")
-LOOSE_ITEM = re.compile(rf"(?:{REPO}:)?(?:{LONG_LOCAL}|{NUMBER})")
+ITEM = re.compile(rf"(?:{AT_REF}|{REPO}:)?{NUMBER}")
+LOOSE_ITEM = re.compile(rf"(?:{AT_REF}(?={NUMBER})|{REPO}:)?(?:{LONG_LOCAL}|{NUMBER})")
 _OLD_REF = re.compile(rf"§ ?((?:{REPO}:)?(?:(?:{PREFIXES})/[a-z0-9/-]+/)?{NUMBER})(?![0-9])")
-_BARE_REF = re.compile(rf"(?<![\w/.:§-])((?:{REPO}:)?{NUMBER})(?![\w-])")
+_BARE_REF = re.compile(rf"(?<![\w/.:§@-])((?:{AT_REF}|{REPO}:)?{NUMBER})(?![\w-])")
 _FRONT_MATTER = re.compile(r"\A---\n.*?^---$", re.MULTILINE | re.DOTALL)
 FENCE = re.compile(r"^ *(```|~~~)[^\n]*\n.*?^ *\1[^\n]*$", re.MULTILINE | re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
@@ -189,7 +189,15 @@ def _foreign(part: tuple[str, int]) -> str:
         The item with the name of the kit, or the same item when it names a different repository.
     """
     item = part[0]
-    return item if ":" in item or not ITEM.fullmatch(item) else f"{KIT_REPO}:{item}"
+    match item:
+        case _ if not ITEM.fullmatch(item):
+            return item
+        case _ if item.startswith("@"):
+            return f"{KIT_REPO}{item}"
+        case _ if ":" in item:
+            return item
+        case _:
+            return f"{KIT_REPO}:{item}"
 
 
 def for_project(upstream: Collection[str], text: str) -> str:

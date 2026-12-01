@@ -8,7 +8,8 @@ from collections.abc import Mapping
 
 from spezi.changes import Mark
 from spezi.check import Count
-from spezi.project import REPO, SHOWN_PATH, Project, Spec, plain_path
+from spezi.errors import SpeziError
+from spezi.project import REPO, SHOWN_PATH, Project, Spec, parse_front_matter, plain_path
 
 type Json = None | bool | int | str | list[Json] | dict[str, Json]
 
@@ -68,20 +69,25 @@ def _value(value: str | tuple[str, ...]) -> Json:
             return value
 
 
-def spec_text(project: Project, spec: Spec) -> Json:
-    """Return one spec with its front matter as an object and its body.
+def text_at(path: str, text: str) -> Json:
+    """Return the text of a spec file at a ref with its front matter as an object and its body.
 
     Args:
-        project: The project.
-        spec: The spec.
+        path: The path of the file below the root.
+        text: The text of the file (spec 000071).
 
     Returns:
         The object.
     """
+    try:
+        parsed = parse_front_matter(text)
+    except SpeziError:
+        parsed = None
+    meta, keys, body = parsed or ({}, (), text)
     return {
-        "path": spec.path.resolve().relative_to(project.root.resolve()).as_posix(),
-        "meta": {key: _value(spec.meta[key]) for key in spec.keys if key in spec.meta},
-        "body": spec.body,
+        "path": path,
+        "meta": {key: _value(meta[key]) for key in keys if key in meta},
+        "body": body,
     }
 
 

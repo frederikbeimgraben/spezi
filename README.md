@@ -5,7 +5,7 @@ Its command `spezi` checks and manages the specs of a project. The command comes
 
 ## What it does
 
-- It gives each rule a fixed number, for example `000024`. Code and text refer to a rule with `(spec 000024)`, and to a rule of a different repository with `(spec github.com/<owner>/<repo>:000024)`.
+- It gives each rule a fixed number, for example `000024`. Code and text refer to a rule with `(spec 000024)`, and to a rule of a different repository with `(spec github.com/<owner>/<repo>:000024)`. A reference can also name the rule at a tag, a branch or a commit: `(spec @v0.1.0:000024)` or `(spec github.com/<owner>/<repo>@v0.1.0:000024)`.
 - It records the approval of each rule: `draft`, `approved`, `replaced` or `removed`.
 - It makes each change start as a spec. Code starts after the owner approves the spec.
 - It checks every spec in CI, and it writes the index.

@@ -234,6 +234,7 @@ specs/
 | [000385](requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [000406](requirements/functional/cli/check/000406_skip-submodules.md) | spezi check skips a nested git repository | approved |
+| [000407](requirements/functional/cli/check/000407_reference-at-ref.md) | spezi check checks a reference at a ref | approved |
 | [000086](requirements/functional/cli/configure/000086_configure.md) | spezi configure changes the settings in spezi.toml | approved |
 | [000264](requirements/functional/cli/configure/000264_menu-loop.md) | The menu comes back after each item | approved |
 | [000265](requirements/functional/cli/configure/000265_menu-save.md) | save writes spezi.toml when the settings are correct | approved |

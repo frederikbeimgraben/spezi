@@ -127,6 +127,25 @@ NUMBER = r"[0-9]{6}"
 _NUMBERED = re.compile(rf"{NUMBER}_")
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
+REF = r"[A-Za-z0-9_.+/-]+"
+"""A tag, a branch or a commit in a reference at a ref (spec 000047)."""
+AT_REF = rf"(?:{REPO}@{REF}:|@{REF}:)"
+"""The part before the number of a reference at a ref (spec 000047)."""
+_AT = re.compile(rf"^({REPO})?@({REF}):({NUMBER})$")
+
+
+def without_ref(ref: str) -> tuple[str, str | None]:
+    """Split a short form into the short form without a ref and the ref (spec 000047).
+
+    Args:
+        ref: The short form, for example `@v0.1.0:000012` or `github.com/o/r@main:000012`.
+
+    Returns:
+        The short form without the ref, for example `000012`, and the ref, or None without one.
+    """
+    found = _AT.match(ref)
+    return (f"{found[1]}:{found[3]}" if found[1] else found[3], found[2]) if found else (ref, None)
+
 
 type _Meta = Mapping[str, str | tuple[str, ...]]
 
@@ -299,7 +318,13 @@ class Spec:
             The entries, `()` when the key holds a single value, or None without the key.
         """
         value = self.meta.get(key)
-        return value if isinstance(value, tuple) or value is None else ()
+        return (
+            tuple(without_ref(v)[0] for v in value)
+            if isinstance(value, tuple)
+            else None
+            if value is None
+            else ()
+        )
 
 
 class _FrontMatterError(SpeziError):
@@ -1025,7 +1050,7 @@ class Project:
         Returns:
             The spec, or None when no rule has this ID.
         """
-        match = SHORT.match(ref)
+        match = SHORT.match(without_ref(ref)[0])
         if match is None:
             return None
         repo, number = match.group(1) or "", match.group(2)
