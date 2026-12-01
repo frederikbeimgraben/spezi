@@ -484,14 +484,14 @@ def _at_ref_error(project: Project, rel: str, number: str, at: str) -> Errors:
     status = status_at(project.root, specs, found, number) if found else Status.DRAFT
     match status:
         case None:
-            return (f"{rel}: @{at}:{number} names no rule of the project at {at} (000407)",)
+            return (f"{rel}: @{at}:{number} names no rule of the project at {at} (000047)",)
         case _ if status in IN_FORCE:
             return ()
         case "":
-            return (f"{rel}: @{at}:{number} names a rule without a valid status at {at} (000407)",)
+            return (f"{rel}: @{at}:{number} names a rule without a valid status at {at} (000047)",)
         case _:
             return (
-                f"{rel}: @{at}:{number} names a rule with the status {status} at {at} (000407)",
+                f"{rel}: @{at}:{number} names a rule with the status {status} at {at} (000047)",
             )
 
 
@@ -1047,7 +1047,7 @@ def _unknown_refs(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
     )
     return tuple(
         f"{rel}:{text.count(chr(10), 0, item.start) + 1}: warning: git does not know the ref"
-        f" {at!r} of (spec {item.text}) (000407)"
+        f" {at!r} of (spec {item.text}) (000047)"
         for rel, text in texts
         for item in items(text)
         if ITEM.fullmatch(item.text) and item.text.startswith("@")

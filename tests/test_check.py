@@ -682,8 +682,11 @@ def test_check_reads_a_reference_at_a_ref(kit: Kit, project: Path) -> None:
     )
     result = kit.run(project, "check", "--raw")
     rel = "specs/style/code/names/000100_short-names.md"
-    assert f"{rel}:15: @v1:000999 names no rule of the project at v1" in result.out
-    assert "warning: git does not know the ref 'nope' of (spec @nope:000100)" in result.out
+    assert f"{rel}:15: @v1:000999 names no rule of the project at v1 ({KIT}:000047)" in result.out
+    assert (
+        f"warning: git does not know the ref 'nope' of (spec @nope:000100) ({KIT}:000047)"
+        in result.out
+    )
     assert "@v1:000100 names" not in result.out
     assert "@other:000999" not in result.out
 
