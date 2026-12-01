@@ -149,13 +149,21 @@ class _Parser(argparse.ArgumentParser):
         Args:
             message: The error of argparse.
 
+        On a terminal without `--raw`, the error after the usage is a block (spec 000382).
+
         Raises:
             UsageError: The command line has `--json`.
         """
-        match "--json" in sys.argv[1:]:
-            case True:
+        match "--json" in sys.argv[1:], sys.stderr.isatty() and "--raw" not in sys.argv[1:]:
+            case True, _:
                 raise _UsageError(message)
-            case False:
+            case False, True:
+                self.print_usage(sys.stderr)
+                Console(stderr=True, highlight=False, soft_wrap=True).print(
+                    problem(message, Path.cwd(), warning=False), markup=False
+                )
+                sys.exit(2)
+            case _:
                 super().error(message)
 
     @override
@@ -184,7 +192,12 @@ class _Parser(argparse.ArgumentParser):
 def parser() -> argparse.ArgumentParser:
     """Return the parser of the command line."""
     root = _Parser(prog="spezi", description="Check and manage the specs of a project.")
-    root.add_argument("--version", action="version", version=f"spezi {package_version()}")
+    root.add_argument(
+        "--version",
+        action="version",
+        version=f"spezi {package_version()}",
+        help="print the version of the program",
+    )
     commands = root.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="check the specs; change no file")
     commands.add_parser(
@@ -232,12 +245,18 @@ def parser() -> argparse.ArgumentParser:
     create.add_argument(
         "--scope", action="append", required=True, metavar="path", help="a path of the rule"
     )
-    commands.add_parser("resolve", help="print the path of a rule").add_argument("id")
-    commands.add_parser("show", help="print the full text of a spec").add_argument("id")
+    commands.add_parser("resolve", help="print the path of a rule").add_argument(
+        "id", help="a rule ID, for example 000017 or <repo>:000017"
+    )
+    commands.add_parser("show", help="print the full text of a spec").add_argument(
+        "id", help="a rule ID, for example 000017 or <repo>:000017"
+    )
     commands.add_parser("list", help="list every rule, or the rules of one kind").add_argument(
         "kind", nargs="?", help="a kind name or a kind letter"
     )
-    commands.add_parser("search", help="list the rules that hold a text").add_argument("text")
+    commands.add_parser("search", help="list the rules that hold a text").add_argument(
+        "text", help="the text to find in the title or the body; case does not change the result"
+    )
     for name, sub in commands.choices.items():
         if name not in ("mcp", "lsp"):
             form = sub.add_mutually_exclusive_group()
@@ -353,24 +372,20 @@ def _check(
     )
     head = () if arranged is None else (_lines(*arranged),)
     checked = data.report(count, errors, warnings)
+    problems = "".join(f"{e}\n" for e in (*errors, *warnings))
+    end = f"{summary(count, errors, warnings)}\n"
+    raw = "".join(f"{h}\n" for h in head) + _raw_changes(changed) + problems + end
+    value = (
+        {**checked, "changed": data.changed(changed)}
+        if arranged is None
+        else dict(data.result(arranged[0], arranged[1], checked, changed))
+    )
+    outcomes = () if arranged is None else (outcome(*arranged),)
     _emit(
         mode,
-        lambda: (
-            "".join(f"{h}\n" for h in head)
-            + _raw_changes(changed)
-            + "".join(f"{e}\n" for e in (*errors, *warnings))
-            + f"{summary(count, errors, warnings)}\n"
-        ),
-        lambda: Group(
-            *(() if arranged is None else (outcome(*arranged),)),
-            file_list(changed),
-            report(count, errors, warnings, project.root),
-        ),
-        lambda: (
-            {**checked, "changed": data.changed(changed)}
-            if arranged is None
-            else dict(data.result(arranged[0], arranged[1], checked, changed))
-        ),
+        lambda: raw,
+        lambda: Group(*outcomes, file_list(changed), report(count, errors, warnings, project.root)),
+        lambda: value,
     )
     return 1 if errors else 0
 
@@ -451,10 +466,27 @@ def _configure(project: Project, args: argparse.Namespace, mode: _Mode) -> str:
             return "saved spezi.toml" if configure(project, ask) else "spezi.toml did not change"
 
 
-type Outcome = tuple[tuple[str, ...], str, tuple[str, ...]]
+def _configured(
+    project: Project, args: argparse.Namespace, mode: _Mode
+) -> tuple[str, tuple[str, ...]]:
+    """Change `spezi.toml`, then run `install` (spec 000086, 000364).
+
+    Args:
+        project: The project.
+        args: The parsed command line.
+        mode: The form of the output.
+
+    Returns:
+        The message and the hints of `install`.
+    """
+    text = _configure(project, args, mode)
+    return text, install(Project.open(project.root))
 
 
-def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
+type _Outcome = tuple[tuple[str, ...], str, tuple[str, ...]]
+
+
+def _update(project: Project, args: argparse.Namespace, ask: Ask) -> _Outcome:
     """Run `update` in a project, with its editor folders and `install`.
 
     Each hint comes once, also a migration that runs again in `install` (spec 000282).
@@ -469,16 +501,12 @@ def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     """
     done, ran, limits = update(project, args.repo, args.ref, ask, args.recursive)
     kit = {repo: commit for repo, commit, _ in done}.get(KIT_REPO)
+    kit_hints = (
+        (*update_hint(project.root, kit), *ide.refresh(Project.open(project.root))) if kit else ()
+    )
+    installed = install(Project.open(project.root), same=True)
     hints = tuple(
-        dict.fromkeys(
-            (
-                *(f"{MIGRATED}{d}" for d in ran),
-                *limits,
-                *(update_hint(project.root, kit) if kit else ()),
-                *(ide.refresh(Project.open(project.root)) if kit else ()),
-                *install(Project.open(project.root), same=True),
-            )
-        )
+        dict.fromkeys((*(f"{MIGRATED}{d}" for d in ran), *limits, *kit_hints, *installed))
     )
     text = "\n".join(
         f"updated {repo} to {commit}" if new else f"{repo} is up to date at {commit}"
@@ -487,7 +515,7 @@ def _update(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
     return tuple(repo for repo, _, _ in done), text, hints
 
 
-def _add(project: Project, args: argparse.Namespace, ask: Ask) -> Outcome:
+def _add(project: Project, args: argparse.Namespace, ask: Ask) -> _Outcome:
     """Run `add` in a project, with `install`.
 
     Args:
@@ -535,7 +563,7 @@ def _trial(
     log: Mapping[Path, Mark],
     project: Project,
     ask: Ask,
-    command: Callable[[Project], Outcome],
+    command: Callable[[Project], _Outcome],
     *,
     nothing: bool,
 ) -> int:
@@ -587,7 +615,7 @@ class _RestoredError(SpeziError):
 def _restoring[T](steps: Callable[[], T]) -> T:
     """Run the steps of a command, and restore the project when a step fails.
 
-    Spec 000362, 000364.
+    Spec 000362, 000364. `remove` and `configure` use it too.
 
     Args:
         steps: The steps.
@@ -787,8 +815,9 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
             )
         case _Command.CONFIGURE:
             project = Project.open()
-            text = _configure(project, args, mode)
-            hints = install(Project.open(project.root))
+            text, hints = _restoring(
+                lambda: _indexed(_configured(project, args, mode), project.root)
+            )
             return _check(True, mode, log, (text, hints), project.root)
         case _Command.REMOVE:
             project = Project.open()

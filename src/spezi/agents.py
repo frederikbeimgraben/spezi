@@ -61,20 +61,8 @@ def block(specs: tuple[Spec, ...], upstream: tuple[Spec, ...]) -> str:
         *sorted(_rules(specs), key=lambda s: s.full_id),
         *sorted(_rules(upstream), key=lambda s: s.order),
     )
-    return "\n".join(
-        (
-            BEGIN,
-            *_PREAMBLE,
-            "",
-            *(
-                ("| ID | Title | Status |", "| --- | --- | --- |", *(row(s) for s in rules))
-                if rules
-                else ("No rules.",)
-            ),
-            END,
-            "",
-        )
-    )
+    table = ("| ID | Title | Status |", "| --- | --- | --- |", *(row(s, False) for s in rules))
+    return "\n".join((BEGIN, *_PREAMBLE, "", *(table if rules else ("No rules.",)), END, ""))
 
 
 def marker_error(text: str | None) -> str | None:

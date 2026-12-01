@@ -8,9 +8,9 @@ from collections.abc import Iterable
 from spezi.project import KIT_REPO, Spec
 
 _CITED = re.compile(r"( ?)\(([0-9]{6})\)")
-STE_FINDING = "000093"
+_STE_FINDING = "000093"
 """The rule of the STE check of the kit, which a copy of the kit does not hold."""
-STE_RULE = "000025"
+_STE_RULE = "000025"
 """The rule that asks for ASD-STE100, which each copy of the kit holds."""
 
 
@@ -51,5 +51,5 @@ def _form(found: re.Match[str], copied: frozenset[str]) -> str:
         ` (<kit repo>:<number>)`, or an empty text when the copy does not hold the rule.
     """
     space, number = found.group(1), found.group(2)
-    rule = STE_RULE if number == STE_FINDING else number
+    rule = _STE_RULE if number == _STE_FINDING else number
     return f"{space}({KIT_REPO}:{rule})" if rule in copied else ""

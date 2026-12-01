@@ -22,11 +22,15 @@ class Script:
         answers: The answers in their order. `PROPOSAL` takes the proposal of a question.
         asked: The questions in their order.
         shown: The texts that the command showed.
+        offered: The choices of each checklist, by its question.
+        proposed: The proposal of each question, in the order of the questions.
     """
 
     answers: list[object]
     asked: list[str] = field(default_factory=list)
     shown: list[str] = field(default_factory=list)
+    offered: dict[str, tuple[str, ...]] = field(default_factory=dict[str, tuple[str, ...]])
+    proposed: list[object] = field(default_factory=list[object])
 
     @property
     def interactive(self) -> bool:
@@ -44,6 +48,7 @@ class Script:
             The answer.
         """
         self.asked.append(message)
+        self.proposed.append(proposal)
         assert self.answers, f"no answer for {message!r}"
         answer = self.answers.pop(0)
         return proposal if answer is PROPOSAL else answer
@@ -90,6 +95,7 @@ class Script:
             The answer.
         """
         assert choices, f"a checklist without choices: {message!r}"
+        self.offered[message] = tuple(name for name, _ in choices)
         answer = self._next(message, tuple(name for name, on in choices if on))
         assert isinstance(answer, tuple)
         return tuple(str(a) for a in cast("tuple[object, ...]", answer))

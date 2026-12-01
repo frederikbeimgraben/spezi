@@ -15,14 +15,14 @@ from spezi.migrations.m0001_specs_folder import COMMIT as FOLDER_COMMIT
 COMMIT = FOLDER_COMMIT
 DESCRIPTION = "change the paths below .specs/ in the specs of the project"
 OLD_PATH = re.compile(r"(?<![\w./-])\.specs/(templates/|upstream/|index\.md)?")
-NEW_PATHS = {
+_NEW_PATHS = {
     "templates/": "specs/.templates/",
     "upstream/": "specs/.upstream/",
     "index.md": "specs/README.md",
 }
 
 
-def new_path(found: re.Match[str]) -> str:
+def _new_path(found: re.Match[str]) -> str:
     """Return the new path of an old path below `.specs/`.
 
     Args:
@@ -31,7 +31,7 @@ def new_path(found: re.Match[str]) -> str:
     Returns:
         The path below `specs/`.
     """
-    return NEW_PATHS.get(found[1] or "", "specs/")
+    return _NEW_PATHS.get(found[1] or "", "specs/")
 
 
 def project(root: Path) -> None:
@@ -47,7 +47,7 @@ def project(root: Path) -> None:
         if not p.relative_to(specs).parts[0].startswith(".") and p.is_file()
     ):
         text = path.read_text(encoding="utf-8")
-        changed = OLD_PATH.sub(new_path, text)
+        changed = OLD_PATH.sub(_new_path, text)
         if changed != text:
             write_text(path, changed)
 

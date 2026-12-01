@@ -10,7 +10,6 @@ import anyio
 import mcp_types as types
 from anyio.streams.memory import MemoryObjectSendStream
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.stdio import stdio_server
 from mcp.shared._stream_protocols import ReadStream, WriteStream
 from mcp.shared.message import SessionMessage
@@ -87,30 +86,45 @@ _WRITE = threading.Lock()
 """Lets one writing tool run at a time (spec 000359)."""
 
 
-def _plain[**P](tool: Callable[P, str]) -> Callable[P, str]:
+_OPTIONS = (("--scope <path>", "scope"), ("--owner", "owner"))
+"""The options of the command line and the arguments of the tools with the same meaning."""
+
+
+def _tool_text(error: str) -> str:
+    """Return the text of an error as the command shows it, with the names of the tool.
+
+    Args:
+        error: The error.
+
+    Returns:
+        `spezi: <error>`, with the name of an argument in place of an option.
+    """
+    return "spezi: " + functools.reduce(lambda t, o: t.replace(*o), _OPTIONS, error)
+
+
+def _plain[**P](tool: Callable[P, str]) -> Callable[P, str | types.CallToolResult]:
     """Give the text of an error of the command to the agent (spec 000233).
 
     Args:
         tool: The function of the tool.
 
     Returns:
-        The function, which raises `ToolError` with the text of a `SpeziError` or an `OSError`.
+        The function, which returns the error of a `SpeziError` or an `OSError` as a result with
+        `isError`, in the form of the command.
     """
 
     @functools.wraps(tool)
-    def run(*args: P.args, **kwargs: P.kwargs) -> str:
+    def run(*args: P.args, **kwargs: P.kwargs) -> str | types.CallToolResult:
         """Run the tool.
 
         Returns:
-            The result of the tool.
-
-        Raises:
-            ToolError: The command stops with an error.
+            The result of the tool, or the error.
         """
         try:
             return tool(*args, **kwargs)
         except (SpeziError, OSError) as error:
-            raise ToolError(str(error)) from error
+            text = types.TextContent(type="text", text=_tool_text(str(error)))
+            return types.CallToolResult(content=[text], is_error=True)
 
     return run
 
@@ -145,9 +159,10 @@ def _installed(project: Project, head: Callable[[], tuple[str, ...]]) -> str:
 def install() -> str:
     """Load the copies, write each missing file, the index and AGENTS.md, then check.
 
-    Returns the hints, the changed files as `<mark> <path>` lines and the report of the check.
+    Returns the line `installed`, the hints, the changed files as `<mark> <path>` lines and the
+    report of the check.
     """
-    return _installed(Project.open(), tuple)
+    return _installed(Project.open(), lambda: ("installed",))
 
 
 @server.tool()
@@ -225,7 +240,7 @@ def search(text: str) -> str:
 def new(
     kind: str, path: str, name: str, title: str, scope: list[str], owner: str | None = None
 ) -> str:
-    """Create a new spec from its template and return the created file as `A <path>`.
+    """Create a new spec from its template; return its path and the created file as `A <path>`.
 
     Args:
         kind: The kind name or letter, for example convention or C.
@@ -237,8 +252,9 @@ def new(
     """
     project = Project.open()
     with _WRITE, recording() as log:
-        new_spec(project, kind, path, name, title, owner, tuple(scope))
-        return "".join(f"{mark} {file}\n" for mark, file in lines(log, project.root))
+        made = new_spec(project, kind, path, name, title, owner, tuple(scope))
+        files = "".join(f"{mark} {file}\n" for mark, file in lines(log, project.root))
+    return f"{made.relative_to(project.root).as_posix()}\n{files}"
 
 
 def serve() -> int:

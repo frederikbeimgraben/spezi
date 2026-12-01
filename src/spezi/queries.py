@@ -5,7 +5,7 @@ from __future__ import annotations
 from spezi.check import run, summary
 from spezi.errors import SpeziError
 from spezi.new import kind_name
-from spezi.project import KINDS_BY_PREFIX, Project, Spec
+from spezi.project import KINDS_BY_PREFIX, SHORT, Project, Spec
 
 
 class _QueryError(SpeziError):
@@ -25,10 +25,46 @@ def find(project: Project, ref: str) -> Spec:
     Raises:
         QueryError: No rule has this ID.
     """
-    spec = project.find(ref)
+    own = f"{project.config.repo}:" if project.config.repo else None
+    local = ref.removeprefix(own) if own and ref.startswith(own) else ref
+    spec = project.find(local)
     if spec is None:
-        raise _QueryError(f"{ref} names no rule")
+        raise _QueryError(_no_rule(project, ref, local))
     return spec
+
+
+def _no_rule(project: Project, ref: str, local: str) -> str:
+    """Return the error for an ID without a rule (spec 000070, 000071).
+
+    Args:
+        project: The project.
+        ref: The ID as the user gave it.
+        local: The ID without the name of the project itself.
+
+    Returns:
+        The error. It names a file with the number of the ID that is no readable rule.
+    """
+    found = SHORT.match(local)
+    folder = (
+        (project.upstream_dir / found.group(1) if found.group(1) else project.specs_dir)
+        if found
+        else None
+    )
+    files = (
+        sorted(
+            f
+            for f in folder.rglob(f"{found.group(2)}_*.md")
+            if found.group(1) or project.upstream_dir not in f.parents
+        )
+        if folder and found and folder.is_dir()
+        else []
+    )
+    return (
+        f"{ref!r} names no rule"
+        if not files
+        else f"{ref!r} names no rule; {files[0].relative_to(project.root).as_posix()} has its"
+        " number, but it is no rule that can be read; run spezi check"
+    )
 
 
 def resolve(project: Project, ref: str) -> str:

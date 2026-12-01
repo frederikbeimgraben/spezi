@@ -275,7 +275,7 @@ def _compare(path: Path, old: bytes | None) -> None:
     _compare_bytes(path, old, _content(path))
 
 
-def with_endings(old: bytes | None, new: bytes) -> bytes:
+def _with_endings(old: bytes | None, new: bytes) -> bytes:
     """Return the new bytes of a text file with the line endings of the old file (spec 000378).
 
     Args:
@@ -321,7 +321,7 @@ def _keep_endings(target: Path, old: Mapping[Path, bytes], new: Mapping[Path, by
         new: The new bytes by relative path.
     """
     for rel, data in new.items():
-        fixed = with_endings(old.get(rel), data)
+        fixed = _with_endings(old.get(rel), data)
         if fixed != data:
             (target / rel).write_bytes(fixed)
 
@@ -336,31 +336,13 @@ def write_text(path: Path, text: str) -> None:
         text: The new text.
     """
     old = _content(path)
-    new = with_endings(old, text.encode("utf-8"))
+    new = _with_endings(old, text.encode("utf-8"))
     if new == old:
         return
     _keep_file(path, old)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(new)
     _compare(path, old)
-
-
-@contextmanager
-def watching(*paths: Path) -> Generator[None]:
-    """Record the changes that a different program makes to some files.
-
-    Args:
-        *paths: The files.
-
-    Yields:
-        Nothing.
-    """
-    old = {p: _content(p) for p in paths}
-    for path, before in old.items():
-        _keep_file(path, before)
-    yield
-    for path, before in old.items():
-        _compare(path, before)
 
 
 def _files(root: Path) -> Mapping[Path, bytes]:
@@ -488,7 +470,7 @@ def copy_file(source: Path, target: Path) -> None:
             target.symlink_to(os.readlink(source))
         case False:
             shutil.copy2(source, target)
-            target.write_bytes(with_endings(old, target.read_bytes()))
+            target.write_bytes(_with_endings(old, target.read_bytes()))
     _compare_bytes(target, old, _content(target))
 
 

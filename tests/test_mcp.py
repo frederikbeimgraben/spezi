@@ -13,7 +13,7 @@ from typing import cast
 
 import pytest
 from conftest import Kit
-from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
+from mcp_types import CallToolResult, TextContent
 
 from spezi import mcp_server
 from spezi.version import package_version
@@ -51,10 +51,12 @@ def test_a_tool_gives_the_error_of_the_command(
 ) -> None:
     """An error of the command reaches the agent with its text (spec 000233)."""
     monkeypatch.chdir(tmp_path)
-    with pytest.raises(ToolError) as stop:
-        asyncio.run(mcp_server.server.call_tool("check", {}))
-    assert not isinstance(stop.value, UnexpectedToolError)
-    assert "no spezi.toml here or above; run spezi init" in str(stop.value)
+    result = asyncio.run(mcp_server.server.call_tool("check", {}))
+    assert isinstance(result, CallToolResult)
+    assert result.is_error
+    assert [c.text for c in result.content if isinstance(c, TextContent)] == [
+        "spezi: no spezi.toml here or above; run spezi init"
+    ]
 
 
 def _answers(kit: Kit, lines: tuple[str, ...], last: int, cwd: Path) -> list[dict[str, object]]:
@@ -160,7 +162,7 @@ def test_the_tool_new_takes_the_scope_as_a_list(
         )
     )
     path = "specs/requirements/functional/app/login/000001_sign-in.md"
-    assert f"A {path}" in _text(made)
+    assert _text(made).startswith(f"{path}\nA {path}\n")
     assert "scope:\n  - src\n  - lib\n" in (project / path).read_text(encoding="utf-8")
 
 
@@ -190,3 +192,14 @@ def test_the_tool_configure_takes_a_key_and_a_value(
     )
     assert "max_elements" in done
     assert "max_elements = 30\n" in (project / "spezi.toml").read_text(encoding="utf-8")
+
+
+def test_the_tool_install_starts_with_installed(
+    kit: Kit, project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool `install` gives the line `installed` first, as the command does (spec 000233)."""
+    monkeypatch.chdir(project)
+    for name, value in kit.env.items():
+        monkeypatch.setenv(name, value)
+    done = _text(asyncio.run(mcp_server.server.call_tool("install", {})))
+    assert done.startswith("installed\n")

@@ -57,39 +57,55 @@ def tree(project: Project) -> str:
     )
     first_requirement = next((f for f, _, _ in groups if f.startswith("requirements/")), None)
     copies = sorted(project.copies())
-    return (
-        "\n".join(
-            (
-                "specs/",
-                *(
-                    line
-                    for folder, base, indent in groups
-                    for line in (
-                        *(("  requirements/",) if folder == first_requirement else ()),
-                        *_tree_lines(base, folder, indent),
-                    )
-                ),
-                *(("  .upstream/", *(f"    {repo}/" for repo in copies)) if copies else ()),
-            )
+    kinds = (
+        line
+        for folder, base, indent in groups
+        for line in (
+            *(("  requirements/",) if folder == first_requirement else ()),
+            *_tree_lines(base, folder, indent),
         )
-        + "\n"
     )
+    upstream = ("  .upstream/", *(f"    {repo}/" for repo in copies)) if copies else ()
+    return "\n".join(("specs/", *kinds, *upstream)) + "\n"
 
 
-def row(spec: Spec) -> str:
-    """Return the index row of one spec, with a link from the root of the repository.
+def row(spec: Spec, inside_specs: bool) -> str:
+    """Return the index row of one spec, with a relative link to its file.
 
-    A `|` in the title gets a backslash, so that the table keeps its columns.
+    A `|` in the title gets a backslash, so that the table keeps its columns. The link is
+    relative, so that it also works in a project in a subfolder of a repository.
 
     Args:
         spec: The spec.
+        inside_specs: True for a file in `specs/`, False for a file in the project root.
 
     Returns:
         The row.
     """
-    folder = f"specs/.upstream/{spec.repo}" if spec.repo else "specs"
+    folder = f".upstream/{spec.repo}/" if spec.repo else ""
+    link = f"{'' if inside_specs else 'specs/'}{folder}{spec.rel.as_posix()}"
     title = spec.title.replace("|", "\\|")
-    return f"| [{spec.short}](/{folder}/{spec.rel.as_posix()}) | {title} | {spec.status} |"
+    return f"| [{spec.short}]({link}) | {title} | {spec.status} |"
+
+
+_INTRO = (
+    "# Specs",
+    "",
+    "The binding rules of this project. The kind folders of `specs/` hold the rules",
+    "of the project, `specs/.upstream/` the rules of different repositories and",
+    "`specs/.templates/` the templates. The command `spezi install` writes this",
+    "file. Do not change it by hand (spec 000007).",
+    "",
+    "A new spec starts with",
+    '`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).',
+    "",
+)
+_UPSTREAM_INTRO = (
+    "## Upstream",
+    "",
+    "The rules of different repositories that apply to this project (spec 000049).",
+    "",
+)
 
 
 def index(
@@ -111,41 +127,10 @@ def index(
     """
     upstream = tuple(s for s in copied if foreign.get(s.short) in IN_FORCE)
     head = ("| ID | Title | Status |", "| --- | --- | --- |")
-    return for_project(
-        project.config.upstream,
-        "\n".join(
-            (
-                "# Specs",
-                "",
-                "The binding rules of this project. The kind folders of `specs/` hold the rules",
-                "of the project, `specs/.upstream/` the rules of different repositories and",
-                "`specs/.templates/` the templates. The command `spezi install` writes this",
-                "file. Do not change it by hand (spec 000007).",
-                "",
-                "A new spec starts with",
-                '`spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).',
-                "",
-                "## Tree",
-                "",
-                "```",
-                tree(project).rstrip("\n"),
-                "```",
-                "",
-                "## Index",
-                "",
-                *head,
-                *(row(s) for s in sorted(specs, key=lambda s: s.full_id)),
-                "",
-                "## Upstream",
-                "",
-                "The rules of different repositories that apply to this project (spec 000049).",
-                "",
-                *(
-                    (*head, *(row(s) for s in sorted(upstream, key=lambda s: s.order)))
-                    if upstream
-                    else ("No rules.",)
-                ),
-            )
-        )
-        + "\n",
-    )
+    own_rows = (row(s, True) for s in sorted(specs, key=lambda s: s.full_id))
+    upstream_rows = (row(s, True) for s in sorted(upstream, key=lambda s: s.order))
+    tree_part = ("## Tree", "", "```", tree(project).rstrip("\n"), "```", "")
+    index_part = ("## Index", "", *head, *own_rows, "")
+    upstream_part = (*head, *upstream_rows) if upstream else ("No rules.",)
+    parts = (*_INTRO, *tree_part, *index_part, *_UPSTREAM_INTRO, *upstream_part)
+    return for_project(project.config.upstream, "\n".join(parts) + "\n")

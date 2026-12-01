@@ -16,7 +16,7 @@ from typing import cast
 import jsonschema
 from jsonschema.protocols import Validator
 
-from spezi.context import Context, Errors, where
+from spezi.context import Context, Errors, error_if, where
 from spezi.project import Spec, source
 
 _PROTOCOL_SECTIONS = ("## Transport", "## Schema", "## Example", "## Compatibility")
@@ -135,18 +135,14 @@ def _check_plain_protocol(rel: str, schema: Path, sections: Mapping[str, str]) -
     Returns:
         The errors.
     """
-    return (
-        *(
-            (f"{rel}: a format that is not JSON has no schema file (000028)",)
-            if schema.exists()
-            else ()
-        ),
-        *(
-            ()
-            if re.search(r"^\|", sections.get("## Schema", ""), re.MULTILINE)
-            else (f"{rel}: ## Schema of a format that is not JSON must hold a table (000028)",)
-        ),
+    has_table = re.search(r"^\|", sections.get("## Schema", ""), re.MULTILINE)
+    file_error = error_if(
+        schema.exists(), f"{rel}: a format that is not JSON has no schema file (000028)"
     )
+    table_error = error_if(
+        not has_table, f"{rel}: ## Schema of a format that is not JSON must hold a table (000028)"
+    )
+    return (*file_error, *table_error)
 
 
 def _read_schema(rel: str, schema: Path) -> dict[str, object] | str:
@@ -301,27 +297,24 @@ def _check_rows(
     """
     limit = ctx.project.config.max_elements
     listed = frozenset(name for name, _ in rows)
-    return (
-        *(
-            (f"{rel}: {len(rows)} elements; a diagram has at most {limit} (000037)",)
-            if len(rows) > limit
-            else ()
-        ),
-        *(
-            f"{rel}: element {name!r} of the table is not in the diagram (000189)"
-            for name, _ in rows
-            if not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(name)}(?![A-Za-z0-9_-])", diagram)
-        ),
-        *(
-            f"{rel}: path {path!r} of element {name!r} does not exist (000192)"
-            for name, path in rows
-            if path != "-" and not (ctx.project.root / path).exists()
-        ),
-        *(
-            f"{rel}: element {name!r} of the diagram has no row in ## Elements (000190)"
-            for name in sorted(_diagram_elements(diagram, kind) - listed)
-        ),
+    too_many = error_if(
+        len(rows) > limit, f"{rel}: {len(rows)} elements; a diagram has at most {limit} (000037)"
     )
+    not_drawn = tuple(
+        f"{rel}: element {name!r} of the table is not in the diagram (000189)"
+        for name, _ in rows
+        if not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(name)}(?![A-Za-z0-9_-])", diagram)
+    )
+    no_path = tuple(
+        f"{rel}: path {path!r} of element {name!r} does not exist (000192)"
+        for name, path in rows
+        if path != "-" and not (ctx.project.root / path).exists()
+    )
+    no_row = tuple(
+        f"{rel}: element {name!r} of the diagram has no row in ## Elements (000190)"
+        for name in sorted(_diagram_elements(diagram, kind) - listed)
+    )
+    return (*too_many, *not_drawn, *no_path, *no_row)
 
 
 def _check_structure(ctx: Context, spec: Spec) -> Errors:
@@ -351,18 +344,15 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
     )
     first = lines[0].split()[0] if lines else ""
     rows = _element_rows(sections["## Elements"])
-    head = (
-        *(
-            (f"{rel}: a {kind} diagram must start with {' or '.join(DIAGRAMS[kind])} (000187)",)
-            if kind in DIAGRAMS and first not in DIAGRAMS[kind]
-            else ()
-        ),
-        *(
-            (f"{rel}: the diagram must not hold styles, colors or click actions (000188)",)
-            if _MERMAID_STYLE.search(diagram)
-            else ()
-        ),
+    start = error_if(
+        kind in DIAGRAMS and first not in DIAGRAMS[kind],
+        f"{rel}: a {kind} diagram must start with {' or '.join(DIAGRAMS.get(kind, ()))} (000187)",
     )
+    style = error_if(
+        bool(_MERMAID_STYLE.search(diagram)),
+        f"{rel}: the diagram must not hold styles, colors or click actions (000188)",
+    )
+    head = (*start, *style)
     return (
         (*head, f"{rel}: ## Elements must hold the table {_ELEMENTS_HEAD} (000035)")
         if rows is None

@@ -9,9 +9,12 @@ description: Add the spec format of frederikbeimgraben/spezi to a new or an exis
 
 - With Nix: `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of
   the kit in `spezi.lock`.
-- With pip: `pip install spezi-kit`, then `spezi <command>`.
+- With pip: Python 3.13 or newer. `pipx install spezi-kit`, or `pip install spezi-kit` in a
+  virtual environment, then `spezi <command>`.
 - With a binary: load `spezi-linux-x86_64`, `spezi-linux-arm64` or `spezi-windows-x86_64.exe`
-  from <https://github.com/frederikbeimgraben/spezi/releases>, then run it as `spezi <command>`.
+  from <https://github.com/frederikbeimgraben/spezi/releases>. Rename it to `spezi` (`spezi.exe`
+  on Windows), make it executable with `chmod +x spezi` and put it in a folder of `PATH`. Then
+  run `spezi <command>`.
 
 ## New project, or a project without `specs/`
 
@@ -38,13 +41,31 @@ description: Add the spec format of frederikbeimgraben/spezi to a new or an exis
 
 ## Project with its own `specs/`
 
-1. Move the files in `specs/` that are not rules out of `specs/` (spec 000051).
-2. Run `spezi init`. It keeps each file of the kit that exists. It stops if
+1. Move the files in `specs/` that are not rules out of `specs/` (spec 000051). Also move an own
+   `specs/README.md`: `spezi init` writes the index of the rules to this file.
+2. Run `spezi init`. It keeps each other file of the kit that exists. It stops if
    `spezi.toml` exists.
 3. Compare the rules of the project with the kit rules in `specs/.upstream/`. If a project rule
    contradicts a kit rule, ask the owner which one applies. Replace the kit rule with
    `replaces`, or change the project rule (spec 000050).
 4. Move the project specs to the kind folders (spec 000004). A moved rule keeps its number (spec 000014).
+
+## Project with its own format outside `specs/`
+
+For example, requirements in `docs/requirements/REQ-001-login.md`:
+
+1. Run `spezi init` as for a new project.
+2. For each old requirement, make one spec with `spezi new` (spec 000110). A requirement with two
+   rules becomes two specs (spec 000019). The new number replaces the old ID. Ask the owner who
+   is the `owner` of each spec.
+3. Replace each reference to an old ID, for example `See REQ-001`, with `(spec <number>)`
+   (spec 000017). Keep a list of the old IDs and their numbers until each reference is changed.
+4. Remove the old files when the owner approved the new specs.
+5. Change the old text in `AGENTS.md` and `CLAUDE.md` that names the old format. Do not change
+   the block that `spezi install` writes.
+6. Run `spezi check`. A six-digit number in a Markdown file that names a rule and that is not in
+   `(spec ...)` gives a warning (spec 000130). Put the number in `(spec ...)`, or change the text
+   when the number is no rule.
 
 ## Update the kit
 

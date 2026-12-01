@@ -74,17 +74,15 @@ def _missing(source: Path, project: Project) -> tuple[tuple[Path, Path], ...]:
     Returns:
         The source file and the target file of each missing file.
     """
-    pairs: Iterable[tuple[Path, Path]] = (
-        *(
-            (templates(source) / rel, project.templates_dir / rel)
-            for rel in _files(templates(source))
-        ),
-        *(
-            (skill / rel, project.root / ".claude" / "skills" / skill.name / rel)
-            for skill in (skills(source) if project.config.on("skills") else ())
-            for rel in _files(skill)
-        ),
+    template_pairs = (
+        (templates(source) / rel, project.templates_dir / rel) for rel in _files(templates(source))
     )
+    skill_pairs = (
+        (skill / rel, project.root / ".claude" / "skills" / skill.name / rel)
+        for skill in (skills(source) if project.config.on("skills") else ())
+        for rel in _files(skill)
+    )
+    pairs: Iterable[tuple[Path, Path]] = (*template_pairs, *skill_pairs)
     return tuple((src, dst) for src, dst in pairs if not dst.exists())
 
 
@@ -308,17 +306,15 @@ def install(project: Project, same: bool = False) -> tuple[str, ...]:
     _resolve_skills(fresh)
     if config.repo == KIT_REPO:
         _own_parts(fresh)
-    return (
-        *(
-            line
-            for repo, entry in sorted(read_lock(fresh.root).items())
-            if entry.via
-            for line in _transitive_line(repo, entry, before.get(repo), same)
-        ),
-        *(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied))),
-        *(claude_import(fresh.root) if config.on("claude") else ()),
-        *(_remove_off(fresh) if locked is not None else ()),
+    transitive = tuple(
+        line
+        for repo, entry in sorted(read_lock(fresh.root).items())
+        if entry.via
+        for line in _transitive_line(repo, entry, before.get(repo), same)
     )
+    migrated = tuple(f"{MIGRATED}{d}" for d in dict.fromkeys((*ran, *copied)))
+    claude = claude_import(fresh.root) if config.on("claude") else ()
+    return (*transitive, *migrated, *claude, *(_remove_off(fresh) if locked is not None else ()))
 
 
 def _remove_file(path: Path, kit_text: str, hint: str) -> tuple[str, ...]:

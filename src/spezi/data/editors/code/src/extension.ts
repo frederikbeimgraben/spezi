@@ -65,13 +65,13 @@ const server = (root: string): Server => {
 };
 
 /**
- * Return the files that the server serves: the specs and the files with the suffixes.
+ * Return the files that the server serves: the Markdown files and the files with the suffixes.
  *
  * @param suffixes - The suffixes of the code.
  * @returns The selector.
  */
 const selector = (suffixes: readonly string[]): DocumentSelector => [
-  { scheme: "file", pattern: "**/specs/**/*.md" },
+  { scheme: "file", pattern: "**/*.md" },
   ...suffixes.map((suffix) => ({ scheme: "file", pattern: `**/*${suffix}` })),
 ];
 

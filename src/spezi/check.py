@@ -21,9 +21,9 @@ from pathlib import Path, PurePosixPath
 from spezi.agents import AGENTS, block, marker_error, merge
 from spezi.changes import write_text
 from spezi.cite import cite, kit_numbers
-from spezi.context import Context, Errors, where
+from spezi.context import Context, Errors, error_if, where
 from spezi.index import index
-from spezi.lock import LOCK_NAME, lock_error, read_lock, tree_hash
+from spezi.lock import LOCK_NAME, Locked, lock_error, read_lock, tree_hash
 from spezi.project import (
     ATTRIBUTES_NAME,
     FILE_NAME,
@@ -38,7 +38,9 @@ from spezi.project import (
     Spec,
     Status,
     hidden,
+    plain_path,
     source,
+    split_path,
 )
 from spezi.refs import (
     ITEM,
@@ -83,7 +85,7 @@ _MUST = re.compile(r"\bmust\b")
 FOREIGN_REF = re.compile(rf"(?<![\w/.-])({REPO}):({NUMBER})\b")
 _FOREIGN_LONG_REF = re.compile(rf"(?<![\w/.-])({REPO}):({LONG_LOCAL})\b")
 _QUOTED = re.compile(r"'([^'\n]+)'")
-_NO_RULE = re.compile(r"^(\S+) names no rule")
+_NO_RULE = re.compile(r"^(\S+) names (?:no rule|a rule with)")
 _LIST = re.compile(r": \[[^\]]*\]")
 _NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
 
@@ -211,51 +213,82 @@ def _check_meta(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    order = tuple(k for k in _KEYS if k in spec.keys)
     raw_id = source(spec.path).split("\n", 2)[1]
-    kind = KINDS_BY_PREFIX.get(spec.prefix)
-    tests = spec.entries("tests") or ()
-    scope = spec.entries("scope")
-    return (
-        *(
-            (f"{rel}: front matter keys or their order are wrong: {list(spec.keys)} (000009)",)
-            if spec.keys != order or set(spec.keys) - set(_KEYS) or _REQUIRED - set(spec.keys)
-            else ()
-        ),
-        *(
-            ()
-            if raw_id == f'id: "{spec.number}"'
-            else (f"{rel}: id must be the quoted number of the file name (000009)",)
-        ),
-        *(
-            ()
-            if spec.meta.get("kind") == kind
-            else (f"{rel}: kind {spec.meta.get('kind')!r} does not match the folder (000004)",)
-        ),
-        *(
-            ()
-            if spec.status is not None
-            else (f"{rel}: status {spec.meta.get('status')!r} is not a valid status (000010)",)
-        ),
-        *(
-            ()
-            if _real_date(str(spec.meta.get("updated")))
-            else (f"{rel}: updated must be YYYY-MM-DD (000009)",)
-        ),
+    has = set(spec.keys)
+    meta = spec.meta
+    id_error = error_if(
+        raw_id != f'id: "{spec.number}"' and "id" in has,
+        f"{rel}: id must be the quoted number of the file name (000009)",
+    )
+    kind_error = error_if(
+        meta.get("kind") != KINDS_BY_PREFIX.get(spec.prefix) and "kind" in has,
+        f"{rel}: kind {meta.get('kind')!r} does not match the folder (000004)",
+    )
+    status_error = error_if(
+        spec.status is None and "status" in has,
+        f"{rel}: status {meta.get('status')!r} is not a valid status (000010)",
+    )
+    date_error = error_if(
+        not _real_date(str(meta.get("updated"))) and "updated" in has,
+        f"{rel}: updated must be YYYY-MM-DD (000009)",
+    )
+    links = (
         *_check_kind_keys(ctx, spec),
         *_check_links(ctx, spec, "protocols", "P", "000032"),
         *_check_links(ctx, spec, "structures", "U", "000039"),
-        *(
-            f"{rel}: tests entry {entry!r} names no test file (000009)"
-            for entry in tests
-            if not _test_file(ctx.project.root, entry)
-        ),
-        *_check_implementation(ctx, spec),
-        *(
-            _paths(ctx, spec, "scope")
-            if scope
-            else (f"{rel}: scope must be a list of paths (000009)",)
-        ),
+    )
+    values = (*id_error, *kind_error, *status_error, *date_error)
+    return (*_key_errors(rel, spec.keys), *values, *links, *_check_paths(ctx, spec))
+
+
+def _check_paths(ctx: Context, spec: Spec) -> Errors:
+    """Check the paths of `tests`, `implementation` and `scope` of one spec.
+
+    Args:
+        ctx: The context of the check.
+        spec: The spec.
+
+    Returns:
+        The errors.
+    """
+    rel = where(ctx.project, spec)
+    tests = tuple(
+        f"{rel}: tests entry {entry!r} names no test file (000009)"
+        for entry in spec.entries("tests") or ()
+        if not _test_file(ctx.project.root, entry)
+    )
+    scope = (
+        _paths(ctx, spec, "scope")
+        if spec.entries("scope") or "scope" not in spec.keys
+        else (f"{rel}: scope must be a list of paths (000009)",)
+    )
+    return (*tests, *_check_implementation(ctx, spec), *scope)
+
+
+def _key_errors(rel: str, keys: tuple[str, ...]) -> Errors:
+    """Check the keys of a front matter and their order (spec 000009, 000113).
+
+    Args:
+        rel: Where the spec is.
+        keys: The keys in the order of the file.
+
+    Returns:
+        One error for each key that is missing or unknown, else one error for the first key that
+        is not in its place, with the right order.
+    """
+    order = tuple(k for k in _KEYS if k in keys)
+    unknown = tuple(k for k in keys if k not in _KEYS)
+    missing_keys = tuple(k for k in _KEYS if k in _REQUIRED and k not in keys)
+    wrong = next((k for k, want in zip(keys, order, strict=False) if k != want), None)
+    place = error_if(
+        wrong is not None and not unknown,
+        f"{rel}: front matter key {wrong!r} is not in its place;"
+        f" the order is {', '.join(order)} (000009)",
+    )
+    return (
+        *(f"{rel}: the front matter has no key {k} (000009)" for k in missing_keys),
+        *(f"{rel}: front matter key {k!r} is no key of a spec (000113)" for k in unknown),
+        *place,
     )
 
 
@@ -271,33 +304,29 @@ def _check_kind_keys(ctx: Context, spec: Spec) -> Errors:
     """
     rel, meta = where(ctx.project, spec), spec.meta
     pairs = (("version", "P"), ("media_type", "P"), ("diagram", "U"))
-    return (
-        *(
-            f"{rel}: a {KINDS_BY_PREFIX[prefix]} spec must have {key} (000009)"
-            for key, prefix in pairs
-            if spec.prefix == prefix and key not in meta
-        ),
-        *(
-            f"{rel}: {key} goes with kind {KINDS_BY_PREFIX[prefix]} only (000009)"
-            for key, prefix in pairs
-            if spec.prefix != prefix and key in meta
-        ),
-        *(
-            (f"{rel}: version must be a whole number from 1 (000030)",)
-            if "version" in meta and not VERSION.match(str(meta["version"]))
-            else ()
-        ),
-        *(
-            (f"{rel}: media_type {meta['media_type']!r} is no media type (000009)",)
-            if "media_type" in meta and not _MEDIA_TYPE.match(str(meta["media_type"]))
-            else ()
-        ),
-        *(
-            (f"{rel}: diagram must be one of {', '.join(DIAGRAMS)} (000187)",)
-            if "diagram" in meta and meta["diagram"] not in DIAGRAMS
-            else ()
-        ),
+    missing_keys = tuple(
+        f"{rel}: a {KINDS_BY_PREFIX[prefix]} spec must have {key} (000009)"
+        for key, prefix in pairs
+        if spec.prefix == prefix and key not in meta
     )
+    other_keys = tuple(
+        f"{rel}: {key} goes with kind {KINDS_BY_PREFIX[prefix]} only (000009)"
+        for key, prefix in pairs
+        if spec.prefix != prefix and key in meta
+    )
+    version = error_if(
+        "version" in meta and not VERSION.match(str(meta["version"])),
+        f"{rel}: version must be a whole number from 1 (000030)",
+    )
+    media = error_if(
+        "media_type" in meta and not _MEDIA_TYPE.match(str(meta["media_type"])),
+        f"{rel}: media_type {meta.get('media_type')!r} is no media type (000009)",
+    )
+    diagram = error_if(
+        "diagram" in meta and meta["diagram"] not in DIAGRAMS,
+        f"{rel}: diagram must be one of {', '.join(DIAGRAMS)} (000187)",
+    )
+    return (*missing_keys, *other_keys, *version, *media, *diagram)
 
 
 def _link_error(ctx: Context, rel: str, key: str, entry: str, prefix: str, rule: str) -> Errors:
@@ -352,15 +381,9 @@ def _check_links(ctx: Context, spec: Spec, key: str, prefix: str, rule: str) -> 
     )
     if not value:
         return (*kind_error, f"{rel}: {key} must be a list of spec numbers ({rule})")
-    return (
-        *kind_error,
-        *(e for entry in value for e in _link_error(ctx, rel, key, entry, prefix, rule)),
-        *(
-            (f"{rel}: {key} lists a spec two times ({rule})",)
-            if len(set(value)) != len(value)
-            else ()
-        ),
-    )
+    twice = error_if(len(set(value)) != len(value), f"{rel}: {key} lists a spec two times ({rule})")
+    entries = tuple(e for entry in value for e in _link_error(ctx, rel, key, entry, prefix, rule))
+    return (*kind_error, *entries, *twice)
 
 
 def _check_body(ctx: Context, spec: Spec) -> Errors:
@@ -376,20 +399,17 @@ def _check_body(ctx: Context, spec: Spec) -> Errors:
     rel = where(ctx.project, spec)
     labels = _LABEL.findall(spec.body)
     rule_text = _LABEL.split(spec.body, maxsplit=1)[0]
-    return (
-        *SECTION_CHECKS.get(spec.prefix, check_plain)(ctx, spec),
-        *(
-            ()
-            if labels in ([], ["Reason"], ["Test"], ["Reason", "Test"])
-            else (f"{rel}: labels must be Reason, then Test, once each (000015)",)
-        ),
-        *(
-            (f"{rel}: the rule text has no must or must not (000021)",)
-            if spec.status in IN_FORCE and not _MUST.search(rule_text)
-            else ()
-        ),
-        *_text_errors(ctx, rel, prose(spec.body), markdown=True),
+    label_error = error_if(
+        labels not in ([], ["Reason"], ["Test"], ["Reason", "Test"]),
+        f"{rel}: labels must be Reason, then Test, once each (000015)",
     )
+    must_error = error_if(
+        spec.status in IN_FORCE and not _MUST.search(rule_text),
+        f"{rel}: the rule text has no must or must not (000021)",
+    )
+    sections = SECTION_CHECKS.get(spec.prefix, check_plain)(ctx, spec)
+    texts = _text_errors(ctx, rel, prose(spec.body), markdown=True)
+    return (*sections, *label_error, *must_error, *texts)
 
 
 def _text_errors(ctx: Context, rel: str, text: str, *, markdown: bool) -> Errors:
@@ -404,18 +424,19 @@ def _text_errors(ctx: Context, rel: str, text: str, *, markdown: bool) -> Errors
     Returns:
         The errors.
     """
-    return (
-        *(f"{rel}: use (spec {ref}) in place of §{ref} (000017)" for ref in old_references(text)),
-        *(
-            f"{rel}: {ref} must hold only short forms of rules, with ', ' between them (000017)"
-            for ref in bad_references(text)
-        ),
-        *(
-            f"{rel}: use the short form {repo}:{rule[-6:]} (000047)"
-            for repo, rule in (_FOREIGN_LONG_REF.findall(text) if markdown else ())
-        ),
-        *(e for ref in dict.fromkeys(references(text)) for e in _ref_error(ctx, rel, ref)),
+    old = tuple(
+        f"{rel}: use (spec {ref}) in place of §{ref} (000017)" for ref in old_references(text)
     )
+    bad = tuple(
+        f"{rel}: {ref} must hold only short forms of rules, with ', ' between them (000017)"
+        for ref in bad_references(text)
+    )
+    long = tuple(
+        f"{rel}: use the short form {repo}:{rule[-6:]} (000047)"
+        for repo, rule in (_FOREIGN_LONG_REF.findall(text) if markdown else ())
+    )
+    named = tuple(e for ref in dict.fromkeys(references(text)) for e in _ref_error(ctx, rel, ref))
+    return (*old, *bad, *long, *named)
 
 
 def _ref_error(ctx: Context, rel: str, ref: str) -> Errors:
@@ -448,6 +469,8 @@ def _local_error(ctx: Context, rel: str, number: str) -> Errors:
             return (f"{rel}: {number} names no rule of the project (000047)",)
         case spec if spec.status in IN_FORCE:
             return ()
+        case spec if spec.status is None:
+            return (f"{rel}: {number} names a rule without a valid status (000047)",)
         case spec:
             return (f"{rel}: {number} names a rule with the status {spec.status} (000047)",)
 
@@ -499,7 +522,7 @@ def _replaces_entry(
         case None:
             return (f"{rel}: replaces entry {entry!r} is not a short form (000047)",)
         case _ if entry == spec.number:
-            return (f"{rel}: a spec must not replace itself (000009)",)
+            return (f"{rel}: replaces entry {entry!r} names the spec itself (000009)",)
         case m if m.group(1):
             return (
                 ()
@@ -511,7 +534,9 @@ def _replaces_entry(
         case _ if target is None:
             return (f"{rel}: replaces entry {entry!r} names no spec (000009)",)
         case _ if target.status != Status.REPLACED:
-            return (f"{rel}: {entry} must have status replaced (000010)",)
+            return (
+                f"{rel}: replaces entry {entry!r} names a rule without status replaced (000010)",
+            )
         case _ if spec.number not in (target.entries("replaced_by") or ()):
             return (f"{where(ctx.project, target)}: replaced_by must name {spec.number} (000010)",)
         case _:
@@ -558,51 +583,77 @@ def _check_replaces(
         The errors.
     """
     replacing = tuple(s for s in specs if s.entries("replaces") is not None)
-    named = frozenset(
-        e for s in replacing if s.status in IN_FORCE for e in s.entries("replaces") or ()
+    return (*_replacing_errors(ctx, replacing, foreign), *_replaced_errors(ctx, specs))
+
+
+def _replacing_errors(
+    ctx: Context, replacing: tuple[Spec, ...], foreign: Mapping[str, Status | None]
+) -> Errors:
+    """Check the specs with `replaces` (spec 000009, 000049).
+
+    Args:
+        ctx: The context of the check.
+        replacing: The specs with `replaces`.
+        foreign: The status of each rule of the copies, before `replaces`.
+
+    Returns:
+        The errors.
+    """
+    empty = tuple(
+        f"{where(ctx.project, s)}: replaces must be a list of rule IDs (000009)"
+        for s in replacing
+        if not s.entries("replaces")
     )
-    return (
-        *(
-            f"{where(ctx.project, s)}: replaces must be a list of rule IDs (000009)"
-            for s in replacing
-            if not s.entries("replaces")
-        ),
-        *(
-            f"{where(ctx.project, s)}: replaces goes with status draft or approved only (000009)"
-            for s in replacing
-            if s.status not in IN_FORCE
-        ),
-        *(
-            e
-            for s in replacing
-            if s.status in IN_FORCE
-            for entry in s.entries("replaces") or ()
-            for e in _replaces_entry(ctx, s, entry, foreign)
-        ),
-        *(
-            f"{where(ctx.project, s)}: replaced_by goes with status replaced only (000009)"
-            for s in specs
-            if s.status != Status.REPLACED and s.entries("replaced_by") is not None
-        ),
-        *(
-            f"{where(ctx.project, s)}: status replaced, but no spec in force names it in"
-            " replaces (000010)"
-            for s in specs
-            if s.status == Status.REPLACED and s.number not in named
-        ),
-        *(
-            f"{where(ctx.project, s)}: replaced_by must be a list of rule numbers (000009)"
-            for s in specs
-            if s.status == Status.REPLACED and s.entries("replaced_by") == ()
-        ),
-        *(
-            e
-            for s in specs
-            if s.status == Status.REPLACED
-            for entry in s.entries("replaced_by") or ()
-            for e in _replaced_by_entry(ctx, s, entry)
-        ),
+    status = tuple(
+        f"{where(ctx.project, s)}: replaces goes with status draft or approved only (000009)"
+        for s in replacing
+        if s.status not in IN_FORCE
     )
+    entries = tuple(
+        e
+        for s in replacing
+        if s.status in IN_FORCE
+        for entry in s.entries("replaces") or ()
+        for e in _replaces_entry(ctx, s, entry, foreign)
+    )
+    return (*empty, *status, *entries)
+
+
+def _replaced_errors(ctx: Context, specs: tuple[Spec, ...]) -> Errors:
+    """Check `replaced_by` and the status `replaced` (spec 000009, 000010).
+
+    Args:
+        ctx: The context of the check.
+        specs: The specs of the project.
+
+    Returns:
+        The errors.
+    """
+    named = frozenset(e for s in specs if s.status in IN_FORCE for e in s.entries("replaces") or ())
+    replaced = tuple(s for s in specs if s.status == Status.REPLACED)
+    other = tuple(
+        f"{where(ctx.project, s)}: replaced_by goes with status replaced only (000009)"
+        for s in specs
+        if s.status != Status.REPLACED and s.entries("replaced_by") is not None
+    )
+    unnamed = tuple(
+        f"{where(ctx.project, s)}: status replaced, but no spec in force names it in"
+        " replaces (000010)"
+        for s in replaced
+        if s.number not in named
+    )
+    empty = tuple(
+        f"{where(ctx.project, s)}: replaced_by must be a list of rule numbers (000009)"
+        for s in replaced
+        if s.entries("replaced_by") == ()
+    )
+    entries = tuple(
+        e
+        for s in replaced
+        for entry in s.entries("replaced_by") or ()
+        for e in _replaced_by_entry(ctx, s, entry)
+    )
+    return (*other, *unnamed, *empty, *entries)
 
 
 def _upstream_errors(project: Project) -> Errors:
@@ -616,45 +667,39 @@ def _upstream_errors(project: Project) -> Errors:
     """
     upstream = project.config.upstream
     copies = project.copies()
-    want = wanted(project)
-    return (
-        *(
-            f"specs/.upstream/{repo}: no repository of this name in spezi.toml or in a list"
-            " transitive (000048)"
-            for repo in sorted(copies - kept(project))
-        ),
-        *(
-            f"spezi.toml: upstream {repo!r} is not <host>/<group>/.../<repo> (000047)"
-            for repo in sorted(upstream)
-            if not re.fullmatch(REPO, repo)
-        ),
-        *(
-            f"spezi.toml: upstream {repo!r} must have ref (000048)"
-            for repo, ref in sorted(upstream.items())
-            if ref is None
-        ),
-        *(
-            f"spezi.toml: upstream {repo!r} has no copy in specs/.upstream/; run spezi install"
-            " (000048)"
-            for repo in sorted(upstream)
-            if repo not in copies
-        ),
-        *(
-            e
-            for repo, include in sorted(project.config.include.items())
-            if include and repo in copies
-            for e in _include_errors(project, repo, include)
-        ),
-        *_transitive_errors(project, want, copies),
-        *(
-            (
-                f"{ATTRIBUTES_NAME}: the line {UPSTREAM_ATTRIBUTE!r} is missing; run spezi install"
-                " (000048)",
-            )
-            if project.needs_attribute()
-            else ()
-        ),
+    loose = tuple(
+        f"specs/.upstream/{repo}: no repository of this name in spezi.toml or in a list"
+        " transitive (000048)"
+        for repo in sorted(copies - kept(project))
     )
+    names = tuple(
+        f"spezi.toml: upstream {repo!r} is not <host>/<group>/.../<repo> (000047)"
+        for repo in sorted(upstream)
+        if not re.fullmatch(REPO, repo)
+    )
+    refs = tuple(
+        f"spezi.toml: upstream {repo!r} must have ref (000048)"
+        for repo, ref in sorted(upstream.items())
+        if ref is None
+    )
+    no_copy = tuple(
+        f"spezi.toml: upstream {repo!r} has no copy in specs/.upstream/; run spezi install (000048)"
+        for repo in sorted(upstream)
+        if repo not in copies
+    )
+    included = tuple(
+        e
+        for repo, include in sorted(project.config.include.items())
+        if include and repo in copies
+        for e in _include_errors(project, repo, include)
+    )
+    attribute = error_if(
+        project.needs_attribute(),
+        f"{ATTRIBUTES_NAME}: the line {UPSTREAM_ATTRIBUTE!r} is missing; run spezi install"
+        " (000048)",
+    )
+    transitive = _transitive_errors(project, wanted(project), copies)
+    return (*loose, *names, *refs, *no_copy, *included, *transitive, *attribute)
 
 
 def _transitive_errors(
@@ -670,36 +715,35 @@ def _transitive_errors(
     Returns:
         The errors.
     """
-    return (
-        *(
-            f"spezi.toml: transitive {name!r} of {direct!r} is not in"
-            f" specs/.upstream/{direct}/{LOCK_NAME} (000092)"
-            for name, direct in missing(project)
-        ),
-        *(
-            f"spezi.toml: {name!r} has different commits in the {LOCK_NAME} of"
-            f" {' and '.join(map(repr, directs))}; add a table for it to spezi.toml (000181)"
-            for name, directs in sorted(conflicts(project).items())
-        ),
-        *(
-            f"spezi.toml: transitive {name!r} has no copy in specs/.upstream/; run spezi install"
-            " (000092)"
-            for name in sorted(want)
-            if name not in copies
-        ),
-        *(
-            f"specs/.upstream/{name}/{LOCK_NAME}: the copy of a transitive upstream must not"
-            " hold it; run spezi install (000092)"
-            for name in sorted(want)
-            if (project.upstream_dir / name / LOCK_NAME).is_file()
-        ),
-        *(
-            e
-            for name, w in sorted(want.items())
-            if w.include and name in copies
-            for e in _include_errors(project, name, w.include)
-        ),
+    not_locked = tuple(
+        f"spezi.toml: transitive {name!r} of {direct!r} is not in"
+        f" specs/.upstream/{direct}/{LOCK_NAME} (000092)"
+        for name, direct in missing(project)
     )
+    conflicting = tuple(
+        f"spezi.toml: {name!r} has different commits in the {LOCK_NAME} of"
+        f" {' and '.join(map(repr, directs))}; add a table for it to spezi.toml (000181)"
+        for name, directs in sorted(conflicts(project).items())
+    )
+    no_copy = tuple(
+        f"spezi.toml: transitive {name!r} has no copy in specs/.upstream/; run spezi install"
+        " (000092)"
+        for name in sorted(want)
+        if name not in copies
+    )
+    with_lock = tuple(
+        f"specs/.upstream/{name}/{LOCK_NAME}: the copy of a transitive upstream must not"
+        " hold it; run spezi install (000092)"
+        for name in sorted(want)
+        if (project.upstream_dir / name / LOCK_NAME).is_file()
+    )
+    included = tuple(
+        e
+        for name, w in sorted(want.items())
+        if w.include and name in copies
+        for e in _include_errors(project, name, w.include)
+    )
+    return (*not_locked, *conflicting, *no_copy, *with_lock, *included)
 
 
 def _lock_errors(project: Project) -> Errors:
@@ -716,44 +760,52 @@ def _lock_errors(project: Project) -> Errors:
         return (f"{LOCK_NAME}: no valid TOML: {broken}; run spezi install (000082)",)
     lock = read_lock(project.root)
     upstream = project.config.upstream
-    copies = project.copies()
     want = wanted(project)
-    return (
-        *(
-            f"{LOCK_NAME}: no entry for {repo!r}; run spezi install (000082)"
-            for repo in sorted({*upstream, *want})
-            if repo not in lock
-        ),
-        *(
-            f"{LOCK_NAME}: {repo!r} is not in spezi.toml or in a list transitive;"
-            " run spezi install (000082)"
-            for repo in sorted(set(lock) - kept(project))
-        ),
-        *(
-            f"{LOCK_NAME}: {repo!r} does not agree with the {LOCK_NAME} of {', '.join(w.via)};"
-            " run spezi install (000082)"
-            for repo, w in sorted(want.items())
-            if (entry := lock.get(repo)) is not None
-            and (entry.commit, entry.include, entry.via) != (w.commit, w.include, w.via)
-        ),
-        *(
-            f"{LOCK_NAME}: {repo!r} does not agree with ref or include in spezi.toml;"
-            " run spezi install (000082)"
-            for repo, entry in sorted(lock.items())
-            if repo in upstream
-            and (
-                entry.ref != upstream[repo]
-                or entry.include
-                != tuple(sorted({f.strip("/") for f in project.config.include.get(repo, ())}))
-            )
-        ),
-        *(
-            f"specs/.upstream/{repo}: the copy does not agree with its hash in {LOCK_NAME};"
-            " run spezi install (000048)"
-            for repo, entry in sorted(lock.items())
-            if repo in copies and tree_hash(project.upstream_dir / repo) != entry.hash
-        ),
+    absent = tuple(
+        f"{LOCK_NAME}: no entry for {repo!r}; run spezi install (000082)"
+        for repo in sorted({*upstream, *want})
+        if repo not in lock
     )
+    extra = tuple(
+        f"{LOCK_NAME}: {repo!r} is not in spezi.toml or in a list transitive;"
+        " run spezi install (000082)"
+        for repo in sorted(set(lock) - kept(project))
+    )
+    transitive = tuple(
+        f"{LOCK_NAME}: {repo!r} does not agree with the {LOCK_NAME} of {', '.join(w.via)};"
+        " run spezi install (000082)"
+        for repo, w in sorted(want.items())
+        if (entry := lock.get(repo)) is not None
+        and (entry.commit, entry.include, entry.via) != (w.commit, w.include, w.via)
+    )
+    direct = tuple(
+        f"{LOCK_NAME}: {repo!r} does not agree with ref or include in spezi.toml;"
+        " run spezi install (000082)"
+        for repo, entry in sorted(lock.items())
+        if repo in upstream and not _lock_agrees(project, repo, entry)
+    )
+    hashes = tuple(
+        f"specs/.upstream/{repo}: the copy does not agree with its hash in {LOCK_NAME};"
+        " run spezi install (000048)"
+        for repo, entry in sorted(lock.items())
+        if repo in project.copies() and tree_hash(project.upstream_dir / repo) != entry.hash
+    )
+    return (*absent, *extra, *transitive, *direct, *hashes)
+
+
+def _lock_agrees(project: Project, repo: str, entry: Locked) -> bool:
+    """Tell if the entry of a direct upstream in `spezi.lock` has the ref and include of spezi.toml.
+
+    Args:
+        project: The project.
+        repo: The repository.
+        entry: Its entry in `spezi.lock`.
+
+    Returns:
+        True when the entry agrees.
+    """
+    include = tuple(sorted({f.strip("/") for f in project.config.include.get(repo, ())}))
+    return entry.ref == project.config.upstream[repo] and entry.include == include
 
 
 def _include_errors(project: Project, repo: str, include: tuple[str, ...]) -> Errors:
@@ -769,21 +821,18 @@ def _include_errors(project: Project, repo: str, include: tuple[str, ...]) -> Er
     """
     root = project.upstream_dir / repo
     folders = tuple(f.strip("/") for f in include)
-    return (
-        *(
-            f"spezi.toml: include {f!r} of {repo!r} is not in the copy; run spezi install (000048)"
-            for f in folders
-            if not (root / f).is_dir()
-        ),
-        *(
-            f"specs/.upstream/{repo}/{p.relative_to(root).as_posix()}: not in include of"
-            " spezi.toml; run spezi install (000048)"
-            for p in sorted(root.rglob("*"))
-            if p.is_file()
-            and p.relative_to(root).as_posix() != LOCK_NAME
-            and not any(p.relative_to(root).as_posix().startswith(f"{f}/") for f in folders)
-        ),
+    absent = tuple(
+        f"spezi.toml: include {f!r} of {repo!r} is not in the copy; run spezi install (000048)"
+        for f in folders
+        if not (root / f).is_dir()
     )
+    files = (p.relative_to(root).as_posix() for p in sorted(root.rglob("*")) if p.is_file())
+    extra = tuple(
+        f"specs/.upstream/{repo}/{rel}: not in include of spezi.toml; run spezi install (000048)"
+        for rel in files
+        if rel != LOCK_NAME and not any(rel.startswith(f"{f}/") for f in folders)
+    )
+    return (*absent, *extra)
 
 
 def _code_files(project: Project) -> Iterable[Path]:
@@ -911,16 +960,9 @@ def _project_files(project: Project) -> Iterable[Path]:
     Returns:
         The skills, the templates and the files below `src/spezi/data/`, sorted.
     """
-    return (
-        path
-        for folder in (
-            *sorted((project.root / ".claude" / "skills").glob("spezi-*")),
-            project.templates_dir,
-            project.root / "src" / "spezi" / "data",
-        )
-        for path in sorted(folder.rglob("*"))
-        if path.is_file()
-    )
+    skills = sorted((project.root / ".claude" / "skills").glob("spezi-*"))
+    folders = (*skills, project.templates_dir, project.root / "src" / "spezi" / "data")
+    return (path for folder in folders for path in sorted(folder.rglob("*")) if path.is_file())
 
 
 def _in_own(ctx: Context, spec: Spec) -> bool:
@@ -973,13 +1015,14 @@ def _own_refs(ctx: Context) -> Errors:
     Returns:
         One error for each reference, as `<path>:<line>: <message>`.
     """
+    texts = (
+        (rel, prose(text, rel) if path.suffix == ".md" else text)
+        for path in (*_project_files(ctx.project), *_copied_specs(ctx))
+        for rel, text in ((path.relative_to(ctx.project.root).as_posix(), source(path, "ignore")),)
+    )
     return tuple(
         f"{rel}:{text.count(chr(10), 0, item.start) + 1}: (spec {item.text}) names a rule of own"
-        for path in (*_project_files(ctx.project), *_copied_specs(ctx))
-        for rel in (path.relative_to(ctx.project.root).as_posix(),)
-        for text in (
-            prose(source(path, "ignore"), rel) if path.suffix == ".md" else source(path, "ignore"),
-        )
+        for rel, text in texts
         for item in items(text)
         if ITEM.fullmatch(item.text) and _own_rule(ctx, item.text)
     )
@@ -1051,7 +1094,9 @@ def _base_errors(project: Project, specs: tuple[Spec, ...]) -> Errors:
         f"{where(project, s)}: number {s.number} is {base[s.number]} on {base_ref}; give the"
         " spec a new number (000123)"
         for s in sorted(specs, key=lambda s: s.number)
-        if s.number in base and s.number not in fork and base[s.number] != where(project, s)
+        if s.number in base
+        and s.number not in fork
+        and base[s.number] != s.path.relative_to(project.root).as_posix()
     )
 
 
@@ -1125,33 +1170,55 @@ def _read(path: Path) -> str | None:
 
 
 def _line(text: str, message: str) -> int:
-    """Return the line that an error names (spec 000065).
+    """Return the line that an error names (spec 000215).
 
     Args:
         text: The text of the file.
         message: The error without the path.
 
     Returns:
-        The first line with an entry or a reference of the message, where the line of the front
-        matter key at the start of the message comes first, else the line of this key, else 1.
+        The first line of an entry or a reference of the message. A line that starts with the
+        entry and `:`, or a TOML table with the entry, comes first. Then come the lines from the
+        front matter key at the start of the message. Else it is the line of this key, else 1.
     """
     lines = tuple(enumerate(text.splitlines(), 1))
     key = message.split(" ", 1)[0]
-    own = tuple((n, line) for n, line in lines if key in _KEYS and line.startswith(f"{key}:"))
+    start = next((n for n, line in lines if key in _KEYS and line.startswith(f"{key}:")), None)
     named = _LIST.sub("", message)
-    return next(
-        (
-            n
-            for needle in (
-                *_QUOTED.findall(named),
-                *_NAMED_REF.findall(named),
-                *_NO_RULE.findall(named),
-            )
-            for n, line in (*own, *lines)
-            if needle in line
-        ),
-        next((n for n, line in lines if key in _KEYS and line.startswith(f"{key}:")), 1),
+    needles = (*_QUOTED.findall(named), *_NAMED_REF.findall(named), *_NO_RULE.findall(named))
+    tries = ((lines, _starts_with), (lines[start - 1 :] if start else (), _has), (lines, _has))
+    found = (
+        n for needle in needles for group, hit in tries for n, line in group if hit(line, needle)
     )
+    return next(found, start or 1)
+
+
+def _starts_with(line: str, needle: str) -> bool:
+    """Tell if a line is the key `needle` or a TOML table with `needle` in its name.
+
+    Args:
+        line: The line.
+        needle: The entry of the error.
+
+    Returns:
+        True for `<needle>:` at the start, or for a line `[...]` with the entry in quotes.
+    """
+    return line.startswith(f"{needle}:") or (
+        line.startswith("[") and line.rstrip().endswith("]") and f'"{needle}"' in line
+    )
+
+
+def _has(line: str, needle: str) -> bool:
+    """Tell if a line holds the entry of an error.
+
+    Args:
+        line: The line.
+        needle: The entry of the error.
+
+    Returns:
+        True when the line holds the entry.
+    """
+    return needle in line
 
 
 def _with_line(root: Path, error: str) -> str:
@@ -1164,8 +1231,8 @@ def _with_line(root: Path, error: str) -> str:
     Returns:
         The error with the line, or the same error for a folder or a missing file.
     """
-    rel, _, message = error.partition(": ")
-    path = root / rel
+    rel, message = split_path(error)
+    path = root / plain_path(rel)
     return (
         f"{rel}:{_line(source(path, 'ignore'), message)}: {message}"
         if message and path.is_file()
@@ -1243,15 +1310,16 @@ def _test_findings(project: Project, specs: tuple[Spec, ...]) -> Errors:
     Returns:
         The warning lines.
     """
-    return tuple(
-        _with_line(
-            project.root,
-            f"{where(project, s)}: tests entry {entry!r} names no test function (000400)",
-        ).replace(": tests entry", ": warning: tests entry", 1)
+    missing_tests = (
+        f"{where(project, s)}: tests entry {entry!r} names no test function (000400)"
         for s in specs
         for entry in s.entries("tests") or ()
         if _test_file(project.root, entry)
         and not _has_function(project.root / entry.split(":")[0], entry.split(":")[1])
+    )
+    return tuple(
+        _with_line(project.root, e).replace(": tests entry", ": warning: tests entry", 1)
+        for e in missing_tests
     )
 
 
@@ -1289,38 +1357,26 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         *_ste_findings(project, specs),
     )
     readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
+    stale_index = error_if(
+        _read(project.index_path) != text,
+        "specs/README.md: the index is not current; run spezi install (000007)",
+    )
+    stale_agents = error_if(
+        agents is not None and _read(agents_path) != agents,
+        f"{AGENTS}: the rules for agents are not current; run spezi install (000079)",
+    )
+    files = (*layout, *project.copy_errors(), *_upstream_errors(project), *_lock_errors(project))
+    rules = (
+        *(() if broken is None else (broken,)),
+        *_check_replaces(ctx, specs, raw),
+        *_number_errors(project, specs),
+        *(e for s in specs for e in (*_check_meta(ctx, s), *_check_body(ctx, s))),
+    )
+    schemas = (*_base_errors(project, specs), *_schema_errors(project, specs))
+    refs = (*_code_refs(ctx), *_markdown_refs(ctx, specs), *_own_refs(ctx))
+    errors = (*files, *rules, *schemas, *stale_index, *stale_agents, *refs)
     return (
         Count(len(specs), len(copied)),
-        tuple(
-            readable(_with_line(project.root, e))
-            for e in (
-                *layout,
-                *project.copy_errors(),
-                *_upstream_errors(project),
-                *_lock_errors(project),
-                *(() if broken is None else (broken,)),
-                *_check_replaces(ctx, specs, raw),
-                *_number_errors(project, specs),
-                *(e for s in specs for e in (*_check_meta(ctx, s), *_check_body(ctx, s))),
-                *_base_errors(project, specs),
-                *_schema_errors(project, specs),
-                *(
-                    ()
-                    if _read(project.index_path) == text
-                    else ("specs/README.md: the index is not current; run spezi install (000007)",)
-                ),
-                *(
-                    ()
-                    if agents is None or _read(agents_path) == agents
-                    else (
-                        f"{AGENTS}: the rules for agents are not current;"
-                        " run spezi install (000079)",
-                    )
-                ),
-                *_code_refs(ctx),
-                *_markdown_refs(ctx, specs),
-                *_own_refs(ctx),
-            )
-        ),
+        tuple(readable(_with_line(project.root, e)) for e in errors),
         tuple(map(readable, warnings)),
     )

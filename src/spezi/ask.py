@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from typing import Protocol
+from unittest.mock import patch
 
 import questionary
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent, merge_key_bindings
@@ -108,12 +110,40 @@ def _validator(check: Check) -> Callable[[str], str | bool]:
 class _Question[T](Protocol):
     """A question of questionary."""
 
-    def ask(self) -> T | None:
+    def unsafe_ask(self) -> T | None:
         """Ask the question.
 
         Returns:
-            The answer, or None after Ctrl+C.
+            The answer, or None. Ctrl+C raises KeyboardInterrupt, without a text of questionary.
         """
+
+
+def _encodes(text: str) -> bool:
+    """Return True when stdout can write each character of a text.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True when the character set of stdout has each character.
+    """
+    encoding = sys.stdout.encoding or "utf-8"
+    return text.encode(encoding, "replace").decode(encoding) == text
+
+
+def checklist_marks() -> AbstractContextManager[object]:
+    """Return the marks of a checklist for the character set of stdout (spec 000390).
+
+    Returns:
+        Nothing to change with UTF-8, else `[x]` and `[ ]` in place of the two circles.
+    """
+    return (
+        nullcontext()
+        if _encodes("\u25cf\u25cb")
+        else patch.multiple(
+            "questionary.prompts.common", INDICATOR_SELECTED="[x]", INDICATOR_UNSELECTED="[ ]"
+        )
+    )
 
 
 def _answer[T](question: _Question[T]) -> T:
@@ -131,8 +161,8 @@ def _answer[T](question: _Question[T]) -> T:
     if isinstance(question, questionary.Question):
         _stop_on_ctrl_d(question)
     try:
-        value = question.ask()
-    except EOFError:
+        value = question.unsafe_ask()
+    except (EOFError, KeyboardInterrupt):
         value = None
     if value is None:
         raise CancelledError("cancelled; no file changed")
@@ -197,16 +227,11 @@ class _Questions:
         Returns:
             The choice.
         """
-        return _answer(
-            questionary.select(
-                message,
-                choices=[
-                    questionary.Choice(c, disabled="added" if c in disabled else None)
-                    for c in choices
-                ],
-                default=default if default in choices else None,
-            )
-        )
+        items = [
+            questionary.Choice(c, disabled="added" if c in disabled else None) for c in choices
+        ]
+        proposal = default if default in choices else None
+        return _answer(questionary.select(message, choices=items, default=proposal))
 
     def checkbox(self, message: str, choices: tuple[tuple[str, bool], ...]) -> tuple[str, ...]:
         """Ask for the checked choices.
@@ -218,14 +243,15 @@ class _Questions:
         Returns:
             The checked choices.
         """
-        return tuple(
-            _answer(
-                questionary.checkbox(
-                    message,
-                    choices=[questionary.Choice(name, checked=on) for name, on in choices],
+        with checklist_marks():
+            return tuple(
+                _answer(
+                    questionary.checkbox(
+                        message,
+                        choices=[questionary.Choice(name, checked=on) for name, on in choices],
+                    )
                 )
             )
-        )
 
     def confirm(self, message: str, default: bool, risk: str | None = None) -> bool:
         """Ask a yes-or-no question.

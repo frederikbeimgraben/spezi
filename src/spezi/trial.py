@@ -12,7 +12,7 @@ import shutil
 import stat
 import tempfile
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -73,15 +73,11 @@ def _behind_links(root: Path, names: tuple[str, ...]) -> tuple[str, ...]:
     Returns:
         The paths, with the files below each linked folder in place of the link.
     """
-    return tuple(
-        rel
-        for name in names
-        for rel in (
-            tuple(f"{name}/{inner}" for inner in _all_files(root / name))
-            if (root / name).is_symlink() and (root / name).is_dir()
-            else (name,)
-        )
-    )
+    linked = frozenset(n for n in names if (root / n).is_symlink() and (root / n).is_dir())
+    inside = {
+        name: tuple(f"{name}/{inner}" for inner in _all_files(root / name)) for name in linked
+    }
+    return tuple(rel for name in names for rel in inside.get(name, (name,)))
 
 
 def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
@@ -94,18 +90,9 @@ def _project_files(root: Path, top: Path | None) -> tuple[str, ...]:
     Returns:
         The files that git does not ignore and the files of the editor folders, sorted.
     """
-    listed = _behind_links(
-        root,
-        tuple(
-            name
-            for name in (
-                _git(root, "ls-files", "-co", "--exclude-standard", "-z", "--", ".") or ""
-            ).split("\0")
-            if name
-        )
-        if top is not None
-        else _all_files(root),
-    )
+    tracked = _git(root, "ls-files", "-co", "--exclude-standard", "-z", "--", ".") or ""
+    names = tuple(n for n in tracked.split("\0") if n) if top is not None else _all_files(root)
+    listed = _behind_links(root, names)
     editors = tuple(
         f"{rel}/{name}"
         for rel in FOLDERS.values()
@@ -366,7 +353,9 @@ def apply(root: Path, trial: Trial, changes: tuple[Change, ...]) -> None:
         try:
             _apply_one(root, trial, mark, rel)
         except OSError as error:
-            _restore(root, saved[:done])
+            _restore(root, saved[: done - 1])
+            with suppress(OSError):
+                _restore(root, saved[done - 1 : done])
             raise _WriteError(f"{rel}: {error.strerror or error}; no file changed") from error
 
 

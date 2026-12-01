@@ -87,18 +87,13 @@ def _zed_languages(suffixes: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[st
     Returns:
         The language names, and a hint for each suffix without a name.
     """
-    return (
-        tuple(
-            dict.fromkeys(
-                ("Markdown", *(_ZED_LANGUAGES[s] for s in suffixes if s in _ZED_LANGUAGES))
-            )
-        ),
-        tuple(
-            f"{s}: Zed has no language name for this suffix; the extension skips it"
-            for s in suffixes
-            if s not in _ZED_LANGUAGES
-        ),
+    names = ("Markdown", *(_ZED_LANGUAGES[s] for s in suffixes if s in _ZED_LANGUAGES))
+    skipped = tuple(
+        f"{s}: Zed has no language name for this suffix; the extension skips it"
+        for s in suffixes
+        if s not in _ZED_LANGUAGES
     )
+    return tuple(dict.fromkeys(names)), skipped
 
 
 def _copy_plain(source: Path, target: Path) -> None:
@@ -209,14 +204,11 @@ def refresh(project: Project) -> tuple[str, ...]:
         The hints. A folder of VS Code stays when the program has no `.vsix`.
     """
     present = tuple(e for e, rel in FOLDERS.items() if (project.root / rel).is_dir())
+    no_vsix = f"{FOLDERS[Editor.CODE]}/ stays: this program has no VS Code extension"
     return tuple(
         hint
         for editor in present
-        for hint in (
-            write(project, editor)
-            if editor != Editor.CODE or vsix()
-            else (f"{FOLDERS[editor]}/ stays: this program has no VS Code extension",)
-        )
+        for hint in (write(project, editor) if editor != Editor.CODE or vsix() else (no_vsix,))
     )
 
 
@@ -235,6 +227,7 @@ def setup(project: Project, editor: Editor, ask: Ask) -> tuple[str, tuple[str, .
     run = (
         editor == Editor.CODE
         and ask.interactive
+        and shutil.which("code") is not None
         and ask.confirm(f"Run code --install-extension {FOLDERS[Editor.CODE]}/{_VSIX}?", True)
     )
     hints = write(project, editor)

@@ -7,7 +7,7 @@ description: Check the specs in specs/ and the code against them. Run the checke
 
 ## Run the checker
 
-`spezi` is the command of the kit. Run it as `spezi <command>` when the command is installed (`pip install spezi-kit`, or a binary of a release). With Nix, run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`. Or use the tools of the MCP server `spezi`.
+`spezi` is the command of the kit. Run it as `spezi <command>` when the command is installed (`pipx install spezi-kit` with Python 3.13 or newer, or a binary of a release with the name `spezi` in a folder of `PATH`). With Nix, run it as `nix run github:frederikbeimgraben/spezi/<commit> -- <command>`, with the commit of the kit in `spezi.lock`. Or use the tools of the MCP server `spezi`.
 
 ```sh
 spezi check          # check, exit 1 on an error

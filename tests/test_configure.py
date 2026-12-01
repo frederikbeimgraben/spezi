@@ -112,6 +112,20 @@ def test_the_menu_asks_no_checklist_without_choices(kit: Kit, project: Path) -> 
     assert _config(project)["code_dirs"] == []
 
 
+def test_the_menu_offers_the_default_file_types(kit: Kit, project: Path) -> None:
+    """The checklist of `code_suffixes` offers the default types too (spec 000086, 000316)."""
+    settings = project / "spezi.toml"
+    text = settings.read_text(encoding="utf-8")
+    settings.write_text(
+        re.sub(r"(?m)^code_suffixes = .*$", 'code_suffixes = [".py"]', text), encoding="utf-8"
+    )
+    script = Script(["code_suffixes = .py", (".py", ".rs"), "save"])
+    with inside(kit.env, project):
+        assert configure(Project.open(project), script)
+    assert {".py", ".rs", ".ts"} <= set(script.offered["File types of the code?"])
+    assert _config(project)["code_suffixes"] == [".py", ".rs"]
+
+
 def test_the_menu_does_not_add_the_project_itself(kit: Kit, project: Path) -> None:
     """The menu shows the error for `repo` of `spezi.toml` and asks no ref (spec 000396)."""
     assert kit.run(project, "configure", "repo", RULES_REPO, "--raw").code == 0
@@ -270,3 +284,12 @@ def test_a_file_type_without_a_dot_stops_each_command(kit: Kit, project: Path) -
     result = kit.run(project, "check", "--raw")
     assert result.code == 1
     assert "code_suffixes must start with a dot, for example .rs" in result.err
+
+
+def test_the_menu_keeps_the_cursor_on_the_changed_key(kit: Kit, project: Path) -> None:
+    """After a change, the menu proposes the line of the changed key (spec 000086)."""
+    script = Script(["max_elements = 25", "40", "save"])
+    with inside(kit.env, project):
+        assert configure(Project.open(project), script)
+    assert script.proposed[0] == "save"
+    assert script.proposed[2] == "max_elements = 40"

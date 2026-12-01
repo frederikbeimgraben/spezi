@@ -9,7 +9,7 @@ from typing import cast
 
 from conftest import RULES_REPO, Kit, git, write_rule
 
-from spezi.kit import chosen_include, copy_rules, folder_choices, write_repo
+from spezi.kit import chosen_include, command_error, copy_rules, folder_choices, write_repo
 from spezi.project import KIT_REPO, Project
 
 KIT = "specs/.upstream/github.com/frederikbeimgraben/spezi"
@@ -158,6 +158,16 @@ def test_init_stops_when_the_kit_is_there(kit: Kit, project: Path) -> None:
     result = kit.run(project, "init", "--forge", "github", "--raw")
     assert result.code == 1
     assert "spezi.toml exists" in result.err
+
+
+def test_init_stops_when_the_folder_is_not_there(kit: Kit, empty: Path) -> None:
+    """`spezi init` stops without a change when `<dir>` is missing or is a file (spec 000288)."""
+    (empty / "file").write_text("text\n", encoding="utf-8")
+    for name in ("missing/folder", "file"):
+        result = kit.run(empty, "init", name, "-y", "--forge", "github", "--raw")
+        assert result.code == 1
+        assert f"spezi: {name} is no folder; fix the path, or make the folder first" in result.err
+    assert not (empty / "missing").exists()
 
 
 def test_add_copies_the_rules(kit: Kit, project: Path) -> None:
@@ -425,3 +435,15 @@ def test_add_names_the_repository_and_drops_dot_git(kit: Kit, project: Path) -> 
     upstream = tomllib.loads((project / "spezi.toml").read_text(encoding="utf-8"))["upstream"]
     assert RULES_REPO in upstream
     assert f"{RULES_REPO}.git" not in upstream
+
+
+def test_a_repository_that_git_cannot_read_gets_a_clear_error() -> None:
+    """A failed `git ls-remote` says that the repository is missing or has no access."""
+    url = "https://example.com/a/missing.git"
+    error = command_error(("git", "ls-remote", "--heads", url), "fatal: no password")
+    assert error == (
+        f"git cannot read {url}: it does not exist, or git has no access to it;"
+        " fix the name, or give git access to it"
+    )
+    other = command_error(("git", "ls-remote", url), "Could not resolve host: x")
+    assert other == f"git ls-remote {url} failed: Could not resolve host: x"

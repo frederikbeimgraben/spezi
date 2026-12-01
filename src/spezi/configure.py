@@ -221,7 +221,8 @@ def _ask_value(root: Path, key: str, now: Value, config: Config, ask: Ask) -> Va
                 now,
             )
         case _, "code_suffixes":
-            found = dict(suffix_choices(files, config.code_dirs, config.code_suffixes))
+            offered = Config().code_suffixes | config.code_suffixes
+            found = dict(suffix_choices(files, config.code_dirs, offered))
             return _checklist(
                 ask,
                 "File types of the code?",
@@ -344,6 +345,8 @@ def _add_repo(document: tomlkit.TOMLDocument, ask: Ask) -> None:
 def configure(project: Project, ask: Ask) -> bool:
     """Show the menu of `spezi configure` until `save` or `discard` (spec 000086).
 
+    After a change, the cursor stays on the line of the changed key or repository.
+
     Args:
         project: The project.
         ask: The questions.
@@ -356,12 +359,17 @@ def configure(project: Project, ask: Ask) -> bool:
     """
     original = project.config_path.read_text(encoding="utf-8")
     document = tomlkit.parse(original)
+    last: str = _Menu.SAVE
     while True:
         text = tomlkit.dumps(document)
         config = _config_of(text)
         keys = {f"{k} = {plain(current(config, k))}": k for k in SIMPLE}
         repos = {_repo_line(r, t): r for r, t in _repos(document).items()}
-        picked = ask.select("spezi.toml: what to change?", (*keys, *repos, *_Menu), _Menu.SAVE)
+        lines = {**{k: line for line, k in keys.items()}, **{r: line for line, r in repos.items()}}
+        picked = ask.select(
+            "spezi.toml: what to change?", (*keys, *repos, *_Menu), lines.get(last, last)
+        )
+        last = keys.get(picked) or repos.get(picked) or picked
         match picked:
             case _Menu.SAVE:
                 try:

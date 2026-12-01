@@ -13,6 +13,7 @@ import pytest
 from conftest import Kit, git, write_rule
 
 from spezi import cli
+from spezi import kit as kit_module
 from spezi.lock import Locked, lock_text, read_lock
 from spezi.project import KIT_REPO
 
@@ -265,6 +266,28 @@ def test_an_older_program_stops_the_update(kit: Kit, project: Path) -> None:
     assert f"this program is the kit at {kit.rev}, older than the kit at {newer}" in result.err
     assert "load a newer program" in result.err
     assert (project / "spezi.lock").read_text(encoding="utf-8") == before
+
+
+def test_an_older_program_stops_init_without_spezi_lock_in_the_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """For `spezi init`, the error of an older program does not name `spezi.lock`."""
+    monkeypatch.setattr(kit_module, "kit_rev", lambda: "old")
+
+    def contains(_: Path, commit: str, ref: str) -> bool:
+        """Tell that only the commit old is in new.
+
+        Returns:
+            True for old in new.
+        """
+        return (commit, ref) == ("old", "new")
+
+    monkeypatch.setattr(kit_module, "contains", contains)
+    with pytest.raises(kit_module.KitError) as error:
+        kit_module.check_program(lambda: tmp_path, "new", locked=False)
+    assert str(error.value) == (
+        "this program is the kit at old, older than the kit at new; load a newer program"
+    )
 
 
 def test_git_never_asks_for_a_password(monkeypatch: pytest.MonkeyPatch) -> None:

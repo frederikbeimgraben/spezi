@@ -8,13 +8,14 @@ root of the project (spec 000013).
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import tomllib
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from importlib import resources
 from pathlib import Path
@@ -127,7 +128,7 @@ _NUMBERED = re.compile(rf"{NUMBER}_")
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
 
-type Meta = Mapping[str, str | tuple[str, ...]]
+type _Meta = Mapping[str, str | tuple[str, ...]]
 
 _TEXTS: ContextVar[Mapping[Path, str]] = ContextVar("texts", default=MappingProxyType({}))
 
@@ -244,7 +245,7 @@ class Spec:
     path: Path
     base: Path
     full_id: str
-    meta: Meta
+    meta: _Meta
     keys: tuple[str, ...]
     body: str
     repo: str = ""
@@ -344,6 +345,8 @@ def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
     """
     try:
         root = yaml.BaseLoader(block).get_single_node()
+    except yaml.MarkedYAMLError as error:
+        raise _FrontMatterError(_yaml_text(error)) from error
     except yaml.YAMLError as error:
         raise _FrontMatterError(f"no valid YAML: {' '.join(str(error).split())}") from error
     match root:
@@ -363,7 +366,21 @@ def _pairs(block: str) -> tuple[tuple[str, str | tuple[str, ...]], ...]:
             raise _FrontMatterError("the block must be a mapping")
 
 
-def parse_front_matter(text: str) -> tuple[Meta, tuple[str, ...], str] | None:
+def _yaml_text(error: yaml.MarkedYAMLError) -> str:
+    """Return the error of PyYAML as `<line>: no valid YAML: <cause>` (spec 000065).
+
+    Args:
+        error: The error of PyYAML. Its line counts from the first line after `---`.
+
+    Returns:
+        The line in the file and the cause, without the text of the stream.
+    """
+    mark = error.context_mark or error.problem_mark
+    cause = ", ".join(t for t in (error.context, error.problem) if t)
+    return f"{mark.line + 2}: no valid YAML: {cause}" if mark else f"no valid YAML: {cause}"
+
+
+def parse_front_matter(text: str) -> tuple[_Meta, tuple[str, ...], str] | None:
     """Return the keys, their order and the body of a spec text.
 
     Args:
@@ -399,6 +416,22 @@ def _kind_of(rel: Path) -> tuple[str, str, Path] | None:
     )
 
 
+def _at_line(error: str) -> tuple[str, str]:
+    """Split the line from an error that starts with `<line>: `.
+
+    Args:
+        error: The error.
+
+    Returns:
+        `<line>: ` or an empty text, and the rest of the error.
+    """
+    match re.match(r"([0-9]+: )(.*)", error, re.DOTALL):
+        case None:
+            return "", error
+        case found:
+            return found.group(1), found.group(2)
+
+
 def _bad_line(error: UnicodeDecodeError) -> int:
     """Return the line of the first byte that is no UTF-8.
 
@@ -411,7 +444,51 @@ def _bad_line(error: UnicodeDecodeError) -> int:
     return bytes(error.object[: error.start]).count(b"\n") + 1
 
 
-def at_path(path: str, error: str) -> str:
+def shown_path(path: str) -> str:
+    """Return a path as it stands in an error.
+
+    Args:
+        path: The path.
+
+    Returns:
+        The path in the quotes of Python when it holds `: `, a quote at its start or a control
+        character, else the path as it is.
+    """
+    plain = ": " not in path and not path.startswith(("'", '"')) and path.isprintable()
+    return path if plain else repr(path)
+
+
+SHOWN_PATH = r"""(?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|[^\s:'"][^:\n]*?)"""
+"""A path at the start of an error, plain or in the quotes of Python (spec 000382)."""
+
+
+def plain_path(shown: str) -> str:
+    """Return the path of a path as it stands in an error.
+
+    Args:
+        shown: The path, plain or in the quotes of Python.
+
+    Returns:
+        The path without the quotes.
+    """
+    quoted = shown[:1] in ("'", '"') and len(shown) > 1 and shown[-1] == shown[0]
+    return str(ast.literal_eval(shown)) if quoted else shown
+
+
+def split_path(error: str) -> tuple[str, str]:
+    """Split an error into its path as it stands in the error and the rest after `: `.
+
+    Args:
+        error: The error as `<path>: <message>`.
+
+    Returns:
+        The path and the message, or the error and empty text without a path.
+    """
+    found = re.match(rf"({SHOWN_PATH}): ", error, re.DOTALL)
+    return (found.group(1), error[found.end() :]) if found else (error, "")
+
+
+def _at_path(path: str, error: str) -> str:
     """Return an error of a file as `<path>: <error>`, or `<path>:<line>: <message>`.
 
     Args:
@@ -421,7 +498,8 @@ def at_path(path: str, error: str) -> str:
     Returns:
         The error with the path.
     """
-    return f"{path}:{error}" if re.match(r"[0-9]+: ", error) else f"{path}: {error}"
+    shown = shown_path(path)
+    return f"{shown}:{error}" if re.match(r"[0-9]+: ", error) else f"{shown}: {error}"
 
 
 def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[str, ...]]:
@@ -452,7 +530,8 @@ def parse_spec(path: Path, base: Path, repo: str) -> tuple[Spec | None, tuple[st
     try:
         parsed = parse_front_matter(source(path))
     except _FrontMatterError as error:
-        return None, (*errors, f"front matter: {error} (000009)")
+        line, text = _at_line(str(error))
+        return None, (*errors, f"{line}front matter: {text} (000009)")
     except UnicodeDecodeError as error:
         return None, (*errors, f"{_bad_line(error)}: not UTF-8 (000009)")
     if parsed is None:
@@ -492,7 +571,7 @@ def find_root(start: Path) -> Path | None:
     return next((f for f in (here, *here.parents) if config_file(f).is_file()), None)
 
 
-class NoProjectError(SpeziError):
+class _NoProjectError(SpeziError):
     """A command runs outside a project (spec 000383)."""
 
 
@@ -752,16 +831,22 @@ def read_config(path: Path) -> Config:
     data = _known(_load_toml(path))
     default = Config()
     upstream = _upstream(data)
-    return Config(
+    base = Config(
         base_ref=_text(data, "base_ref", default.base_ref),
         forge=_forge(data),
         code_dirs=_texts(data, "code_dirs", default.code_dirs),
         code_suffixes=_suffixes(data, default.code_suffixes),
         max_elements=_number(data, "max_elements", default.max_elements),
         ste=_switch(data, "ste", default.ste),
+    )
+    tables = replace(
+        base,
         upstream={repo: _text(table, "ref", "") or None for repo, table in upstream.items()},
         include={repo: _texts(table, "include", ()) for repo, table in upstream.items()},
         transitive={repo: _texts(table, "transitive", ()) for repo, table in upstream.items()},
+    )
+    return replace(
+        tables,
         repo=_text(data, "repo", default.repo),
         features=_features(data),
         own=_texts(data, "own", default.own),
@@ -791,12 +876,12 @@ class Project:
             The project.
 
         Raises:
-            NoProjectError: Without `root`, no folder from the current folder upward holds
+            _NoProjectError: Without `root`, no folder from the current folder upward holds
                 `spezi.toml` (spec 000383).
         """
         found = root.resolve() if root else find_root(Path.cwd())
         if found is None:
-            raise NoProjectError("no spezi.toml here or above; run spezi init")
+            raise _NoProjectError("no spezi.toml here or above; run spezi init")
         return cls(found, project_config(config_file(found)))
 
     @property
@@ -859,7 +944,7 @@ class Project:
             if p.is_file() and not hidden(p.relative_to(self.specs_dir))
         )
         top = tuple(
-            f"specs/{p.name}: specs/ holds only rules and README.md (000051)"
+            f"{shown_path(f'specs/{p.name}')}: specs/ holds only rules and README.md (000051)"
             for p in files
             if p.parent == self.specs_dir and p.name != "README.md"
         )
@@ -868,35 +953,29 @@ class Project:
             for p in files
             if p.parent != self.specs_dir and p.suffix == ".md"
         )
-        loose = tuple(
-            f"specs/{p.relative_to(self.specs_dir).as_posix()}: not below a kind folder (000051)"
+        other = tuple(
+            (f"specs/{rel.as_posix()}", rel)
             for p in files
-            if p.parent != self.specs_dir
-            and p.suffix != ".md"
-            and _kind_of(p.relative_to(self.specs_dir)) is None
+            if p.parent != self.specs_dir and p.suffix != ".md"
+            for rel in (p.relative_to(self.specs_dir),)
+        )
+        loose = tuple(
+            _at_path(path, "not below a kind folder (000051)")
+            for path, rel in other
+            if _kind_of(rel) is None
         )
         misnamed = tuple(
-            f"specs/{p.relative_to(self.specs_dir).as_posix()}:"
-            " file name has the wrong form (000016)"
-            for p in files
-            if p.parent != self.specs_dir
-            and p.suffix != ".md"
-            and _kind_of(p.relative_to(self.specs_dir)) is not None
-            and _NUMBERED.match(p.name)
+            _at_path(path, "file name has the wrong form (000016)")
+            for path, rel in other
+            if _kind_of(rel) is not None and _NUMBERED.match(rel.name)
         )
-        return (
-            tuple(spec for _, (spec, _) in parsed if spec),
-            (
-                *top,
-                *misnamed,
-                *loose,
-                *(
-                    at_path(f"specs/{p.relative_to(self.specs_dir).as_posix()}", e)
-                    for p, (_, errors) in parsed
-                    for e in errors
-                ),
-            ),
+        spec_errors = tuple(
+            _at_path(f"specs/{p.relative_to(self.specs_dir).as_posix()}", e)
+            for p, (_, errors) in parsed
+            for e in errors
         )
+        specs = tuple(spec for _, (spec, _) in parsed if spec)
+        return specs, (*top, *misnamed, *loose, *spec_errors)
 
     def load_upstream(self) -> tuple[Spec, ...]:
         """Parse every rule of the copies below `specs/.upstream/`. Skip a file that is no rule.
@@ -915,7 +994,7 @@ class Project:
             One error per problem, as `<path>: <message>`.
         """
         return tuple(
-            at_path(path.relative_to(self.root).as_posix(), e)
+            _at_path(path.relative_to(self.root).as_posix(), e)
             for path, (_, errors) in self._parse_upstream()
             for e in errors
         )

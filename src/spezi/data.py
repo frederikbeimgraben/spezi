@@ -8,13 +8,14 @@ from collections.abc import Mapping
 
 from spezi.changes import Mark
 from spezi.check import Count
-from spezi.project import REPO, Project, Spec
+from spezi.project import REPO, SHOWN_PATH, Project, Spec, plain_path
 
 type Json = None | bool | int | str | list[Json] | dict[str, Json]
 
 _ERROR = re.compile(
-    r"^(?:(?P<file>[^\s:][^:]*?)(?::(?P<line>[0-9]+))?: )?"
-    rf"(?P<message>.*?)(?: \((?P<rule>(?:{REPO}:)?[0-9]{{6}})\))?$"
+    rf"^(?:(?P<file>{SHOWN_PATH})(?::(?P<line>[0-9]+))?: )?"
+    rf"(?P<message>.*?)(?: \((?P<rule>(?:{REPO}:)?[0-9]{{6}})\))?$",
+    re.DOTALL,
 )
 
 
@@ -95,7 +96,7 @@ def error(line: str) -> Json:
     """
     found = _ERROR.match(line)
     return {
-        "file": found["file"] if found else None,
+        "file": plain_path(found["file"]) if found and found["file"] else None,
         "line": int(found["line"]) if found and found["line"] else None,
         "message": found["message"] if found else line,
         "rule": found["rule"] if found else None,
