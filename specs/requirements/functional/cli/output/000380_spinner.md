@@ -2,9 +2,9 @@
 id: "000380"
 title: A spinner shows each network step of git
 kind: functional
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-30
+updated: 2026-12-01
 tests:
   - tests/test_spinner.py:test_the_frames_are_braille_with_utf8_and_ascii_without
   - tests/test_spinner.py:test_a_long_step_shows_the_text_and_erases_the_line
@@ -44,7 +44,7 @@ The spinner must show these frames in turn:
 
 The line has the form `<symbol> <text>`.
 
-The line must be shorter than the width of the terminal, so that it stays one line. spezi must cut a longer text at the end and end the line with `…`. When the encoding of stderr is not UTF-8, the line ends with `...`.
+The line must be shorter than the width of the terminal, so that it stays one line. spezi must cut a longer text at the end and end the line with `…`. When stderr does not use UTF-8, the line ends with `...`.
 
 The spinner must show its first frame only 200 ms after the start of the step. When the step ends, spezi must erase the line of the spinner. Before spezi writes another line to the terminal, it must erase the line of the spinner. After that line, it must show the spinner again.
 

@@ -230,7 +230,7 @@ specs/
 | [000342](requirements/functional/cli/check/000342_ste-lists.md) | The word lists come from the reference skill | approved |
 | [000343](requirements/functional/cli/check/000343_ste-warning-line.md) | A warning line names the path and the line | approved |
 | [000344](requirements/functional/cli/check/000344_ste-exit-code.md) | A warning does not change the exit code | approved |
-| [000356](requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | approved |
+| [000356](requirements/functional/cli/check/000356_skill-replaced-hint.md) | spezi check tells to run spezi install for a replaced rule in a skill | draft |
 | [000385](requirements/functional/cli/check/000385_check-without-git.md) | Without git, spezi check reads all Markdown files | approved |
 | [000400](requirements/functional/cli/check/000400_check-test-function.md) | spezi check finds each test function | approved |
 | [000406](requirements/functional/cli/check/000406_skip-submodules.md) | spezi check skips a nested git repository | approved |
@@ -244,7 +244,7 @@ specs/
 | [000269](requirements/functional/cli/configure/000269_configure-no-terminal.md) | spezi configure needs a terminal or a key | approved |
 | [000270](requirements/functional/cli/configure/000270_configure-keeps-text.md) | spezi configure keeps the other text of spezi.toml | approved |
 | [000391](requirements/functional/cli/configure/000391_empty-checklist.md) | The menu asks no checklist without choices | approved |
-| [000066](requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | approved |
+| [000066](requirements/functional/cli/init/000066_install-kit.md) | spezi init adds the kit to a project | draft |
 | [000283](requirements/functional/cli/init/000283_init-ci.md) | The CI job runs spezi check | approved |
 | [000284](requirements/functional/cli/init/000284_init-devshell.md) | spezi init gives the project a devShell | replaced |
 | [000285](requirements/functional/cli/init/000285_flake-input.md) | The flake input spezi names the commit of the lock | approved |
@@ -323,7 +323,7 @@ specs/
 | [000365](requirements/functional/cli/output/000365_interrupted.md) | Ctrl+C outside a question stops with the line interrupted | approved |
 | [000366](requirements/functional/cli/output/000366_system-error.md) | An error of the system stops with one line | approved |
 | [000378](requirements/functional/cli/output/000378_line-endings.md) | A write keeps the line endings of the file | approved |
-| [000380](requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | approved |
+| [000380](requirements/functional/cli/output/000380_spinner.md) | A spinner shows each network step of git | draft |
 | [000382](requirements/functional/cli/output/000382_error-blocks.md) | An error or a warning on a terminal is a block with the message first | approved |
 | [000389](requirements/functional/cli/output/000389_no-line-break.md) | The program does not break a long line | approved |
 | [000390](requirements/functional/cli/output/000390_unknown-character.md) | A character that the output cannot encode becomes ? | approved |
