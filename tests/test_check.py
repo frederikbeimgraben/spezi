@@ -358,6 +358,18 @@ def test_check_finds_a_spec_name_without_md(kit: Kit, project: Path) -> None:
     assert "diagram.png" not in result.out
 
 
+def test_the_schema_beside_its_spec_has_a_valid_name(kit: Kit, project: Path) -> None:
+    """The schema file of 000028 beside its spec is no wrong file name (spec 000016)."""
+    folder = project / "specs/protocols/api/events"
+    folder.mkdir(parents=True)
+    (folder / "000101_event.md").write_text("text\n", encoding="utf-8")
+    (folder / "000101_event.schema.json").write_text("{}\n", encoding="utf-8")
+    (folder / "000102_lost.schema.json").write_text("{}\n", encoding="utf-8")
+    result = kit.run(project, "check", "--raw")
+    assert "000101_event.schema.json:1: file name has the wrong form" not in result.out
+    assert "000102_lost.schema.json:1: file name has the wrong form" in result.out
+
+
 def test_a_path_with_a_line_break_stands_in_quotes(kit: Kit, project: Path) -> None:
     """A path with `: ` or a line break stands in quotes, also in JSON (spec 000382)."""
     folder = project / "specs/agents/work/ask"

@@ -125,6 +125,24 @@ SELF_ERROR = "{name} is this project (repo in spezi.toml); a project cannot add 
 _TOP_FOLDERS = frozenset(folder.split("/")[0] for folder in KINDS)
 NUMBER = r"[0-9]{6}"
 _NUMBERED = re.compile(rf"{NUMBER}_")
+_SCHEMA = ".schema.json"
+
+
+def _schema_of_a_spec(path: Path) -> bool:
+    """Return True for the schema file of a protocol spec beside its spec (spec 000016, 000028).
+
+    Args:
+        path: The file.
+
+    Returns:
+        True when the name ends with `.schema.json` and the spec file with `.md` is beside it.
+    """
+    return (
+        path.name.endswith(_SCHEMA)
+        and path.with_name(path.name.removesuffix(_SCHEMA) + ".md").is_file()
+    )
+
+
 LONG_LOCAL = rf"(?:{PREFIXES})/[a-z0-9-]+/[a-z0-9-]+/{NUMBER}"
 SHORT = re.compile(rf"^(?:({REPO}):)?({NUMBER})$")
 REF = r"[A-Za-z0-9_.+/-]+"
@@ -992,7 +1010,9 @@ class Project:
         misnamed = tuple(
             _at_path(path, "file name has the wrong form (000016)")
             for path, rel in other
-            if _kind_of(rel) is not None and _NUMBERED.match(rel.name)
+            if _kind_of(rel) is not None
+            and _NUMBERED.match(rel.name)
+            and not _schema_of_a_spec(self.specs_dir / rel)
         )
         spec_errors = tuple(
             _at_path(f"specs/{p.relative_to(self.specs_dir).as_posix()}", e)
