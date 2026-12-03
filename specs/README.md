@@ -177,7 +177,7 @@ specs/
 | [000034](conventions/specs/structures/000034_mermaid-diagram.md) | The diagram is one Mermaid block of a fixed type | approved |
 | [000035](conventions/specs/structures/000035_elements-table.md) | Each element of the diagram has a row in the element table | approved |
 | [000036](conventions/specs/structures/000036_element-path.md) | An element names the code that holds it | approved |
-| [000037](conventions/specs/structures/000037_diagram-size.md) | A diagram has at most 25 elements | draft |
+| [000037](conventions/specs/structures/000037_diagram-size.md) | A diagram has at most 25 elements | approved |
 | [000038](conventions/specs/structures/000038_diagram-follows-code.md) | A change of the structure changes the diagram | approved |
 | [000039](conventions/specs/structures/000039_structures-key.md) | A rule names the structures that it uses | approved |
 | [000184](conventions/specs/structures/000184_one-structure.md) | A structure spec shows one structure | approved |

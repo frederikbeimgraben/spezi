@@ -2,7 +2,7 @@
 id: "000037"
 title: A diagram has at most 25 elements
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:
