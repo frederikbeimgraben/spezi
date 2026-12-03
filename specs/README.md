@@ -103,7 +103,7 @@ specs/
 | [000416](conventions/specs/glossaries/000416_arrow-label.md) | Each arrow of the glossary diagram has a label | approved |
 | [000417](conventions/specs/glossaries/000417_terms-table.md) | The terms table names term specs with their titles | approved |
 | [000418](conventions/specs/glossaries/000418_node-for-each-row.md) | Each node of the glossary diagram has a row | approved |
-| [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | draft |
+| [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | approved |
 | [000005](conventions/specs/layout/000005_folder-names.md) | Folder names are lower case kebab case | approved |
 | [000006](conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |
 | [000007](conventions/specs/layout/000007_index.md) | The index lists every rule | draft |
