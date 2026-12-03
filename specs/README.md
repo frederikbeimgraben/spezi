@@ -38,7 +38,7 @@ specs/
 | [000043](agents/work/questions/000043_ask-each-detail.md) | An agent asks the user about each open detail | approved |
 | [000044](agents/work/questions/000044_follow-the-spec.md) | To follow a spec is not an assumption | approved |
 | [000345](agents/work/questions/000345_one-detail-per-question.md) | An agent asks about one detail in one question | approved |
-| [000419](agents/work/start/000419_glossary-first.md) | An agent writes the glossary first in a new project | draft |
+| [000419](agents/work/start/000419_glossary-first.md) | An agent writes the glossary first in a new project | approved |
 | [000018](conventions/specs/content/000018_only-the-rule.md) | A spec contains only the rule | approved |
 | [000019](conventions/specs/content/000019_one-thing.md) | One rule controls one thing | approved |
 | [000020](conventions/specs/content/000020_examinable.md) | A rule can be examined | approved |

@@ -2,7 +2,7 @@
 id: "000419"
 title: An agent writes the glossary first in a new project
 kind: agent
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
