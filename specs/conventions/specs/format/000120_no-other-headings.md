@@ -2,7 +2,7 @@
 id: "000120"
 title: A spec uses no other headings
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:

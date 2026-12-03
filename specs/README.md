@@ -83,7 +83,7 @@ specs/
 | [000117](conventions/specs/format/000117_replaced-is-named.md) | A replaced rule is in replaces of a rule in force | approved |
 | [000118](conventions/specs/format/000118_replaced-by-list.md) | replaced_by lists each rule that replaces the rule | approved |
 | [000119](conventions/specs/format/000119_body-order.md) | The body has the title, the rule text and the labels | approved |
-| [000120](conventions/specs/format/000120_no-other-headings.md) | A spec uses no other headings | draft |
+| [000120](conventions/specs/format/000120_no-other-headings.md) | A spec uses no other headings | approved |
 | [000121](conventions/specs/format/000121_id-from-path.md) | The file does not hold the rule ID | approved |
 | [000122](conventions/specs/format/000122_next-number.md) | A new rule gets the highest number plus one | approved |
 | [000123](conventions/specs/format/000123_renumber-on-conflict.md) | The later pull request gives its specs new numbers | approved |
