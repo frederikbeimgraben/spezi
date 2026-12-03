@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
-  - src/spezi/ask.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/ui/ask.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

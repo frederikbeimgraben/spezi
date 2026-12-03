@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_finds_a_reference_to_no_rule
-  - tests/test_check.py:test_check_finds_a_reference_to_a_removed_rule
+  - tests/checks/test_check.py:test_check_finds_a_reference_to_no_rule
+  - tests/checks/test_check.py:test_check_finds_a_reference_to_a_removed_rule
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
-  - src/spezi/index.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/index.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -23,4 +23,4 @@ scope:
 
 Reason: A reference to a rule that is not in force misleads the reader.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

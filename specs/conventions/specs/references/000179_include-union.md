@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_union_of_folders
+  - tests/setup/test_transitive.py:test_union_of_folders
 implementation:
-  - src/spezi/transitive.py
-  - src/spezi/kit.py
-  - src/spezi/check.py
+  - src/spezi/setup/transitive.py
+  - src/spezi/setup/kit.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
   - spezi.toml
@@ -22,4 +22,4 @@ When two direct upstreams name the same transitive upstream with the same commit
 
 Reason: Each direct upstream gets the rules that it refers to.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

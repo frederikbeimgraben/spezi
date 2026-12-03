@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_queries.py:test_list_filters_by_kind
-  - tests/test_queries.py:test_list_takes_the_kind_in_each_case
+  - tests/commands/test_queries.py:test_list_filters_by_kind
+  - tests/commands/test_queries.py:test_list_takes_the_kind_in_each_case
 implementation:
-  - src/spezi/queries.py
+  - src/spezi/commands/queries.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ scope:
 
 Reason: An agent finds the rules of one kind without a filter of its own.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

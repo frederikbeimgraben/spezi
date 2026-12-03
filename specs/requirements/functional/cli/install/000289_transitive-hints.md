@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_install_restores_a_transitive_copy
+  - tests/setup/test_transitive.py:test_install_restores_a_transitive_copy
 implementation:
-  - src/spezi/install.py
-  - src/spezi/kit.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -29,4 +29,4 @@ scope:
 
 Reason: The person sees each transitive upstream that changed.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

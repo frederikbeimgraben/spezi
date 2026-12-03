@@ -8,7 +8,7 @@ updated: 2026-11-29
 tests:
   - tests/test_program.py:test_update_without_the_own_commit_shows_a_hint
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

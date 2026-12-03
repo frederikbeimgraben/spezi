@@ -8,11 +8,11 @@ updated: 2026-12-01
 replaces:
   - "000293"
 tests:
-  - tests/migrations/test_migrations.py:test_an_older_program_stops_the_command
+  - tests/setup/migrations/test_migrations.py:test_an_older_program_stops_the_command
   - tests/test_program.py:test_an_older_program_stops_the_update
   - tests/test_program.py:test_an_older_program_stops_init_without_spezi_lock_in_the_error
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

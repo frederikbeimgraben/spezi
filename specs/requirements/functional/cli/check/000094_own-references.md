@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_check.py:test_check_finds_a_reference_to_an_own_rule_in_a_skill
-  - tests/test_check.py:test_check_finds_a_reference_to_an_own_rule_in_a_copied_spec
+  - tests/checks/test_check.py:test_check_finds_a_reference_to_an_own_rule_in_a_skill
+  - tests/checks/test_check.py:test_check_finds_a_reference_to_an_own_rule_in_a_copied_spec
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ scope:
 
 Reason: A project does not get the rules of `own`. A reference to such a rule in a file of the kit is a broken reference in each project.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

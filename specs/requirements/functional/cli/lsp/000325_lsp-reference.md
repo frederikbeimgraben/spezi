@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_lsp.py:test_the_hover_shows_the_rule
-  - tests/test_lsp.py:test_the_definition_opens_the_spec
-  - tests/test_lsp.py:test_the_link_marks_the_reference_in_the_code
+  - tests/servers/test_lsp.py:test_the_hover_shows_the_rule
+  - tests/servers/test_lsp.py:test_the_definition_opens_the_spec
+  - tests/servers/test_lsp.py:test_the_link_marks_the_reference_in_the_code
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -23,4 +23,4 @@ For the language server (spec 000088), a reference in a front matter must be a r
 
 Reason: The hover and the definition (spec 000326, 000327) find the same references as the check.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

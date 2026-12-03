@@ -6,16 +6,16 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_queries.py:test_show_prints_the_full_text
-  - tests/test_queries.py:test_resolve_and_show_stop_for_a_long_form
-  - tests/test_queries.py:test_show_names_a_file_that_is_no_rule
-  - tests/test_queries.py:test_show_at_a_ref_prints_the_text_at_the_ref
-  - tests/test_queries.py:test_show_at_a_ref_of_a_copy_needs_the_ref_of_the_copy
+  - tests/commands/test_queries.py:test_show_prints_the_full_text
+  - tests/commands/test_queries.py:test_resolve_and_show_stop_for_a_long_form
+  - tests/commands/test_queries.py:test_show_names_a_file_that_is_no_rule
+  - tests/commands/test_queries.py:test_show_at_a_ref_prints_the_text_at_the_ref
+  - tests/commands/test_queries.py:test_show_at_a_ref_of_a_copy_needs_the_ref_of_the_copy
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
-  - src/spezi/history.py
-  - src/spezi/queries.py
+  - src/spezi/specs/history.py
+  - src/spezi/commands/queries.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ When a file in `specs/` has the number of `<id>` but is no rule that can be read
 
 Reason: An agent reads a rule of a copy with the same command as a rule of the project.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

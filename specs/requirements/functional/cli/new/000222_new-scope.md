@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_new.py:test_new_stops_for_a_missing_scope_path
-  - tests/test_new.py:test_new_needs_a_scope
+  - tests/commands/test_new.py:test_new_stops_for_a_missing_scope_path
+  - tests/commands/test_new.py:test_new_needs_a_scope
 implementation:
-  - src/spezi/new.py
+  - src/spezi/commands/new.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ scope:
 
 Reason: Each spec controls a part of the project that exists (spec 000009).
 
-Test: `tests/test_new.py`.
+Test: `tests/commands/test_new.py`.

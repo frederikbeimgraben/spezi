@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_setup_ide.py:test_the_folder_goes_to_gitignore
-  - tests/test_setup_ide.py:test_a_tracked_folder_stays_out_of_gitignore
+  - tests/setup/test_setup_ide.py:test_the_folder_goes_to_gitignore
+  - tests/setup/test_setup_ide.py:test_a_tracked_folder_stays_out_of_gitignore
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:
@@ -25,4 +25,4 @@ scope:
 
 Reason: `server.json` holds a path of one computer.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

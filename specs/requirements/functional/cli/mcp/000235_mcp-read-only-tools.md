@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---

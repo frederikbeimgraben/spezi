@@ -10,7 +10,7 @@ implementation:
   - .github/scripts/migration-demo.sh
   - .github/scripts/migration_starts.py
 scope:
-  - src/spezi/migrations/
+  - src/spezi/setup/migrations/
   - .github/
 ---
 

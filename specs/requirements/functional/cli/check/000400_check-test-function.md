@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_check.py:test_check_finds_a_missing_test_function
+  - tests/checks/test_check.py:test_check_finds_a_missing_test_function
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ For a function that is not there, the command must give the warning `<path>:<lin
 
 Reason: An entry that names no test does not show that a test checks the rule. A commit can hold a spec before its tests (spec 000002), and that commit must pass the check.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

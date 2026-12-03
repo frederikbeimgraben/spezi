@@ -17,4 +17,4 @@ scope:
 
 Reason: An older program does not know the migrations and the rules of the newer kit.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_finds_a_path_outside_the_repository
+  - tests/checks/test_check.py:test_check_finds_a_path_outside_the_repository
 implementation:
-  - src/spezi/check.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/project.py
 scope:
   - specs/
 ---

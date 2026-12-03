@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_init_keeps_the_files_that_exist
+  - tests/setup/test_kit.py:test_init_keeps_the_files_that_exist
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ scope:
 
 Reason: A project can hold files with these names before the kit comes. The text of a person must not get lost.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

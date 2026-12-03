@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_questions.py:test_init_asks_for_the_line_before_run
-  - tests/test_setup_ide.py:test_code_asks_before_it_writes
+  - tests/ui/test_questions.py:test_init_asks_for_the_line_before_run
+  - tests/setup/test_setup_ide.py:test_code_asks_before_it_writes
 implementation:
-  - src/spezi/kit.py
-  - src/spezi/ide.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -24,4 +24,4 @@ scope:
 
 Reason: A person who cancels a question finds the project as before, as the message `no file changed` says.
 
-Test: `tests/test_questions.py`, `tests/test_setup_ide.py`.
+Test: `tests/ui/test_questions.py`, `tests/setup/test_setup_ide.py`.

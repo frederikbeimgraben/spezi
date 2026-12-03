@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_lsp.py:test_a_request_before_initialize_gets_the_error_32002
+  - tests/servers/test_lsp.py:test_a_request_before_initialize_gets_the_error_32002
 implementation:
-  - src/spezi/lsp.py
+  - src/spezi/servers/lsp.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ The server must ignore a notification that comes before `initialize`.
 
 Reason: The Language Server Protocol 3.17 gives these rules. An editor sees the cause of the error, not an error in the server.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

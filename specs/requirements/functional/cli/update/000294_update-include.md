@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_update_writes_include_once
+  - tests/setup/test_kit.py:test_update_writes_include_once
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ When the table of `<repo>` has `include`, `spezi update` must copy only the fold
 
 Reason: The project keeps the part of the rules that it chose.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

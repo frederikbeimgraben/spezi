@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/queries.py
+  - src/spezi/commands/queries.py
 scope:
   - src/spezi/
 ---

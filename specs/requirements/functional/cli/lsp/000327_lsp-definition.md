@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_lsp.py:test_the_definition_opens_the_spec
+  - tests/servers/test_lsp.py:test_the_definition_opens_the_spec
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -21,4 +21,4 @@ On a reference (spec 000325), the language server must give a definition. The de
 
 Reason: The person opens the rule with one key.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

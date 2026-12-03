@@ -13,9 +13,9 @@ import pytest
 from conftest import Kit, git, write_rule
 
 from spezi import cli
-from spezi import kit as kit_module
-from spezi.lock import Locked, lock_text, read_lock
-from spezi.project import KIT_REPO
+from spezi.setup import kit as kit_module
+from spezi.setup.lock import Locked, lock_text, read_lock
+from spezi.specs.project import KIT_REPO
 
 TEAM = "example.com/team/limit"
 BASE = "example.com/team/limit-base"

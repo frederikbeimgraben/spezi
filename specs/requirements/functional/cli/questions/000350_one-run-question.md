@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_questions.py:test_update_cancel_changes_no_file
-  - tests/test_questions.py:test_cancel_at_a_changed_template_changes_no_file
+  - tests/ui/test_questions.py:test_update_cancel_changes_no_file
+  - tests/ui/test_questions.py:test_cancel_at_a_changed_template_changes_no_file
 implementation:
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
 scope:
   - src/spezi/
 ---
@@ -23,4 +23,4 @@ When the user answers no, or cancels, the command stops with an error. It then c
 
 Reason: The person sees all changes together and decides one time.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

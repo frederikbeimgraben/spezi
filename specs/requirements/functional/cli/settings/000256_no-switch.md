@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/project.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/check.py
+  - src/spezi/specs/project.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
+  - src/spezi/checks/check.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/

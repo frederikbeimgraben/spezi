@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_questions.py:test_init_cancel_changes_no_file
+  - tests/ui/test_questions.py:test_init_cancel_changes_no_file
 implementation:
-  - src/spezi/ask.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/ui/ask.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ Before the copy, `spezi init` must show a summary (spec 000320) and ask `Run?`, 
 
 Reason: The person sees the change before it happens.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

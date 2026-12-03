@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_update_lists_a_transitive_upstream_with_a_new_commit
+  - tests/setup/test_transitive.py:test_update_lists_a_transitive_upstream_with_a_new_commit
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ After the answer yes to `Run?` (spec 000350), `spezi update` must give one line 
 
 Reason: The person sees each transitive upstream, also when it did not change.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

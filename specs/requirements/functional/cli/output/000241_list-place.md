@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_output.py:test_the_report_comes_after_the_files
+  - tests/ui/test_output.py:test_the_report_comes_after_the_files
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py
-  - src/spezi/view.py
-  - src/spezi/mcp_server.py
+  - src/spezi/ui/view.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ The list of changed files (spec 000077) must come after the message and the hint
 
 Reason: The report of the check is then at the end.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

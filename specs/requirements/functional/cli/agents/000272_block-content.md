@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/migrations/m0003_agents_marker.py
+  - src/spezi/setup/migrations/m0003_agents_marker.py
 scope:
   - src/spezi/
   - AGENTS.md

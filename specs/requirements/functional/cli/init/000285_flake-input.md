@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_init_shows_the_flake_hints
+  - tests/setup/test_kit.py:test_init_shows_the_flake_hints
 implementation:
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
   - src/spezi/data/
 scope:
   - src/spezi/
@@ -23,4 +23,4 @@ The input of the kit in the hint of `spezi init` (spec 000370) must be the line 
 
 Reason: The program of the devShell is the kit of the copy.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

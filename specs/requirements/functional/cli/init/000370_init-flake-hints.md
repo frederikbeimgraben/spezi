@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_kit.py:test_init_shows_the_flake_hints
-  - tests/test_kit.py:test_init_shows_no_flake_hint_without_a_flake
+  - tests/setup/test_kit.py:test_init_shows_the_flake_hints
+  - tests/setup/test_kit.py:test_init_shows_no_flake_hint_without_a_flake
 implementation:
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -28,4 +28,4 @@ Without a `flake.nix`, the command must show none of these hints.
 
 Reason: A person who uses Nix sees which lines to add. A project without a `flake.nix` gets the program in a different way, and the hints do not help there.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

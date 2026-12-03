@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_update_shows_the_flake_hint
+  - tests/setup/test_kit.py:test_update_shows_the_flake_hint
 implementation:
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ scope:
 
 Reason: The program of the devShell stays the kit of the copy, and the person changes the flake alone.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

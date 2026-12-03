@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_queries.py:test_resolve_stops_for_an_unknown_id
-  - tests/test_queries.py:test_show_stops_for_an_unknown_id
+  - tests/commands/test_queries.py:test_resolve_stops_for_an_unknown_id
+  - tests/commands/test_queries.py:test_show_stops_for_an_unknown_id
 implementation:
-  - src/spezi/queries.py
-  - src/spezi/project.py
+  - src/spezi/commands/queries.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ scope:
 
 Reason: An empty result looks like a rule without text.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

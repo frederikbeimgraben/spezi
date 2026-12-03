@@ -6,8 +6,8 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_questions.py:test_update_without_a_change_does_not_ask
-  - tests/test_transitive.py:test_update_without_a_new_commit_changes_no_file
+  - tests/ui/test_questions.py:test_update_without_a_change_does_not_ask
+  - tests/setup/test_transitive.py:test_update_without_a_new_commit_changes_no_file
 implementation:
   - src/spezi/cli.py
 scope:
@@ -20,4 +20,4 @@ When the trial run of `spezi update` (spec 000349) changes no file, the command 
 
 Reason: A question without an effect only costs time.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

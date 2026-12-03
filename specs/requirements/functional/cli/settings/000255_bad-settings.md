@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_settings.py:test_a_bad_setting_stops_each_command
-  - tests/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
-  - tests/test_settings.py:test_ci_without_forge_stops_each_command
+  - tests/setup/test_settings.py:test_a_bad_setting_stops_each_command
+  - tests/setup/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
+  - tests/setup/test_settings.py:test_ci_without_forge_stops_each_command
 implementation:
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/
@@ -29,4 +29,4 @@ Each command must stop with one line `spezi: spezi.toml: <error>` and the exit c
 
 Reason: A wrong type stops the command before it reads the wrong folders.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

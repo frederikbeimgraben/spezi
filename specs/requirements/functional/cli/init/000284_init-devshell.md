@@ -25,4 +25,4 @@ scope:
 
 Reason: The kit never changes a `flake.nix` that exists, because it cannot read every form of Nix code. It changes an `.envrc` only when the user agrees.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

@@ -8,7 +8,7 @@ updated: 2026-11-29
 tests:
   - tests/test_program.py:test_update_shows_the_newer_commit_that_it_does_not_take
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

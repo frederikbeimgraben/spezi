@@ -6,16 +6,16 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_configure.py:test_a_number_takes_only_the_digits_0_to_9
-  - tests/test_configure.py:test_a_number_can_be_the_highest_number_of_toml
-  - tests/test_configure.py:test_configure_checks_the_form_of_a_value
-  - tests/test_configure.py:test_configure_sets_a_switch
-  - tests/test_configure.py:test_configure_sets_ste_and_own
+  - tests/commands/test_configure.py:test_a_number_takes_only_the_digits_0_to_9
+  - tests/commands/test_configure.py:test_a_number_can_be_the_highest_number_of_toml
+  - tests/commands/test_configure.py:test_configure_checks_the_form_of_a_value
+  - tests/commands/test_configure.py:test_configure_sets_a_switch
+  - tests/commands/test_configure.py:test_configure_sets_ste_and_own
 implementation:
-  - src/spezi/configure.py
-  - src/spezi/settings.py
+  - src/spezi/commands/configure.py
+  - src/spezi/setup/settings.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -35,4 +35,4 @@ The command must stop with an error and change no file for a value of a wrong fo
 
 Reason: A script or an agent sets one value with one command. TOML cannot hold a whole number above 9223372036854775807, and a file type without a dot also finds other names.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

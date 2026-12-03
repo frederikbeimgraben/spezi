@@ -6,15 +6,15 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_output.py:test_changed_files_are_sorted_and_relative
-  - tests/test_output.py:test_a_write_with_the_same_content_is_no_change
-  - tests/test_configure.py:test_remove_lists_no_unchanged_file
-  - tests/test_transitive.py:test_remove_lists_no_unchanged_transitive_file
+  - tests/ui/test_output.py:test_changed_files_are_sorted_and_relative
+  - tests/ui/test_output.py:test_a_write_with_the_same_content_is_no_change
+  - tests/commands/test_configure.py:test_remove_lists_no_unchanged_file
+  - tests/setup/test_transitive.py:test_remove_lists_no_unchanged_transitive_file
 implementation:
   - src/spezi/changes.py
   - src/spezi/cli.py
-  - src/spezi/view.py
-  - src/spezi/mcp_server.py
+  - src/spezi/ui/view.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -31,4 +31,4 @@ Each command of `spezi` that changes files must list each file that it created, 
 
 Reason: The person sees what a command did without `git status`, and a script can read the list.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

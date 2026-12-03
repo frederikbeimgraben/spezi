@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_a_copy_keeps_a_folder_named_upstream
+  - tests/setup/test_kit.py:test_a_copy_keeps_a_folder_named_upstream
 implementation:
   - src/spezi/changes.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
-  - src/spezi/install.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/install.py
 scope:
   - specs/
 ---

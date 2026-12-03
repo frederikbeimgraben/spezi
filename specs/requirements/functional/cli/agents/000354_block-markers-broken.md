@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_settings.py:test_broken_markers_stop_install
-  - tests/test_settings.py:test_marker_error_names_the_first_marker_out_of_place
+  - tests/setup/test_settings.py:test_broken_markers_stop_install
+  - tests/setup/test_settings.py:test_marker_error_names_the_first_marker_out_of_place
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
-  - src/spezi/install.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/install.py
 scope:
   - src/spezi/
   - AGENTS.md
@@ -23,4 +23,4 @@ The block markers in `AGENTS.md` (spec 000271) are correct when the file holds n
 
 Reason: The command cannot find the end of the old block, and a change can delete the text of a person.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

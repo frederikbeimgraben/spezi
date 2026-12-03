@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_output.py:test_terminal_output_has_color
-  - tests/test_output.py:test_a_migration_has_a_blue_mark
-  - tests/test_output.py:test_each_repository_has_a_green_mark
-  - tests/test_output.py:test_show_gives_the_front_matter_without_a_frame
+  - tests/ui/test_output.py:test_terminal_output_has_color
+  - tests/ui/test_output.py:test_a_migration_has_a_blue_mark
+  - tests/ui/test_output.py:test_each_repository_has_a_green_mark
+  - tests/ui/test_output.py:test_show_gives_the_front_matter_without_a_frame
 implementation:
   - src/spezi/cli.py
-  - src/spezi/view.py
+  - src/spezi/ui/view.py
 scope:
   - src/spezi/
 ---
@@ -31,4 +31,4 @@ When stdout is a terminal, each command of `spezi` except `mcp` and `lsp` must p
 
 Reason: A person reads the formatted output faster.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

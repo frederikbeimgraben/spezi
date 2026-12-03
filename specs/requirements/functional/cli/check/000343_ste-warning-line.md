@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_ste.py:test_check_shows_the_findings
+  - tests/checks/test_ste.py:test_check_shows_the_findings
 implementation:
-  - src/spezi/ste.py
-  - src/spezi/check.py
+  - src/spezi/checks/ste.py
+  - src/spezi/checks/check.py
   - src/spezi/data/ste/
 scope:
   - src/spezi/
@@ -21,4 +21,4 @@ A warning line of the check of ASD-STE100 (spec 000093) must be `<path>:<line>: 
 
 Reason: An editor and a person go to the sentence.
 
-Test: `tests/test_ste.py`.
+Test: `tests/checks/test_ste.py`.

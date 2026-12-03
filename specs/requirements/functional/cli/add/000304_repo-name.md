@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_add_names_the_repository_and_drops_dot_git
+  - tests/setup/test_kit.py:test_add_names_the_repository_and_drops_dot_git
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ scope:
 
 Reason: The name is also the path of the copy (spec 000048). A person often copies the URL of a clone, and git adds `.git` itself.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

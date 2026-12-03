@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_queries.py:test_list_prints_one_line_for_each_rule
+  - tests/commands/test_queries.py:test_list_prints_one_line_for_each_rule
 implementation:
-  - src/spezi/queries.py
+  - src/spezi/commands/queries.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -25,4 +25,4 @@ S	github.com/frederikbeimgraben/spezi-python:000001	approved	Python code needs P
 
 Reason: The short form is the form that code and specs use. The kind letter tells the kind without the long path.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_add_with_include_copies_only_the_folders
+  - tests/setup/test_kit.py:test_add_with_include_copies_only_the_folders
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ The folders to copy can come from one or more `--include <folder>` or from the c
 
 Reason: A project takes only the rules that it needs.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

@@ -11,10 +11,10 @@ replaces:
   - "000301"
   - "000259"
 implementation:
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
-  - src/spezi/install.py
-  - src/spezi/project.py
+  - src/spezi/setup/install.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi/
 ---

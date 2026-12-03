@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_known.py:test_init_adds_the_chosen_known_repository
-  - tests/test_questions.py:test_init_summary_shows_the_settings_table
+  - tests/setup/test_known.py:test_init_adds_the_chosen_known_repository
+  - tests/ui/test_questions.py:test_init_summary_shows_the_settings_table
 implementation:
   - src/spezi/cli.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
 scope:
   - src/spezi/
 ---
@@ -40,4 +40,4 @@ The third part is the list of the changed files (spec 000353).
 
 Reason: All rules of a new copy are new. A list of each rule makes the files hard to find.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

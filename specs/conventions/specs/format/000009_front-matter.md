@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 tests:
-  - tests/test_check.py:test_a_spec_that_is_not_utf8_is_an_error_and_no_rule
-  - tests/test_check.py:test_check_finds_a_day_that_does_not_exist
+  - tests/checks/test_check.py:test_a_spec_that_is_not_utf8_is_an_error_and_no_rule
+  - tests/checks/test_check.py:test_check_finds_a_day_that_does_not_exist
 implementation:
-  - src/spezi/check.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/project.py
 scope:
   - specs/
 ---

@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_setup_ide.py:test_code_gets_the_vsix
-  - tests/test_setup_ide.py:test_code_without_the_program_code_does_not_ask
+  - tests/setup/test_setup_ide.py:test_code_gets_the_vsix
+  - tests/setup/test_setup_ide.py:test_code_without_the_program_code_does_not_ask
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:
@@ -25,4 +25,4 @@ For `code`, `spezi setup-ide` must ask, with the questions (spec 000085), whethe
 
 Reason: The person installs the extension with one answer.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

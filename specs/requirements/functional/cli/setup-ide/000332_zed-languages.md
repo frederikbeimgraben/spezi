@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
+  - tests/setup/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:
@@ -38,4 +38,4 @@ For a suffix without a language name, the command shows a hint and skips the suf
 
 Reason: Zed starts a language server only for a language name.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

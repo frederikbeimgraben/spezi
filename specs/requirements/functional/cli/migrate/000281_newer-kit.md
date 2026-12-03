@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/migrations/test_migrations.py:test_add_stops_for_a_newer_kit
+  - tests/setup/migrations/test_migrations.py:test_add_stops_for_a_newer_kit
 implementation:
-  - src/spezi/migrations/
-  - src/spezi/kit.py
+  - src/spezi/setup/migrations/
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ A different repository can need a kit that the kit ref of the project does not h
 
 Reason: The copies of older repositories stay readable, and a newer copy waits for the kit.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

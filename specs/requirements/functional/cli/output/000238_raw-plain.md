@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_output.py:test_raw_output_has_no_color
+  - tests/ui/test_output.py:test_raw_output_has_no_color
 implementation:
   - src/spezi/cli.py
-  - src/spezi/view.py
+  - src/spezi/ui/view.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ With the option `--raw` after the command, or when stdout is not a terminal, a c
 
 Reason: A script, the CI and an agent read the plain text, and it stays the same.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

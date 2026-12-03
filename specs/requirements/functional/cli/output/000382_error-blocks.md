@@ -6,22 +6,22 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_output.py:test_an_error_with_a_line_is_a_block_with_the_message_first
-  - tests/test_output.py:test_the_bars_of_a_block_are_in_one_column
-  - tests/test_output.py:test_a_warning_has_a_yellow_warning_line
-  - tests/test_output.py:test_an_error_without_a_line_has_only_the_file_line
-  - tests/test_output.py:test_each_other_part_of_a_message_is_a_note_or_a_help_line
-  - tests/test_output.py:test_an_empty_line_is_between_two_blocks
-  - tests/test_output.py:test_check_on_a_terminal_shows_the_block_and_raw_one_line
-  - tests/test_output.py:test_a_stop_on_a_terminal_shows_the_block_without_the_command
-  - tests/test_output.py:test_a_wrong_argument_on_a_terminal_shows_the_block
-  - tests/test_output.py:test_a_long_line_ends_with_an_ellipsis
-  - tests/test_output.py:test_a_semicolon_in_quotes_does_not_split_the_message
-  - tests/test_check.py:test_a_path_with_a_line_break_stands_in_quotes
+  - tests/ui/test_output.py:test_an_error_with_a_line_is_a_block_with_the_message_first
+  - tests/ui/test_output.py:test_the_bars_of_a_block_are_in_one_column
+  - tests/ui/test_output.py:test_a_warning_has_a_yellow_warning_line
+  - tests/ui/test_output.py:test_an_error_without_a_line_has_only_the_file_line
+  - tests/ui/test_output.py:test_each_other_part_of_a_message_is_a_note_or_a_help_line
+  - tests/ui/test_output.py:test_an_empty_line_is_between_two_blocks
+  - tests/ui/test_output.py:test_check_on_a_terminal_shows_the_block_and_raw_one_line
+  - tests/ui/test_output.py:test_a_stop_on_a_terminal_shows_the_block_without_the_command
+  - tests/ui/test_output.py:test_a_wrong_argument_on_a_terminal_shows_the_block
+  - tests/ui/test_output.py:test_a_long_line_ends_with_an_ellipsis
+  - tests/ui/test_output.py:test_a_semicolon_in_quotes_does_not_split_the_message
+  - tests/checks/test_check.py:test_a_path_with_a_line_break_stands_in_quotes
 implementation:
-  - src/spezi/view.py
-  - src/spezi/project.py
-  - src/spezi/data.py
+  - src/spezi/ui/view.py
+  - src/spezi/specs/project.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi
@@ -66,4 +66,4 @@ With `--raw`, or when the output is not a terminal, each error and each warning 
 Reason: A person reads the message first and then sees the place and the text of the problem, as in the messages of cargo. A part of its own line tells the person what occurred or what to do.
 A script, the CI and an editor read one line for each problem.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

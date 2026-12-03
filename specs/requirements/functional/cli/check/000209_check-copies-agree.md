@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_finds_a_lock_that_does_not_agree
+  - tests/checks/test_check.py:test_check_finds_a_lock_that_does_not_agree
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
-  - src/spezi/index.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/index.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ scope:
 
 Reason: A copy that does not agree with the lock is not the copy that the project wants.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

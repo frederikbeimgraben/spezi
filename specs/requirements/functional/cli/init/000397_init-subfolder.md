@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_questions.py:test_init_in_a_subfolder_turns_ci_off
-  - tests/test_questions.py:test_init_in_a_subfolder_does_not_offer_ci
+  - tests/ui/test_questions.py:test_init_in_a_subfolder_turns_ci_off
+  - tests/ui/test_questions.py:test_init_in_a_subfolder_does_not_offer_ci
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
 scope:
   - src/spezi/
 ---
@@ -32,4 +32,4 @@ Outside a git repository, these rules do not apply.
 
 Reason: A forge runs only the CI files in the root of the repository. Claude Code reads `.claude` in the folder where it starts, so a project in a folder of a monorepo keeps it.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

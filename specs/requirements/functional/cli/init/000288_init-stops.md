@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_kit.py:test_init_stops_when_the_kit_is_there
-  - tests/test_kit.py:test_init_stops_when_the_folder_is_not_there
+  - tests/setup/test_kit.py:test_init_stops_when_the_kit_is_there
+  - tests/setup/test_kit.py:test_init_stops_when_the_folder_is_not_there
 implementation:
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
   - src/spezi/data/
 scope:
   - src/spezi/
@@ -31,4 +31,4 @@ scope:
 
 Reason: The command never writes over a project that has the kit.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

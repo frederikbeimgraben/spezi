@@ -9,11 +9,11 @@ tests:
   - tests/test_features.py:test_a_switch_on_writes_the_part_again
   - tests/test_features.py:test_update_follows_the_switches
 implementation:
-  - src/spezi/project.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/check.py
+  - src/spezi/specs/project.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
+  - src/spezi/checks/check.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/

@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
-  - tests/test_new.py:test_new_skips_the_numbers_of_the_copies
+  - tests/commands/test_new.py:test_new_writes_a_spec_that_passes_the_check
+  - tests/commands/test_new.py:test_new_skips_the_numbers_of_the_copies
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
   - spezi.toml
 scope:
   - specs/
@@ -22,4 +22,4 @@ A new rule must get the highest number of the branch and of the base branch, plu
 
 Reason: The command `spezi new` gives this number, so that nobody counts by hand.
 
-Test: `tests/test_new.py`.
+Test: `tests/commands/test_new.py`.

@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_lsp.py:test_the_server_checks_the_text_while_it_changes
-  - tests/test_lsp.py:test_a_check_of_the_project_does_not_hold_other_requests
+  - tests/servers/test_lsp.py:test_the_server_checks_the_text_while_it_changes
+  - tests/servers/test_lsp.py:test_a_check_of_the_project_does_not_hold_other_requests
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -28,4 +28,4 @@ A check of the whole project runs in the background. The server answers a hover 
 
 Reason: A person sees an error while typing. A full check runs only when the files change on the disk.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

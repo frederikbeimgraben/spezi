@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_questions.py:test_update_keeps_a_changed_ci_file
-  - tests/test_questions.py:test_update_stops_for_a_changed_ci_file_without_a_terminal
-  - tests/test_questions.py:test_update_keeps_a_changed_template
+  - tests/ui/test_questions.py:test_update_keeps_a_changed_ci_file
+  - tests/ui/test_questions.py:test_update_stops_for_a_changed_ci_file_without_a_terminal
+  - tests/ui/test_questions.py:test_update_keeps_a_changed_template
 implementation:
-  - src/spezi/ask.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/ui/ask.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -34,4 +34,4 @@ The migrations (spec 000081) that the project needs can change a file of the kit
 
 Reason: A change that can break the project needs the answer of a person. A migration changes the files of the kit, and a person did not make that change.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

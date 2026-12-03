@@ -6,20 +6,20 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_install.py:test_install_changes_nothing_on_a_current_project
-  - tests/test_install.py:test_install_restores_a_changed_copy
-  - tests/test_install.py:test_install_writes_missing_kit_files
-  - tests/test_install.py:test_install_keeps_a_changed_template
-  - tests/test_install.py:test_install_loads_a_missing_copy
-  - tests/test_install.py:test_install_adds_the_line_to_gitattributes
-  - tests/test_install.py:test_install_gives_the_kit_itself_its_mcp_entry
-  - tests/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
-  - tests/test_transitive.py:test_remove_changes_only_via_without_a_network
+  - tests/setup/test_install.py:test_install_changes_nothing_on_a_current_project
+  - tests/setup/test_install.py:test_install_restores_a_changed_copy
+  - tests/setup/test_install.py:test_install_writes_missing_kit_files
+  - tests/setup/test_install.py:test_install_keeps_a_changed_template
+  - tests/setup/test_install.py:test_install_loads_a_missing_copy
+  - tests/setup/test_install.py:test_install_adds_the_line_to_gitattributes
+  - tests/setup/test_install.py:test_install_gives_the_kit_itself_its_mcp_entry
+  - tests/setup/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
+  - tests/setup/test_transitive.py:test_remove_changes_only_via_without_a_network
 implementation:
-  - src/spezi/install.py
-  - src/spezi/kit.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -40,4 +40,4 @@ scope:
 
 Reason: One command makes a fresh clone or a changed copy current. It writes each file that is not there and each file that the check needs. Only `spezi update` and `spezi add` change a `ref`, so a version never changes by accident.
 
-Test: `tests/test_install.py`.
+Test: `tests/setup/test_install.py`.

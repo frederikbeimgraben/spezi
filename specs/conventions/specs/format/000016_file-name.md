@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_check.py:test_check_finds_a_spec_name_without_md
-  - tests/test_check.py:test_the_schema_beside_its_spec_has_a_valid_name
+  - tests/checks/test_check.py:test_check_finds_a_spec_name_without_md
+  - tests/checks/test_check.py:test_the_schema_beside_its_spec_has_a_valid_name
 implementation:
-  - src/spezi/check.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/project.py
 scope:
   - specs/
 ---

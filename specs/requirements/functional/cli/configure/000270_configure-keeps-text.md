@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_configure.py:test_configure_keeps_the_comments
-  - tests/test_configure.py:test_configure_keeps_an_inline_features_table
+  - tests/commands/test_configure.py:test_configure_keeps_the_comments
+  - tests/commands/test_configure.py:test_configure_keeps_an_inline_features_table
 implementation:
-  - src/spezi/configure.py
-  - src/spezi/settings.py
+  - src/spezi/commands/configure.py
+  - src/spezi/setup/settings.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -23,4 +23,4 @@ scope:
 
 Reason: The comments of a person stay.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
+  - tests/setup/test_setup_ide.py:test_zed_gets_the_source_of_the_extension
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:
@@ -24,4 +24,4 @@ scope:
 
 Reason: The extension finds the program and the files to serve without a setting of its own.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

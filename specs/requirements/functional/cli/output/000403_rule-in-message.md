@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_check.py:test_a_message_in_a_project_names_the_rule_of_the_kit_copy
-  - tests/test_check.py:test_a_message_in_a_project_names_no_rule_that_the_copy_does_not_have
-  - tests/test_check.py:test_a_ste_warning_in_a_project_names_the_ste_convention
+  - tests/checks/test_check.py:test_a_message_in_a_project_names_the_rule_of_the_kit_copy
+  - tests/checks/test_check.py:test_a_message_in_a_project_names_no_rule_that_the_copy_does_not_have
+  - tests/checks/test_check.py:test_a_ste_warning_in_a_project_names_the_ste_convention
 implementation:
-  - src/spezi/cite.py
-  - src/spezi/check.py
+  - src/spezi/specs/cite.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -33,4 +33,4 @@ In a different project, a warning of the STE check (spec 000093) names a differe
 
 Reason: A person and an agent read the rule of a message in the project where the message shows.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

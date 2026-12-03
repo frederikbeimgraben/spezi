@@ -6,8 +6,8 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:
-  - src/spezi/check.py
-  - src/spezi/sections.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/sections.py
   - spezi.toml
 scope:
   - specs/

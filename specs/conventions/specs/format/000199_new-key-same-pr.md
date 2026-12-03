@@ -9,7 +9,7 @@ implementation:
   - specs/conventions/specs/format/000009_front-matter.md
 scope:
   - specs/
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
 ---
 
 # A new key of the front matter changes the model in the same pull request

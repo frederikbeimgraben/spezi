@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_check.py:test_check_skips_a_nested_git_repository
-  - tests/test_check.py:test_nested_finds_a_file_of_a_submodule
+  - tests/checks/test_check.py:test_check_skips_a_nested_git_repository
+  - tests/checks/test_check.py:test_nested_finds_a_file_of_a_submodule
 implementation:
-  - src/spezi/check.py
-  - src/spezi/lsp.py
+  - src/spezi/checks/check.py
+  - src/spezi/servers/lsp.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ scope:
 
 Reason: The code of a different repository does not follow the rules of the project, and the project cannot change it.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.
