@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_setup_ide.py:test_update_writes_the_folder_again
+  - tests/setup/test_setup_ide.py:test_update_writes_the_folder_again
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:
@@ -29,4 +29,4 @@ scope:
 
 Reason: A person adds the language server to the editor with one command.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_configure.py:test_remove_keeps_the_comments_of_the_other_tables
-  - tests/test_configure.py:test_add_then_remove_gives_the_same_text
+  - tests/commands/test_configure.py:test_remove_keeps_the_comments_of_the_other_tables
+  - tests/commands/test_configure.py:test_add_then_remove_gives_the_same_text
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
-  - src/spezi/settings.py
+  - src/spezi/servers/mcp_server.py
+  - src/spezi/setup/settings.py
 scope:
   - src/spezi/
 ---
@@ -23,4 +23,4 @@ scope:
 
 Reason: The other settings and the comments of a person stay.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

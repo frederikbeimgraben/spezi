@@ -8,8 +8,8 @@ updated: 2026-11-30
 implementation:
   - .github/scripts/migration-demo.sh
 scope:
-  - src/spezi/migrations/
-  - src/spezi/kit.py
+  - src/spezi/setup/migrations/
+  - src/spezi/setup/kit.py
   - .github/
 ---
 

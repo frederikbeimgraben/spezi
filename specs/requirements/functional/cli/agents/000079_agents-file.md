@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_settings.py:test_a_file_without_block_gets_it_at_the_end
+  - tests/setup/test_settings.py:test_a_file_without_block_gets_it_at_the_end
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/migrations/m0003_agents_marker.py
+  - src/spezi/setup/migrations/m0003_agents_marker.py
 scope:
   - src/spezi/
   - AGENTS.md
@@ -30,4 +30,4 @@ When the switch `agents` of `[features]` is on (spec 000084), `spezi install` mu
 
 Reason: An agent finds every rule that applies in the file that it reads first.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

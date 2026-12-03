@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_transitive.py:test_a_conflict_in_the_trial_run_stops_before_run
+  - tests/setup/test_transitive.py:test_a_conflict_in_the_trial_run_stops_before_run
 implementation:
   - src/spezi/cli.py
 scope:
@@ -19,4 +19,4 @@ When the trial run of `spezi add` or `spezi update` (spec 000349) gives two comm
 
 Reason: The summary of the trial run does not show a conflict. Without the stop, `spezi update -r -y` writes the conflict into the project.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

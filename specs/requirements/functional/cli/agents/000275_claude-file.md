@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_settings.py:test_init_writes_agents_and_claude
+  - tests/setup/test_settings.py:test_init_writes_agents_and_claude
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/migrations/m0003_agents_marker.py
+  - src/spezi/setup/migrations/m0003_agents_marker.py
 scope:
   - src/spezi/
   - AGENTS.md
@@ -24,4 +24,4 @@ scope:
 
 Reason: Claude Code reads `AGENTS.md` through the import in `CLAUDE.md`.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

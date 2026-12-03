@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_output.py:test_an_error_of_the_system_gives_one_line
+  - tests/ui/test_output.py:test_an_error_of_the_system_gives_one_line
 implementation:
   - src/spezi/cli.py
 scope:
@@ -19,4 +19,4 @@ A command can stop because the system cannot read or write a file or start a pro
 
 Reason: A person sees which file has the problem, and a script reads the error from stdout.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

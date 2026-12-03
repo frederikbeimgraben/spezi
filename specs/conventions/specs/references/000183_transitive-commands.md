@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:
-  - src/spezi/transitive.py
-  - src/spezi/kit.py
-  - src/spezi/check.py
+  - src/spezi/setup/transitive.py
+  - src/spezi/setup/kit.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
   - spezi.toml

@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/lock.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
+  - src/spezi/setup/lock.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
 scope:
-  - src/spezi/lock.py
+  - src/spezi/setup/lock.py
   - spezi.toml
 ---
 

@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_ste.py:test_ste_counts_a_sentence_over_two_lines_once
-  - tests/test_ste.py:test_ste_keeps_an_abbreviation_in_the_sentence
+  - tests/checks/test_ste.py:test_ste_counts_a_sentence_over_two_lines_once
+  - tests/checks/test_ste.py:test_ste_keeps_an_abbreviation_in_the_sentence
 implementation:
-  - src/spezi/ste.py
-  - src/spezi/check.py
+  - src/spezi/checks/ste.py
+  - src/spezi/checks/check.py
   - src/spezi/data/ste/
 scope:
   - src/spezi/
@@ -23,4 +23,4 @@ For the check of ASD-STE100 (spec 000093), a word must be a part of the text bet
 
 Reason: Each run counts the same words and sentences.
 
-Test: `tests/test_ste.py`.
+Test: `tests/checks/test_ste.py`.

@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_settings.py:test_the_block_keeps_the_text_around_it
-  - tests/test_settings.py:test_a_file_without_block_gets_it_at_the_end
+  - tests/setup/test_settings.py:test_the_block_keeps_the_text_around_it
+  - tests/setup/test_settings.py:test_a_file_without_block_gets_it_at_the_end
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/migrations/m0003_agents_marker.py
+  - src/spezi/setup/migrations/m0003_agents_marker.py
 scope:
   - src/spezi/
   - AGENTS.md
@@ -25,4 +25,4 @@ The block in `AGENTS.md` (spec 000079) must start with the line `<!-- spezi:begi
 
 Reason: The command finds the block again, and a person sees that the command writes it.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

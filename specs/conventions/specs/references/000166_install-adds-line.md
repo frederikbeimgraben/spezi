@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_install.py:test_install_adds_the_line_to_gitattributes
+  - tests/setup/test_install.py:test_install_adds_the_line_to_gitattributes
 implementation:
   - src/spezi/changes.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
-  - src/spezi/install.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/install.py
 scope:
   - specs/
 ---
@@ -22,4 +22,4 @@ scope:
 
 Reason: A project gets the line without work by hand, and its own lines stay.
 
-Test: `tests/test_install.py`.
+Test: `tests/setup/test_install.py`.

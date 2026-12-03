@@ -6,14 +6,14 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_update_replaces_the_copy_and_keeps_include
-  - tests/test_kit.py:test_update_of_the_kit_runs_the_check
-  - tests/test_kit.py:test_update_without_arguments_updates_each_repository
-  - tests/test_kit.py:test_update_reads_a_ref_without_spaces
+  - tests/setup/test_kit.py:test_update_replaces_the_copy_and_keeps_include
+  - tests/setup/test_kit.py:test_update_of_the_kit_runs_the_check
+  - tests/setup/test_kit.py:test_update_without_arguments_updates_each_repository
+  - tests/setup/test_kit.py:test_update_reads_a_ref_without_spaces
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -33,4 +33,4 @@ For each repository, the command must replace the copy with the `specs/` folder 
 
 Reason: `spezi.toml` keeps the version that the project wants, and one command takes the newest commit of each version (spec 000048).
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

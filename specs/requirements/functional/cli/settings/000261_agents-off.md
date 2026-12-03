@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_settings.py:test_check_skips_the_block_with_agents_off
+  - tests/setup/test_settings.py:test_check_skips_the_block_with_agents_off
 implementation:
-  - src/spezi/project.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
-  - src/spezi/check.py
+  - src/spezi/specs/project.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
+  - src/spezi/checks/check.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/
@@ -25,4 +25,4 @@ When the switch `agents` is off (spec 000084), `spezi check` must not check the 
 
 Reason: Without the part, the project has no block.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

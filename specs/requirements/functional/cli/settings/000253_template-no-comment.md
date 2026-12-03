@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_settings.py:test_init_writes_the_settings_without_comments
+  - tests/setup/test_settings.py:test_init_writes_the_settings_without_comments
 implementation:
   - src/spezi/data/spezi.toml
 scope:
@@ -20,4 +20,4 @@ The template `src/spezi/data/spezi.toml` must hold each key with its default and
 
 Reason: The table of the settings (spec 000078) explains each key. A comment in each project gets old.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

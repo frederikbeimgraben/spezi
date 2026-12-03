@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
 ---

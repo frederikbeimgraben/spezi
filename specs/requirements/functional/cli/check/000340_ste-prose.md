@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_ste.py:test_ste_reads_only_the_prose
-  - tests/test_ste.py:test_ste_reads_each_list_item_and_cell_alone
+  - tests/checks/test_ste.py:test_ste_reads_only_the_prose
+  - tests/checks/test_ste.py:test_ste_reads_each_list_item_and_cell_alone
 implementation:
-  - src/spezi/ste.py
-  - src/spezi/check.py
+  - src/spezi/checks/ste.py
+  - src/spezi/checks/check.py
   - src/spezi/data/ste/
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ The check of ASD-STE100 (spec 000093) must read only the prose of the body: para
 
 Reason: Code and names do not follow the rules of a language.
 
-Test: `tests/test_ste.py`.
+Test: `tests/checks/test_ste.py`.

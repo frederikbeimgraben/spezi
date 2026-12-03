@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_check.py:test_check_without_git_reads_all_markdown_files
+  - tests/checks/test_check.py:test_check_without_git_reads_all_markdown_files
 implementation:
-  - src/spezi/refs.py
+  - src/spezi/specs/refs.py
   - src/spezi/cli.py
 scope:
   - src/spezi
@@ -25,4 +25,4 @@ The note is no warning, and the summary line does not count it (spec 000214).
 Reason: A check that finds no Markdown file shows 0 errors, and a wrong reference stays hidden.
 A computer can be without git after an installation with pip. Only the Nix package brings git.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

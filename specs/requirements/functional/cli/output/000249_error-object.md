@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_json.py:test_check_gives_errors_as_objects
+  - tests/ui/test_json.py:test_check_gives_errors_as_objects
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -21,4 +21,4 @@ These are `file`, `line` (a whole number from 1), `message` and `rule` (the name
 
 Reason: A script reads each finding in the same way.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

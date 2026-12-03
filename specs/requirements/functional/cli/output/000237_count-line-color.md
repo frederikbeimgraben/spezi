@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_output.py:test_the_count_line_has_the_color_of_the_result
+  - tests/ui/test_output.py:test_the_count_line_has_the_color_of_the_result
 implementation:
   - src/spezi/cli.py
-  - src/spezi/view.py
+  - src/spezi/ui/view.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ On a terminal, the count line of `spezi check` (spec 000214) must be green witho
 
 Reason: A person sees the result without reading the numbers.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

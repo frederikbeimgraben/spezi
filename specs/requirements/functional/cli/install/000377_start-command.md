@@ -6,18 +6,18 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_install.py:test_start_command_is_spezi_for_the_program_on_path
-  - tests/test_install.py:test_start_command_is_nix_run_for_a_program_in_the_store
-  - tests/test_install.py:test_start_command_skips_the_store_on_path
-  - tests/test_install.py:test_start_command_is_the_path_of_a_different_program
-  - tests/test_install.py:test_start_command_is_the_path_of_a_program_with_a_different_name
-  - tests/test_install.py:test_start_command_is_spezi_for_a_module_of_python
-  - tests/test_install.py:test_start_command_is_spezi_for_a_binary_on_path
-  - tests/test_install.py:test_start_command_is_the_path_of_a_binary_with_a_release_name_on_path
+  - tests/setup/test_install.py:test_start_command_is_spezi_for_the_program_on_path
+  - tests/setup/test_install.py:test_start_command_is_nix_run_for_a_program_in_the_store
+  - tests/setup/test_install.py:test_start_command_skips_the_store_on_path
+  - tests/setup/test_install.py:test_start_command_is_the_path_of_a_different_program
+  - tests/setup/test_install.py:test_start_command_is_the_path_of_a_program_with_a_different_name
+  - tests/setup/test_install.py:test_start_command_is_spezi_for_a_module_of_python
+  - tests/setup/test_install.py:test_start_command_is_spezi_for_a_binary_on_path
+  - tests/setup/test_install.py:test_start_command_is_the_path_of_a_binary_with_a_release_name_on_path
 implementation:
-  - src/spezi/ide.py
-  - src/spezi/kit.py
-  - src/spezi/start.py
+  - src/spezi/setup/ide.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/start.py
 scope:
   - src/spezi/
 ---
@@ -41,4 +41,4 @@ The words `mcp` or `lsp` follow the command. In the kit itself, the entry in `.m
 
 Reason: The program runs on each common Linux distribution, also without Nix. A path below `/nix/store/` can go away after a garbage collection.
 
-Test: `tests/test_install.py`.
+Test: `tests/setup/test_install.py`.

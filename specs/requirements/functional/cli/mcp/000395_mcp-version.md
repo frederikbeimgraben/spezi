@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_mcp.py:test_the_server_gives_the_version_of_the_package
+  - tests/servers/test_mcp.py:test_the_server_gives_the_version_of_the_package
 implementation:
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -19,4 +19,4 @@ The MCP server (spec 000074) must give the version of the package in `serverInfo
 
 Reason: A client shows which version of spezi it uses.
 
-Test: `tests/test_mcp.py`.
+Test: `tests/servers/test_mcp.py`.

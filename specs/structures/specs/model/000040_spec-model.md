@@ -7,19 +7,19 @@ owner: frederikbeimgraben
 updated: 2026-11-29
 diagram: class
 implementation:
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
   - specs/.templates/TEMPLATE.md
   - specs/.templates/TEMPLATE-protocol.md
   - specs/conventions/specs/format/000010_status.md
   - specs/conventions/specs/layout/000004_tree.md
 scope:
   - specs/
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
 ---
 
 # A spec has a front matter, a body and links to other specs
 
-The class `Spec` in `src/spezi/project.py` and the keys of the templates must agree with this diagram.
+The class `Spec` in `src/spezi/specs/project.py` and the keys of the templates must agree with this diagram.
 
 ## Diagram
 
@@ -77,7 +77,7 @@ classDiagram
 
 | Element | Path | Meaning |
 | --- | --- | --- |
-| `Spec` | src/spezi/project.py | One spec file with its number, its full rule ID and its Markdown body. |
+| `Spec` | src/spezi/specs/project.py | One spec file with its number, its full rule ID and its Markdown body. |
 | `FrontMatter` | specs/.templates/TEMPLATE.md | The YAML block at the start of a spec file (spec 000009). |
 | `Status` | specs/conventions/specs/format/000010_status.md | The approval state of a spec (spec 000010). |
 | `Kind` | specs/conventions/specs/layout/000004_tree.md | The type of a spec, given by its kind folder (spec 000004). |

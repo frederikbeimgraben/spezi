@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_check.py:test_check_reads_each_item_of_a_list
-  - tests/test_spec_references.py:test_a_list_gives_each_item
+  - tests/checks/test_check.py:test_check_reads_each_item_of_a_list
+  - tests/specs/test_spec_references.py:test_a_list_gives_each_item
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
   - spezi.toml
 scope:
   - specs/

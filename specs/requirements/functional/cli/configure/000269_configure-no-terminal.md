@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_configure.py:test_configure_needs_a_terminal_or_a_key
+  - tests/commands/test_configure.py:test_configure_needs_a_terminal_or_a_key
 implementation:
-  - src/spezi/configure.py
-  - src/spezi/settings.py
+  - src/spezi/commands/configure.py
+  - src/spezi/setup/settings.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ Without a terminal, or with `-y`, `spezi configure` must stop with an error when
 
 Reason: The menu needs a person at a terminal.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

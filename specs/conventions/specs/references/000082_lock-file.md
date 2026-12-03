@@ -6,15 +6,15 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_the_lock_keeps_via_and_no_ref
-  - tests/test_transitive.py:test_the_lock_escapes_a_quote_in_a_ref
-  - tests/test_transitive.py:test_check_names_a_lock_that_is_no_toml
+  - tests/setup/test_transitive.py:test_the_lock_keeps_via_and_no_ref
+  - tests/setup/test_transitive.py:test_the_lock_escapes_a_quote_in_a_ref
+  - tests/setup/test_transitive.py:test_check_names_a_lock_that_is_no_toml
 implementation:
-  - src/spezi/lock.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
+  - src/spezi/setup/lock.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
 scope:
-  - src/spezi/lock.py
+  - src/spezi/setup/lock.py
   - spezi.toml
 ---
 
@@ -40,4 +40,4 @@ hash = "sha256-<base64>"
 
 Reason: `spezi.toml` tells which version a project wants, and `spezi.lock` tells which commit it has. `spezi install` can then load a copy without a network when the copy agrees with `spezi.lock`.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

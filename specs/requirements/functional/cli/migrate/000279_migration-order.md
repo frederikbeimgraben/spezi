@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/migrations/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
+  - tests/setup/migrations/test_migrations.py:test_update_of_the_kit_runs_no_migration_that_the_kit_holds
 implementation:
-  - src/spezi/migrations/
-  - src/spezi/kit.py
+  - src/spezi/setup/migrations/
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
 scope:
   - src/spezi/
 ---
@@ -29,4 +29,4 @@ A kit ref holds a migration (spec 000081) when its commit is the commit of the m
 
 Reason: Each project and each copy gets each migration one time.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

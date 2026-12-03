@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_configure.py:test_the_menu_asks_no_checklist_without_choices
+  - tests/commands/test_configure.py:test_the_menu_asks_no_checklist_without_choices
 implementation:
-  - src/spezi/configure.py
+  - src/spezi/commands/configure.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ The menu must show `<question>: nothing to choose; the value stays` and keep the
 
 Reason: A checklist without choices stops the program with an error. A project without a folder of code has no choices for `code_dirs`.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

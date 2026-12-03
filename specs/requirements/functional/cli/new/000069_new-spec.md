@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
+  - tests/commands/test_new.py:test_new_writes_a_spec_that_passes_the_check
 implementation:
-  - src/spezi/new.py
+  - src/spezi/commands/new.py
 scope:
   - src/spezi/
 ---
@@ -19,4 +19,4 @@ scope:
 
 Reason: A new spec starts correct (spec 000008).
 
-Test: `tests/test_new.py`.
+Test: `tests/commands/test_new.py`.

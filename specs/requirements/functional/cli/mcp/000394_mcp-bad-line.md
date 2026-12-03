@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_mcp.py:test_a_line_that_is_not_a_message_gets_an_error
+  - tests/servers/test_mcp.py:test_a_line_that_is_not_a_message_gets_an_error
 implementation:
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -26,4 +26,4 @@ Then the server reads the next line.
 
 Reason: JSON-RPC 2.0 gives these errors. Without an answer, the client waits for ever.
 
-Test: `tests/test_mcp.py`.
+Test: `tests/servers/test_mcp.py`.

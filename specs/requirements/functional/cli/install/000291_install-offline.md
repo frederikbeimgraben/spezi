@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_install.py:test_install_of_a_current_project_needs_no_network
-  - tests/test_install.py:test_a_program_without_the_kit_files_installs_without_network
+  - tests/setup/test_install.py:test_install_of_a_current_project_needs_no_network
+  - tests/setup/test_install.py:test_a_program_without_the_kit_files_installs_without_network
 implementation:
-  - src/spezi/install.py
-  - src/spezi/kit.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -27,4 +27,4 @@ scope:
 
 Reason: A fresh clone of a current project installs without network access.
 
-Test: `tests/test_install.py`.
+Test: `tests/setup/test_install.py`.

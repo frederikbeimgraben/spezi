@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_lsp.py:test_the_server_shows_the_errors_of_the_project
-  - tests/test_ste.py:test_lsp_shows_a_warning_with_the_severity_warning
+  - tests/servers/test_lsp.py:test_the_server_shows_the_errors_of_the_project
+  - tests/checks/test_ste.py:test_lsp_shows_a_warning_with_the_severity_warning
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ The language server (spec 000088) must show each error of `spezi check` (spec 00
 
 Reason: The editor shows the errors and the warnings with their own color.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

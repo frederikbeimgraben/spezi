@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_update_stops_for_an_unknown_repository
+  - tests/setup/test_kit.py:test_update_stops_for_an_unknown_repository
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ It then changes no file of the repository with the error.
 
 Reason: A broken version never replaces a copy.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

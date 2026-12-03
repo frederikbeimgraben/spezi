@@ -6,16 +6,16 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_ste.py:test_ste_finds_a_long_sentence
-  - tests/test_ste.py:test_ste_warns_on_passive_voice
-  - tests/test_ste.py:test_ste_warns_on_two_verbs_of_one_group
-  - tests/test_ste.py:test_ste_warns_on_two_instructions
-  - tests/test_ste.py:test_ste_warns_on_an_ing_word_after_an_article
-  - tests/test_ste.py:test_check_gives_the_warnings_as_json
-  - tests/test_ste.py:test_lsp_shows_a_warning_with_the_severity_warning
+  - tests/checks/test_ste.py:test_ste_finds_a_long_sentence
+  - tests/checks/test_ste.py:test_ste_warns_on_passive_voice
+  - tests/checks/test_ste.py:test_ste_warns_on_two_verbs_of_one_group
+  - tests/checks/test_ste.py:test_ste_warns_on_two_instructions
+  - tests/checks/test_ste.py:test_ste_warns_on_an_ing_word_after_an_article
+  - tests/checks/test_ste.py:test_check_gives_the_warnings_as_json
+  - tests/checks/test_ste.py:test_lsp_shows_a_warning_with_the_severity_warning
 implementation:
-  - src/spezi/ste.py
-  - src/spezi/check.py
+  - src/spezi/checks/ste.py
+  - src/spezi/checks/check.py
   - src/spezi/data/ste/
 scope:
   - src/spezi/
@@ -35,4 +35,4 @@ scope:
 
 Reason: A program finds only possible problems of ASD-STE100. A person reads a warning and decides.
 
-Test: `tests/test_ste.py`.
+Test: `tests/checks/test_ste.py`.

@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_lsp.py:test_the_hover_shows_the_rule
+  - tests/servers/test_lsp.py:test_the_hover_shows_the_rule
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -21,4 +21,4 @@ On a reference (spec 000325), the language server must give a hover. The hover s
 
 Reason: The editor shows the text of a rule without a change of file.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_update_of_the_kit_runs_the_check
+  - tests/setup/test_kit.py:test_update_of_the_kit_runs_the_check
 implementation:
-  - src/spezi/install.py
-  - src/spezi/kit.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ scope:
 
 Reason: Each command leaves the project in the state of its settings. New rules can show errors, and the index shows the new rules.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

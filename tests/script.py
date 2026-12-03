@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
-from spezi.ask import Check
+from spezi.ui.ask import Check
 
 PROPOSAL = object()
 

@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/migrations/test_migrations.py:test_migration_6_removes_the_comments_of_the_template
+  - tests/setup/migrations/test_migrations.py:test_migration_6_removes_the_comments_of_the_template
 implementation:
-  - src/spezi/migrations/
+  - src/spezi/setup/migrations/
 scope:
   - src/spezi/
   - spezi.toml
@@ -20,4 +20,4 @@ A migration (spec 000081) must remove each line of `spezi.toml` that is a commen
 
 Reason: The comments of the old template get old. The comments of a person stay.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
+  - tests/setup/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
 implementation:
-  - src/spezi/transitive.py
-  - src/spezi/kit.py
-  - src/spezi/check.py
+  - src/spezi/setup/transitive.py
+  - src/spezi/setup/kit.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
   - spezi.toml
@@ -30,4 +30,4 @@ transitive = ["github.com/example/other"]
 
 Reason: A rule of an upstream can refer to a rule of its own upstream. The copy of that upstream makes the reference readable without a network.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

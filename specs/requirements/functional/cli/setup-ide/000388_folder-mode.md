@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_setup_ide.py:test_the_folder_has_the_mode_of_a_new_folder
-  - tests/test_setup_ide.py:test_a_read_only_source_gives_files_that_can_change
+  - tests/setup/test_setup_ide.py:test_the_folder_has_the_mode_of_a_new_folder
+  - tests/setup/test_setup_ide.py:test_a_read_only_source_gives_files_that_can_change
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
 scope:
   - src/spezi
 ---
@@ -20,4 +20,4 @@ scope:
 
 Reason: A temporary folder has the mode 0700. With this mode, a different user of the computer or of a container cannot read the folder.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

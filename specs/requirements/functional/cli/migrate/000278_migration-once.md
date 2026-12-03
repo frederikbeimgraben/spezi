@@ -6,14 +6,14 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/migrations/test_migrations.py:test_a_migration_changes_nothing_twice
-  - tests/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_number_of_no_rule
-  - tests/migrations/test_migrations.py:test_migration_5_keeps_a_changed_ci_file
+  - tests/setup/migrations/test_migrations.py:test_a_migration_changes_nothing_twice
+  - tests/setup/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_number_of_no_rule
+  - tests/setup/migrations/test_migrations.py:test_migration_5_keeps_a_changed_ci_file
 implementation:
-  - src/spezi/migrations/
-  - src/spezi/kit.py
+  - src/spezi/setup/migrations/
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
 scope:
   - src/spezi/
 ---
@@ -24,4 +24,4 @@ A migration (spec 000081) must change only what it finds in the old format.
 
 Reason: A second run then changes nothing.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

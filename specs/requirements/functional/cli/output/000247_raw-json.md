@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_json.py:test_raw_and_json_exclude_each_other
+  - tests/ui/test_json.py:test_raw_and_json_exclude_each_other
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ A command with both `--json` and `--raw` (spec 000238) must stop with an error.
 
 Reason: The two options ask for two different outputs.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

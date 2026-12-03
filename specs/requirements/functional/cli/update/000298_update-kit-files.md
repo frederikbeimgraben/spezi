@@ -6,16 +6,16 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_install.py:test_update_keeps_the_other_keys_of_the_mcp_entry
-  - tests/test_questions.py:test_update_keeps_a_changed_template
-  - tests/test_install.py:test_update_sets_the_commit_of_a_nix_run_entry
-  - tests/test_install.py:test_update_keeps_a_different_mcp_entry
-  - tests/test_kit.py:test_update_of_the_kit_without_a_new_commit_changes_no_skill
-  - tests/test_questions.py:test_update_takes_a_skill_of_the_old_kit_as_unchanged
+  - tests/setup/test_install.py:test_update_keeps_the_other_keys_of_the_mcp_entry
+  - tests/ui/test_questions.py:test_update_keeps_a_changed_template
+  - tests/setup/test_install.py:test_update_sets_the_commit_of_a_nix_run_entry
+  - tests/setup/test_install.py:test_update_keeps_a_different_mcp_entry
+  - tests/setup/test_kit.py:test_update_of_the_kit_without_a_new_commit_changes_no_skill
+  - tests/ui/test_questions.py:test_update_takes_a_skill_of_the_old_kit_as_unchanged
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ When the entry `spezi` in `.mcp.json` is `nix run github:frederikbeimgraben/spez
 
 Reason: The project gets the new templates and skills with the new rules.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

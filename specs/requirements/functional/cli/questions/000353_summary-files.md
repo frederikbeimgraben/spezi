@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
+  - tests/ui/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
 implementation:
-  - src/spezi/review.py
-  - src/spezi/trial.py
+  - src/spezi/setup/review.py
+  - src/spezi/setup/trial.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ Each file has one line `<A|M|D> <path>`, sorted by path. `<path>` starts at the 
 
 Reason: The kit files and `spezi.lock` can change also without a rule change.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

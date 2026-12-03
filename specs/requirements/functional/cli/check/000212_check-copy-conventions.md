@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_runs_no_convention_check_on_a_copy
+  - tests/checks/test_check.py:test_check_runs_no_convention_check_on_a_copy
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
-  - src/spezi/index.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/index.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ scope:
 
 Reason: The repository of a copy checks its own rules. The project cannot fix them.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
-  - tests/test_questions.py:test_add_shows_the_new_repository
+  - tests/ui/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
+  - tests/ui/test_questions.py:test_add_shows_the_new_repository
 implementation:
-  - src/spezi/review.py
+  - src/spezi/setup/review.py
 scope:
   - src/spezi/
 ---
@@ -33,4 +33,4 @@ Below the first line of a changed repository, each new, changed and removed rule
 
 Reason: The person sees which repository changes, also a transitive upstream.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

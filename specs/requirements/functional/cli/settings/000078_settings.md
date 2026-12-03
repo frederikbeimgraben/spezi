@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_configure.py:test_a_file_type_without_a_dot_stops_each_command
-  - tests/test_settings.py:test_a_bad_setting_stops_each_command
-  - tests/test_settings.py:test_init_writes_the_settings_without_comments
-  - tests/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
-  - tests/test_settings.py:test_a_missing_forge_is_no_forge
+  - tests/commands/test_configure.py:test_a_file_type_without_a_dot_stops_each_command
+  - tests/setup/test_settings.py:test_a_bad_setting_stops_each_command
+  - tests/setup/test_settings.py:test_init_writes_the_settings_without_comments
+  - tests/setup/test_settings.py:test_an_unknown_key_of_a_copy_stops_each_command
+  - tests/setup/test_settings.py:test_a_missing_forge_is_no_forge
 implementation:
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/
@@ -38,4 +38,4 @@ scope:
 
 Reason: One table tells every key.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

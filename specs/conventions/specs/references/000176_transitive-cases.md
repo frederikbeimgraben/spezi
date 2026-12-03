@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_the_project_itself_gets_no_copy
+  - tests/setup/test_transitive.py:test_the_project_itself_gets_no_copy
 implementation:
-  - src/spezi/transitive.py
-  - src/spezi/kit.py
-  - src/spezi/check.py
+  - src/spezi/setup/transitive.py
+  - src/spezi/setup/kit.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
   - spezi.toml

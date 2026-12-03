@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
-  - tests/test_transitive.py:test_add_without_recursive_copies_no_transitive_upstream
-  - tests/test_transitive.py:test_add_with_recursive_gives_no_hint_for_transitive_upstreams
+  - tests/setup/test_transitive.py:test_add_with_recursive_copies_the_transitive_upstream
+  - tests/setup/test_transitive.py:test_add_without_recursive_copies_no_transitive_upstream
+  - tests/setup/test_transitive.py:test_add_with_recursive_gives_no_hint_for_transitive_upstreams
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -29,4 +29,4 @@ When `spezi add` asks no question about the transitive upstreams (with `-y` or w
 
 Reason: With `-r`, a script copies the rules that the rules of `<repo>` refer to, without a question. Without `-r`, the hint tells the person which rules are missing and how to get them.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

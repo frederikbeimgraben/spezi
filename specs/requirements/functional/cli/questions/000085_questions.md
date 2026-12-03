@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_questions.py:test_init_writes_the_answers
-  - tests/test_questions.py:test_add_asks_for_the_folders
+  - tests/ui/test_questions.py:test_init_writes_the_answers
+  - tests/ui/test_questions.py:test_add_asks_for_the_folders
 implementation:
-  - src/spezi/ask.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/ui/ask.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -23,4 +23,4 @@ When stdin and stdout are a terminal, `spezi init`, `spezi add` and `spezi updat
 
 Reason: A person sees and chooses each setting and each version before a command changes the project.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.

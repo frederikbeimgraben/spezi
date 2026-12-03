@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/migrations/test_migrations.py:test_migration_5_renames_the_kit_in_a_copy
+  - tests/setup/migrations/test_migrations.py:test_migration_5_renames_the_kit_in_a_copy
 implementation:
   - src/spezi/changes.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
-  - src/spezi/install.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/install.py
 scope:
   - specs/
 ---
@@ -22,4 +22,4 @@ When the repository uses an older kit, the copy (spec 000048) must hold its rule
 
 Reason: The check of the project reads every rule in the current format.
 
-Test: `tests/migrations/test_migrations.py`.
+Test: `tests/setup/migrations/test_migrations.py`.

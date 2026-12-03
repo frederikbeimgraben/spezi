@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_new.py:test_new_skips_the_numbers_of_the_copies
-  - tests/test_new.py:test_new_skips_the_number_of_a_file_that_is_no_valid_spec
+  - tests/commands/test_new.py:test_new_skips_the_numbers_of_the_copies
+  - tests/commands/test_new.py:test_new_skips_the_number_of_a_file_that_is_no_valid_spec
 implementation:
-  - src/spezi/new.py
+  - src/spezi/commands/new.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ scope:
 
 Reason: Two branches then get different numbers in most cases (spec 000122).
 
-Test: `tests/test_new.py`.
+Test: `tests/commands/test_new.py`.

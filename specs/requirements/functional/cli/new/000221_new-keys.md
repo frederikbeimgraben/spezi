@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_new.py:test_new_writes_a_spec_that_passes_the_check
-  - tests/test_new.py:test_new_quotes_a_title_that_yaml_reads_differently
+  - tests/commands/test_new.py:test_new_writes_a_spec_that_passes_the_check
+  - tests/commands/test_new.py:test_new_quotes_a_title_that_yaml_reads_differently
 implementation:
-  - src/spezi/new.py
+  - src/spezi/commands/new.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ scope:
 
 Reason: The new spec passes the check of the front matter (spec 000009).
 
-Test: `tests/test_new.py`.
+Test: `tests/commands/test_new.py`.

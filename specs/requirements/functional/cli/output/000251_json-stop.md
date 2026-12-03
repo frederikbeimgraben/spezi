@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_json.py:test_a_stop_gives_an_error_object
+  - tests/ui/test_json.py:test_a_stop_gives_an_error_object
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ When a command with `--json` stops with an error, also for a wrong argument, it 
 
 Reason: A script reads stdout only and still gets the error.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.
