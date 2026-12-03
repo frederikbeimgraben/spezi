@@ -2,7 +2,7 @@
 id: "000415"
 title: The glossary diagram is one Mermaid flowchart
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
