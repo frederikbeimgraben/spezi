@@ -2,9 +2,9 @@
 id: "000188"
 title: The diagram holds no styles
 kind: convention
-status: approved
+status: draft
 owner: frederikbeimgraben
-updated: 2026-11-28
+updated: 2026-12-03
 implementation:
   - src/spezi/check.py
   - src/spezi/sections.py
@@ -14,7 +14,7 @@ scope:
 
 # The diagram holds no styles
 
-The Mermaid block (spec 000034) must not hold styles, colors or click actions: no `style`, `classDef`, `linkStyle`, `click`, `cssClass` or `:::`.
+The Mermaid block (spec 000034) must not hold styles, colors or click actions: no `style`, `classDef`, `linkStyle`, `click`, `cssClass` or `:::`. This also applies to the Mermaid block of a glossary spec (spec 000415).
 
 Reason: Styles make the diagram unclear in dark and high contrast modes.
 

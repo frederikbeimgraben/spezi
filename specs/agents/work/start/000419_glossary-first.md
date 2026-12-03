@@ -1,0 +1,19 @@
+---
+id: "000419"
+title: An agent writes the glossary first in a new project
+kind: agent
+status: draft
+owner: frederikbeimgraben
+updated: 2026-12-03
+implementation: null
+scope:
+  - .
+---
+
+# An agent writes the glossary first in a new project
+
+When the owner asks an agent to build a new project with Spezi, the agent must first write the glossary. It must write one term spec for each special word of the request. A special word has a special meaning in the project, and more than one spec or code name will use it. Then it must write one glossary spec that lists these terms. After this, the agent writes the other specs and the code.
+
+Reason: Each later spec and each code name then uses the same word for the same meaning.
+
+Test: Review: the first specs of a new project are the term specs and the glossary spec.

@@ -16,12 +16,12 @@ specs/
   structures/
     specs/  lifecycle, model
   conventions/
-    specs/  content, decisions, format, layout, protocols, references, structures
+    specs/  content, decisions, format, glossaries, layout, protocols, references, structures, terms
   workflow/
     kit/    migrations, release, tests
     specs/  process
   agents/
-    work/  approval, questions
+    work/  approval, questions, start
   decisions/
     cli/  devshell
   .upstream/
@@ -38,6 +38,7 @@ specs/
 | [000043](agents/work/questions/000043_ask-each-detail.md) | An agent asks the user about each open detail | approved |
 | [000044](agents/work/questions/000044_follow-the-spec.md) | To follow a spec is not an assumption | approved |
 | [000345](agents/work/questions/000345_one-detail-per-question.md) | An agent asks about one detail in one question | approved |
+| [000419](agents/work/start/000419_glossary-first.md) | An agent writes the glossary first in a new project | draft |
 | [000018](conventions/specs/content/000018_only-the-rule.md) | A spec contains only the rule | approved |
 | [000019](conventions/specs/content/000019_one-thing.md) | One rule controls one thing | approved |
 | [000020](conventions/specs/content/000020_examinable.md) | A rule can be examined | approved |
@@ -62,11 +63,11 @@ specs/
 | [000346](conventions/specs/content/000346_measurable-words.md) | A rule gives a value for a quality word | approved |
 | [000042](conventions/specs/decisions/000042_whole-decision.md) | A decision spec has fixed sections | approved |
 | [000109](conventions/specs/decisions/000109_one-decision.md) | A decision spec records one decision | approved |
-| [000008](conventions/specs/format/000008_copy-the-template.md) | A new spec starts as a copy of the template | approved |
-| [000009](conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | approved |
+| [000008](conventions/specs/format/000008_copy-the-template.md) | A new spec starts as a copy of the template | draft |
+| [000009](conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | draft |
 | [000010](conventions/specs/format/000010_status.md) | The status shows the approval | approved |
 | [000011](conventions/specs/format/000011_one-rule-per-file.md) | One file holds one rule | approved |
-| [000012](conventions/specs/format/000012_rule-id.md) | The rule ID has kind, path and number | approved |
+| [000012](conventions/specs/format/000012_rule-id.md) | The rule ID has kind, path and number | draft |
 | [000013](conventions/specs/format/000013_unique-number.md) | The number is the identity of a rule | approved |
 | [000014](conventions/specs/format/000014_moved-rule.md) | A moved rule keeps its number | approved |
 | [000015](conventions/specs/format/000015_labels.md) | Labels in a rule are fixed | approved |
@@ -82,7 +83,7 @@ specs/
 | [000117](conventions/specs/format/000117_replaced-is-named.md) | A replaced rule is in replaces of a rule in force | approved |
 | [000118](conventions/specs/format/000118_replaced-by-list.md) | replaced_by lists each rule that replaces the rule | approved |
 | [000119](conventions/specs/format/000119_body-order.md) | The body has the title, the rule text and the labels | approved |
-| [000120](conventions/specs/format/000120_no-other-headings.md) | A spec uses no other headings | approved |
+| [000120](conventions/specs/format/000120_no-other-headings.md) | A spec uses no other headings | draft |
 | [000121](conventions/specs/format/000121_id-from-path.md) | The file does not hold the rule ID | approved |
 | [000122](conventions/specs/format/000122_next-number.md) | A new rule gets the highest number plus one | approved |
 | [000123](conventions/specs/format/000123_renumber-on-conflict.md) | The later pull request gives its specs new numbers | approved |
@@ -97,12 +98,17 @@ specs/
 | [000200](conventions/specs/format/000200_no-way-back.md) | A replaced or removed spec stays out of force | approved |
 | [000201](conventions/specs/format/000201_comeback-new-spec.md) | A rule that comes back gets a new spec | approved |
 | [000405](conventions/specs/format/000405_no-break-in-sentence.md) | A sentence in Markdown has no line break | approved |
-| [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | approved |
+| [000414](conventions/specs/glossaries/000414_whole-glossary.md) | A glossary spec has fixed sections | draft |
+| [000415](conventions/specs/glossaries/000415_glossary-flowchart.md) | The glossary diagram is one Mermaid flowchart | draft |
+| [000416](conventions/specs/glossaries/000416_arrow-label.md) | Each arrow of the glossary diagram has a label | draft |
+| [000417](conventions/specs/glossaries/000417_terms-table.md) | The terms table names term specs with their titles | draft |
+| [000418](conventions/specs/glossaries/000418_node-for-each-row.md) | Each node of the glossary diagram has a row | draft |
+| [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | draft |
 | [000005](conventions/specs/layout/000005_folder-names.md) | Folder names are lower case kebab case | approved |
 | [000006](conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |
-| [000007](conventions/specs/layout/000007_index.md) | The index lists every rule | approved |
+| [000007](conventions/specs/layout/000007_index.md) | The index lists every rule | draft |
 | [000051](conventions/specs/layout/000051_project-rules-only.md) | specs/ holds the rules of the project and the files of the kit | approved |
-| [000131](conventions/specs/layout/000131_kind-order.md) | A rule goes to the first kind that applies | approved |
+| [000131](conventions/specs/layout/000131_kind-order.md) | A rule goes to the first kind that applies | draft |
 | [000132](conventions/specs/layout/000132_area-topic.md) | Below the kind folder are the area and the topic | approved |
 | [000133](conventions/specs/layout/000133_topic-folder.md) | A rule is in the topic folder that it controls | approved |
 | [000134](conventions/specs/layout/000134_owning-area.md) | A rule for two areas is in the area that owns the code | approved |
@@ -171,14 +177,14 @@ specs/
 | [000034](conventions/specs/structures/000034_mermaid-diagram.md) | The diagram is one Mermaid block of a fixed type | approved |
 | [000035](conventions/specs/structures/000035_elements-table.md) | Each element of the diagram has a row in the element table | approved |
 | [000036](conventions/specs/structures/000036_element-path.md) | An element names the code that holds it | approved |
-| [000037](conventions/specs/structures/000037_diagram-size.md) | A diagram has at most 25 elements | approved |
+| [000037](conventions/specs/structures/000037_diagram-size.md) | A diagram has at most 25 elements | draft |
 | [000038](conventions/specs/structures/000038_diagram-follows-code.md) | A change of the structure changes the diagram | approved |
 | [000039](conventions/specs/structures/000039_structures-key.md) | A rule names the structures that it uses | approved |
 | [000184](conventions/specs/structures/000184_one-structure.md) | A structure spec shows one structure | approved |
 | [000185](conventions/specs/structures/000185_structure-in-one-spec.md) | One structure is in one structure spec | approved |
 | [000186](conventions/specs/structures/000186_binding-property.md) | A structure spec names the property that binds the code | approved |
 | [000187](conventions/specs/structures/000187_diagram-type.md) | The first line of the diagram names its type | approved |
-| [000188](conventions/specs/structures/000188_no-styles.md) | The diagram holds no styles | approved |
+| [000188](conventions/specs/structures/000188_no-styles.md) | The diagram holds no styles | draft |
 | [000189](conventions/specs/structures/000189_row-name.md) | A row names one element with its name in the diagram | approved |
 | [000190](conventions/specs/structures/000190_row-for-each-element.md) | Each element of the diagram has a row | approved |
 | [000191](conventions/specs/structures/000191_meaning-sentence.md) | Meaning tells in one sentence what the element is | approved |
@@ -189,6 +195,11 @@ specs/
 | [000196](conventions/specs/structures/000196_planned-structure.md) | A planned structure is a draft without implementation | approved |
 | [000197](conventions/specs/structures/000197_no-empty-structures.md) | A spec without a structure has no key structures | approved |
 | [000198](conventions/specs/structures/000198_structures-in-force.md) | Each entry of structures is in force | approved |
+| [000409](conventions/specs/terms/000409_whole-term.md) | A term spec has fixed sections | draft |
+| [000410](conventions/specs/terms/000410_one-term.md) | A term spec defines one word of the project | draft |
+| [000411](conventions/specs/terms/000411_synonyms-list.md) | The synonyms are a list with one word in each item | draft |
+| [000412](conventions/specs/terms/000412_term-in-glossary.md) | Each term is in a glossary | draft |
+| [000413](conventions/specs/terms/000413_synonym-warning.md) | A synonym in a spec gives a warning | draft |
 | [000369](decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
 | [000068](requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [000303](requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |
