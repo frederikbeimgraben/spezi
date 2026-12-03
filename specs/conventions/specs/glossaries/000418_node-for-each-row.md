@@ -2,7 +2,7 @@
 id: "000418"
 title: Each node of the glossary diagram has a row
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
