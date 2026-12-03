@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_json.py:test_each_message_names_its_rule_at_the_end
+  - tests/ui/test_json.py:test_each_message_names_its_rule_at_the_end
 implementation:
-  - src/spezi/check.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ An error or a warning of `spezi` that names a rule must name it at the end, in p
 
 Reason: A person finds the rule in each message at the same place. The key `rule` of the JSON output (spec 000249) then holds the rule of each message.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

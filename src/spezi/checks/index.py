@@ -1,0 +1,136 @@
+"""Write the text of the index `specs/README.md` (spec 000007)."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+
+from spezi.specs.project import IN_FORCE, KINDS, Project, Spec, Status
+from spezi.specs.refs import for_project
+
+
+def _topics(area: Path) -> str:
+    """Return the topic folders of one area folder, sorted and joined.
+
+    Args:
+        area: The area folder.
+
+    Returns:
+        The names of the topics.
+    """
+    return ", ".join(sorted(t.name for t in area.iterdir() if t.is_dir()))
+
+
+def _tree_lines(base: Path, folder: str, indent: str) -> tuple[str, ...]:
+    """Return the tree lines of one kind folder.
+
+    Args:
+        base: The kind folder.
+        folder: The name of the kind folder below `specs/`.
+        indent: The indent of the area lines.
+
+    Returns:
+        The lines.
+    """
+    areas = sorted(p for p in base.iterdir() if p.is_dir())
+    width = max(len(a.name) for a in areas) + 2
+    return (
+        f"{indent[:-2]}{folder.split('/')[-1]}/",
+        *(f"{indent}{(a.name + '/').ljust(width)} {_topics(a)}".rstrip() for a in areas),
+    )
+
+
+def tree(project: Project) -> str:
+    """Return the tree block of the index from the folders.
+
+    Args:
+        project: The project.
+
+    Returns:
+        The tree text.
+    """
+    groups = tuple(
+        (folder, project.specs_dir / folder, "      " if "/" in folder else "    ")
+        for folder in KINDS
+        if (project.specs_dir / folder).is_dir()
+        and any(p.is_dir() for p in (project.specs_dir / folder).iterdir())
+    )
+    first_requirement = next((f for f, _, _ in groups if f.startswith("requirements/")), None)
+    copies = sorted(project.copies())
+    kinds = (
+        line
+        for folder, base, indent in groups
+        for line in (
+            *(("  requirements/",) if folder == first_requirement else ()),
+            *_tree_lines(base, folder, indent),
+        )
+    )
+    upstream = ("  .upstream/", *(f"    {repo}/" for repo in copies)) if copies else ()
+    return "\n".join(("specs/", *kinds, *upstream)) + "\n"
+
+
+def row(spec: Spec, inside_specs: bool) -> str:
+    """Return the index row of one spec, with a relative link to its file.
+
+    A `|` in the title gets a backslash, so that the table keeps its columns. The link is
+    relative, so that it also works in a project in a subfolder of a repository.
+
+    Args:
+        spec: The spec.
+        inside_specs: True for a file in `specs/`, False for a file in the project root.
+
+    Returns:
+        The row.
+    """
+    folder = f".upstream/{spec.repo}/" if spec.repo else ""
+    link = f"{'' if inside_specs else 'specs/'}{folder}{spec.rel.as_posix()}"
+    title = spec.title.replace("|", "\\|")
+    return f"| [{spec.short}]({link}) | {title} | {spec.status} |"
+
+
+_INTRO = (
+    "# Specs",
+    "",
+    "The binding rules of this project. The kind folders of `specs/` hold the rules"
+    " of the project, `specs/.upstream/` the rules of different repositories and"
+    " `specs/.templates/` the templates. The command `spezi install` writes this"
+    " file. Do not change it by hand (spec 000007).",
+    "",
+    "A new spec starts with"
+    ' `spezi new <kind> <area>/<topic> <name> "<title>" --scope <path>` (spec 000008).',
+    "",
+)
+_UPSTREAM_INTRO = (
+    "## Upstream",
+    "",
+    "The rules of different repositories that apply to this project (spec 000049).",
+    "",
+)
+
+
+def index(
+    project: Project,
+    specs: tuple[Spec, ...],
+    foreign: Mapping[str, Status | None],
+    copied: tuple[Spec, ...],
+) -> str:
+    """Return the text of the index `specs/README.md` (spec 000007).
+
+    Args:
+        project: The project.
+        specs: The specs of the project.
+        foreign: The status of each rule of the copies by short form.
+        copied: The specs of the copies.
+
+    Returns:
+        The whole text of the index.
+    """
+    upstream = tuple(s for s in copied if foreign.get(s.short) in IN_FORCE)
+    head = ("| ID | Title | Status |", "| --- | --- | --- |")
+    own_rows = (row(s, True) for s in sorted(specs, key=lambda s: s.full_id))
+    upstream_rows = (row(s, True) for s in sorted(upstream, key=lambda s: s.order))
+    tree_part = ("## Tree", "", "```", tree(project).rstrip("\n"), "```", "")
+    index_part = ("## Index", "", *head, *own_rows, "")
+    upstream_part = (*head, *upstream_rows) if upstream else ("No rules.",)
+    parts = (*_INTRO, *tree_part, *index_part, *_UPSTREAM_INTRO, *upstream_part)
+    return for_project(project.config.upstream, "\n".join(parts) + "\n")

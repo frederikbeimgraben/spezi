@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_two_commits_of_one_upstream_are_an_error
+  - tests/setup/test_transitive.py:test_two_commits_of_one_upstream_are_an_error
 implementation:
-  - src/spezi/lock.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
+  - src/spezi/setup/lock.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
 scope:
-  - src/spezi/lock.py
+  - src/spezi/setup/lock.py
   - spezi.toml
 ---
 
@@ -27,4 +27,4 @@ scope:
 
 Reason: A lock that does not agree with the settings or the copies gives a different copy on the next `spezi install`.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

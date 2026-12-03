@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

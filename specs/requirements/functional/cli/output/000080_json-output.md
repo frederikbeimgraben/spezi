@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_json.py:test_list_and_resolve_give_rules
-  - tests/test_json.py:test_show_gives_meta_and_body
-  - tests/test_json.py:test_the_option_can_stand_before_the_command
+  - tests/ui/test_json.py:test_list_and_resolve_give_rules
+  - tests/ui/test_json.py:test_show_gives_meta_and_body
+  - tests/ui/test_json.py:test_the_option_can_stand_before_the_command
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -32,4 +32,4 @@ The option `--raw` can also stand before or after the command. A command line wi
 
 Reason: A script reads every command in the same way, without parsing text.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_configure.py:test_the_menu_discards_the_changes
+  - tests/commands/test_configure.py:test_the_menu_discards_the_changes
 implementation:
-  - src/spezi/configure.py
-  - src/spezi/settings.py
+  - src/spezi/commands/configure.py
+  - src/spezi/setup/settings.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -22,4 +22,4 @@ scope:
 
 Reason: A person can leave the menu at each time.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

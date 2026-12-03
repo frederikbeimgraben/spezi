@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_check.py:test_check_finds_a_bad_reference
-  - tests/test_check.py:test_check_finds_an_old_reference_in_the_code
+  - tests/checks/test_check.py:test_check_finds_a_bad_reference
+  - tests/checks/test_check.py:test_check_finds_an_old_reference_in_the_code
 implementation:
-  - src/spezi/check.py
+  - src/spezi/checks/check.py
   - spezi.toml
 scope:
   - specs/

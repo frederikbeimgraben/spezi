@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_spec_references.py:test_a_text_of_the_kit_gets_the_foreign_form
-  - tests/test_kit.py:test_init_gives_the_skills_the_foreign_short_form
-  - tests/test_spec_references.py:test_a_reference_at_a_ref_is_a_short_form
+  - tests/specs/test_spec_references.py:test_a_text_of_the_kit_gets_the_foreign_form
+  - tests/setup/test_kit.py:test_init_gives_the_skills_the_foreign_short_form
+  - tests/specs/test_spec_references.py:test_a_reference_at_a_ref_is_a_short_form
 implementation:
-  - src/spezi/refs.py
-  - src/spezi/project.py
-  - src/spezi/check.py
+  - src/spezi/specs/refs.py
+  - src/spezi/specs/project.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
 ---

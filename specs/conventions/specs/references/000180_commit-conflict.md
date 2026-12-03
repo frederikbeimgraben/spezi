@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_transitive.py:test_two_commits_of_one_upstream_are_an_error
+  - tests/setup/test_transitive.py:test_two_commits_of_one_upstream_are_an_error
 implementation:
-  - src/spezi/transitive.py
-  - src/spezi/kit.py
-  - src/spezi/check.py
+  - src/spezi/setup/transitive.py
+  - src/spezi/setup/kit.py
+  - src/spezi/checks/check.py
 scope:
   - specs/
   - spezi.toml
@@ -22,4 +22,4 @@ When two direct upstreams name different commits of the same transitive upstream
 
 Reason: A conflict of two commits needs a decision of a person.
 
-Test: `tests/test_transitive.py`.
+Test: `tests/setup/test_transitive.py`.

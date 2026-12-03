@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_queries.py:test_resolve_prints_the_path
-  - tests/test_queries.py:test_resolve_and_show_stop_for_a_long_form
-  - tests/test_queries.py:test_resolve_takes_the_name_of_the_project_itself
-  - tests/test_queries.py:test_resolve_at_a_ref_prints_the_path_now
+  - tests/commands/test_queries.py:test_resolve_prints_the_path
+  - tests/commands/test_queries.py:test_resolve_and_show_stop_for_a_long_form
+  - tests/commands/test_queries.py:test_resolve_takes_the_name_of_the_project_itself
+  - tests/commands/test_queries.py:test_resolve_at_a_ref_prints_the_path_now
 implementation:
-  - src/spezi/queries.py
-  - src/spezi/project.py
+  - src/spezi/commands/queries.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi/
 ---
@@ -24,4 +24,4 @@ scope:
 
 Reason: An agent opens the file of a rule without a search.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

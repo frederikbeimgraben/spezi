@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 from conftest import RULES_REPO, Kit
 
-from spezi import trial as trial_module
 from spezi.changes import delete_file, replace_tree_all, undoing, write_text
 from spezi.errors import SpeziError
-from spezi.trial import apply, differences, trial_copy
+from spezi.setup import trial as trial_module
+from spezi.setup.trial import apply, differences, trial_copy
 
 
 def test_a_write_error_restores_each_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

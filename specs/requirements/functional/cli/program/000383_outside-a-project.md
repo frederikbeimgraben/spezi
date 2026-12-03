@@ -8,7 +8,7 @@ updated: 2026-12-01
 tests:
   - tests/test_program.py:test_a_command_outside_a_project_stops
 implementation:
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi
 ---

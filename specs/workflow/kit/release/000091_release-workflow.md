@@ -9,7 +9,7 @@ implementation:
   - .github/workflows/release.yml
   - pyproject.toml
   - flake.nix
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
 scope:
   - .github/workflows/release.yml
   - pyproject.toml

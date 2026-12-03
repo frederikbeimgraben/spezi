@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_output.py:test_ctrl_c_outside_a_question_gives_interrupted
+  - tests/ui/test_output.py:test_ctrl_c_outside_a_question_gives_interrupted
 implementation:
   - src/spezi/cli.py
 scope:
@@ -20,4 +20,4 @@ The command must print `spezi: interrupted` to stderr, on a terminal without `--
 
 Reason: A person and a script see that the command stopped, and the code 130 is the usual code of Ctrl+C.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

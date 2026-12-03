@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_prints_the_errors_before_the_warnings
+  - tests/checks/test_check.py:test_check_prints_the_errors_before_the_warnings
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
-  - src/spezi/index.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/index.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -22,4 +22,4 @@ scope:
 
 Reason: The errors are more important, so the reader sees them first.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

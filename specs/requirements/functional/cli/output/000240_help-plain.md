@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_output.py:test_help_with_no_color_has_no_color
-  - tests/test_output.py:test_help_in_a_pipe_has_no_color
+  - tests/ui/test_output.py:test_help_with_no_color_has_no_color
+  - tests/ui/test_output.py:test_help_in_a_pipe_has_no_color
 implementation:
   - src/spezi/cli.py
-  - src/spezi/view.py
+  - src/spezi/ui/view.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ The help must have color only when its stream is a terminal and `NO_COLOR` is no
 
 Reason: A pipe and a person who sets `NO_COLOR` get no color codes.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

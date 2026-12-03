@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 implementation:
-  - src/spezi/project.py
+  - src/spezi/specs/project.py
 scope:
   - specs/
 ---

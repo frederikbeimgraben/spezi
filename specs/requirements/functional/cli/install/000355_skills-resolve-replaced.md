@@ -6,15 +6,15 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_install.py:test_install_names_the_replacing_spec_in_a_skill
-  - tests/test_install.py:test_install_keeps_the_other_text_of_a_skill
-  - tests/test_install.py:test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill
-  - tests/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_skill_with_a_replacing_spec
+  - tests/setup/test_install.py:test_install_names_the_replacing_spec_in_a_skill
+  - tests/setup/test_install.py:test_install_keeps_the_other_text_of_a_skill
+  - tests/setup/test_install.py:test_update_of_the_kit_keeps_the_replacing_spec_in_a_skill
+  - tests/setup/migrations/test_m0007_spec_references.py:test_the_migration_keeps_a_skill_with_a_replacing_spec
 implementation:
-  - src/spezi/refs.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/migrations/m0007_spec_references.py
+  - src/spezi/specs/refs.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/migrations/m0007_spec_references.py
 scope:
   - src/spezi/
 ---
@@ -30,4 +30,4 @@ The other text of the file must stay.
 
 Reason: The project rule is the rule in force. A skill that names the replaced rule sends an agent to the wrong rule, and `spezi check` finds an error in it. The change by the command keeps the result after the next update.
 
-Test: `tests/test_install.py`.
+Test: `tests/setup/test_install.py`.

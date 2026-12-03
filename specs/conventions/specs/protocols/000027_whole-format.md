@@ -6,8 +6,8 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/check.py
-  - src/spezi/sections.py
+  - src/spezi/checks/check.py
+  - src/spezi/checks/sections.py
   - specs/.templates/TEMPLATE-protocol.md
 scope:
   - specs/

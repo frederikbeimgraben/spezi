@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_update_without_arguments_updates_each_repository
+  - tests/setup/test_kit.py:test_update_without_arguments_updates_each_repository
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/devshell.py
 scope:
   - src/spezi/
 ---
@@ -26,4 +26,4 @@ After the answer yes to `Run?` (spec 000350), the message of `spezi update` must
 
 Reason: The person sees which repository changed.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

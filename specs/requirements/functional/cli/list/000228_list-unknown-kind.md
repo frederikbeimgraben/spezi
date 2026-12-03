@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_queries.py:test_list_filters_by_kind
+  - tests/commands/test_queries.py:test_list_filters_by_kind
 implementation:
-  - src/spezi/queries.py
+  - src/spezi/commands/queries.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -21,4 +21,4 @@ scope:
 
 Reason: An empty list looks like a kind without rules.
 
-Test: `tests/test_queries.py`.
+Test: `tests/commands/test_queries.py`.

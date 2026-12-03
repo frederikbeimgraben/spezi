@@ -6,17 +6,17 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_known.py:test_init_adds_the_chosen_known_repository
-  - tests/test_kit.py:test_init_writes_the_kit_files
-  - tests/test_transitive.py:test_the_kit_offers_no_transitive_upstream
+  - tests/setup/test_known.py:test_init_adds_the_chosen_known_repository
+  - tests/setup/test_kit.py:test_init_writes_the_kit_files
+  - tests/setup/test_transitive.py:test_the_kit_offers_no_transitive_upstream
   - tests/test_program.py:test_init_takes_the_tag_of_the_own_commit
   - tests/test_program.py:test_init_without_a_tag_takes_the_own_commit_and_the_default_branch
   - tests/test_program.py:test_init_with_an_own_commit_that_the_kit_does_not_have_takes_the_highest_tag
 implementation:
-  - src/spezi/kit.py
-  - src/spezi/devshell.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/devshell.py
   - src/spezi/cli.py
-  - src/spezi/install.py
+  - src/spezi/setup/install.py
   - src/spezi/data/
 scope:
   - src/spezi/
@@ -49,4 +49,4 @@ The `ref` and the commit of the kit come from the own commit of the program (spe
 
 Reason: One command gives a project the same start as every other project. An older program can start a project also when the kit has a newer tag.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

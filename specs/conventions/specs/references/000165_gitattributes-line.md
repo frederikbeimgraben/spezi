@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_install.py:test_check_finds_a_missing_line_in_gitattributes
+  - tests/setup/test_install.py:test_check_finds_a_missing_line_in_gitattributes
 implementation:
   - src/spezi/changes.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
-  - src/spezi/install.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/install.py
 scope:
   - specs/
 ---

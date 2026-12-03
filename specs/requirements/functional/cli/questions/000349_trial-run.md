@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
+  - tests/ui/test_questions.py:test_update_shows_the_summary_and_asks_run_one_time
   - tests/test_rollback.py:test_apply_gives_the_owner_the_write_permission
 implementation:
-  - src/spezi/trial.py
+  - src/spezi/setup/trial.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -25,4 +25,4 @@ After the answer yes to `Run?` (spec 000350), the command must write the changes
 
 Reason: The summary shows each change before it happens, also the changes of migrations and of the kit files. Old versions of the kit wrote some folders and files without the write permission.
 
-Test: `tests/test_questions.py`, `tests/test_rollback.py`.
+Test: `tests/ui/test_questions.py`, `tests/test_rollback.py`.

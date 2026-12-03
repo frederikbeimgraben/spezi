@@ -11,7 +11,7 @@ tests:
   - tests/test_program.py:test_update_skips_an_upstream_commit_with_a_newer_kit
   - tests/test_program.py:test_update_skips_a_commit_with_a_transitive_upstream_with_a_newer_kit
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/

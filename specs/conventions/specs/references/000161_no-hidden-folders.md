@@ -7,9 +7,9 @@ owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
   - src/spezi/changes.py
-  - src/spezi/check.py
-  - src/spezi/kit.py
-  - src/spezi/install.py
+  - src/spezi/checks/check.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/install.py
 scope:
   - specs/
 ---

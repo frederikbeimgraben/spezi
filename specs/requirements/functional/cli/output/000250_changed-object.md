@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_json.py:test_a_command_that_changes_files_gives_all_parts
+  - tests/ui/test_json.py:test_a_command_that_changes_files_gives_all_parts
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ Each object of `changed` in the JSON output (spec 000080) must hold `mark` and `
 
 Reason: A script reads the changed files without the text form.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

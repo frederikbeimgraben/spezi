@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_add_copies_the_rules
+  - tests/setup/test_kit.py:test_add_copies_the_rules
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ scope:
 
 Reason: A project takes the rules of a different repository with one command (spec 000048).
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

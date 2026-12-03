@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_check.py:test_check_finds_front_matter_that_is_no_yaml
+  - tests/checks/test_check.py:test_check_finds_front_matter_that_is_no_yaml
 implementation:
-  - src/spezi/check.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/project.py
 scope:
   - specs/
 ---

@@ -6,16 +6,16 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_lsp.py:test_the_server_shows_the_errors_of_the_project
-  - tests/test_lsp.py:test_the_server_checks_the_text_while_it_changes
-  - tests/test_lsp.py:test_the_server_finds_the_project_above_the_workspace
-  - tests/test_lsp.py:test_the_server_without_a_project_is_silent
-  - tests/test_lsp.py:test_the_hover_at_a_ref_shows_the_rule_at_the_ref
+  - tests/servers/test_lsp.py:test_the_server_shows_the_errors_of_the_project
+  - tests/servers/test_lsp.py:test_the_server_checks_the_text_while_it_changes
+  - tests/servers/test_lsp.py:test_the_server_finds_the_project_above_the_workspace
+  - tests/servers/test_lsp.py:test_the_server_without_a_project_is_silent
+  - tests/servers/test_lsp.py:test_the_hover_at_a_ref_shows_the_rule_at_the_ref
 implementation:
-  - src/spezi/lsp.py
-  - src/spezi/check.py
+  - src/spezi/servers/lsp.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/queries.py
+  - src/spezi/commands/queries.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ A hover over a reference with `@<ref>` must show the text of the rule at this re
 
 Reason: The editor shows the errors of the check at their line while a person writes.
 
-Test: `tests/test_lsp.py`.
+Test: `tests/servers/test_lsp.py`.

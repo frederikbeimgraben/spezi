@@ -40,8 +40,6 @@ from rich.style import StyleType
 from rich.text import Text
 from rich_argparse import RichHelpFormatter
 
-from spezi import data, ide, queries
-from spezi.ask import Ask, CancelledError, asker
 from spezi.changes import (
     MIGRATED,
     Mark,
@@ -51,13 +49,15 @@ from spezi.changes import (
     repos_first,
     undoing,
 )
-from spezi.check import run, summary
-from spezi.cite import cite, kit_numbers
-from spezi.configure import configure, set_value
-from spezi.devshell import init_hints, update_hint
+from spezi.checks.check import run, summary
+from spezi.commands import queries
+from spezi.commands.configure import configure, set_value
+from spezi.commands.new import new
 from spezi.errors import SpeziError
-from spezi.install import install
-from spezi.kit import (
+from spezi.setup import ide
+from spezi.setup.devshell import init_hints, update_hint
+from spezi.setup.install import install
+from spezi.setup.kit import (
     InitPlan,
     KitError,
     Start,
@@ -69,17 +69,19 @@ from spezi.kit import (
     update,
     write_init,
 )
-from spezi.known import NoRepoError
-from spezi.lock import LOCK_NAME
-from spezi.new import new
-from spezi.project import KIT_REPO, Forge, Project
-from spezi.refs import NO_GIT
-from spezi.review import init_summary, summary_lines
-from spezi.spinner import show
-from spezi.transitive import conflicts
-from spezi.trial import Change, Trial, apply, differences, trial_copy
+from spezi.setup.known import NoRepoError
+from spezi.setup.lock import LOCK_NAME
+from spezi.setup.review import init_summary, summary_lines
+from spezi.setup.transitive import conflicts
+from spezi.setup.trial import Change, Trial, apply, differences, trial_copy
+from spezi.specs.cite import cite, kit_numbers
+from spezi.specs.project import KIT_REPO, Forge, Project
+from spezi.specs.refs import NO_GIT
+from spezi.ui import data
+from spezi.ui.ask import Ask, CancelledError, asker
+from spezi.ui.spinner import show
+from spezi.ui.view import console, file_list, outcome, problem, report, spec_text, table
 from spezi.version import package_version
-from spezi.view import console, file_list, outcome, problem, report, spec_text, table
 
 if TYPE_CHECKING:
     from _typeshed import SupportsWrite
@@ -879,11 +881,11 @@ def _dispatch(args: argparse.Namespace, mode: _Mode, log: Mapping[Path, Mark]) -
                 lambda: [data.rule(project, s) for s in found],
             )
         case _Command.MCP:
-            from spezi import mcp_server
+            from spezi.servers import mcp_server
 
             return mcp_server.serve()
         case _Command.LSP:
-            from spezi import lsp
+            from spezi.servers import lsp
 
             return lsp.serve()
 

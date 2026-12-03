@@ -6,19 +6,19 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_configure.py:test_the_menu_saves_the_changes
-  - tests/test_configure.py:test_the_menu_discards_the_changes
-  - tests/test_configure.py:test_configure_asks_the_forge_for_ci
-  - tests/test_configure.py:test_configure_none_turns_ci_off
-  - tests/test_configure.py:test_the_menu_shows_the_values_of_settings_that_do_not_fit
-  - tests/test_configure.py:test_the_menu_changes_ste_and_own
-  - tests/test_configure.py:test_the_menu_offers_the_default_file_types
-  - tests/test_configure.py:test_the_menu_keeps_the_cursor_on_the_changed_key
+  - tests/commands/test_configure.py:test_the_menu_saves_the_changes
+  - tests/commands/test_configure.py:test_the_menu_discards_the_changes
+  - tests/commands/test_configure.py:test_configure_asks_the_forge_for_ci
+  - tests/commands/test_configure.py:test_configure_none_turns_ci_off
+  - tests/commands/test_configure.py:test_the_menu_shows_the_values_of_settings_that_do_not_fit
+  - tests/commands/test_configure.py:test_the_menu_changes_ste_and_own
+  - tests/commands/test_configure.py:test_the_menu_offers_the_default_file_types
+  - tests/commands/test_configure.py:test_the_menu_keeps_the_cursor_on_the_changed_key
 implementation:
-  - src/spezi/configure.py
-  - src/spezi/settings.py
+  - src/spezi/commands/configure.py
+  - src/spezi/setup/settings.py
   - src/spezi/cli.py
-  - src/spezi/mcp_server.py
+  - src/spezi/servers/mcp_server.py
 scope:
   - src/spezi/
 ---
@@ -40,4 +40,4 @@ scope:
 
 Reason: A person changes a setting without the TOML syntax.
 
-Test: `tests/test_configure.py`.
+Test: `tests/commands/test_configure.py`.

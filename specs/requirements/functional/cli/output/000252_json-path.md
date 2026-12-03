@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-30
 tests:
-  - tests/test_json.py:test_each_path_is_relative
+  - tests/ui/test_json.py:test_each_path_is_relative
 implementation:
-  - src/spezi/data.py
+  - src/spezi/ui/data.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -20,4 +20,4 @@ Each path in the JSON output (spec 000080) must be relative to the root of the p
 
 Reason: The output is the same on each computer.
 
-Test: `tests/test_json.py`.
+Test: `tests/ui/test_json.py`.

@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_setup_ide.py:test_update_writes_the_folder_again
+  - tests/setup/test_setup_ide.py:test_update_writes_the_folder_again
 implementation:
-  - src/spezi/ide.py
-  - src/spezi/kit.py
+  - src/spezi/setup/ide.py
+  - src/spezi/setup/kit.py
 scope:
   - src/spezi/
 ---
@@ -20,4 +20,4 @@ For the kit, `spezi update` must write each editor folder (spec 000089) again th
 
 Reason: The extension starts the language server of the new kit.
 
-Test: `tests/test_setup_ide.py`.
+Test: `tests/setup/test_setup_ide.py`.

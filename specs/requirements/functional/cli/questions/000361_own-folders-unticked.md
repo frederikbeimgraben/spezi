@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_questions.py:test_add_shows_the_own_folders_unticked
-  - tests/test_kit.py:test_the_folder_checklist_unticks_the_own_folders
+  - tests/ui/test_questions.py:test_add_shows_the_own_folders_unticked
+  - tests/setup/test_kit.py:test_the_folder_checklist_unticks_the_own_folders
 implementation:
-  - src/spezi/kit.py
-  - src/spezi/configure.py
+  - src/spezi/setup/kit.py
+  - src/spezi/commands/configure.py
 scope:
   - src/spezi/
 ---
@@ -23,4 +23,4 @@ When the person ticks all folders that are not in `own` and no folder of `own`, 
 
 Reason: The person sees all folders, and a copy holds the rules of `own` only when the person chooses them.
 
-Test: `tests/test_questions.py`, `tests/test_kit.py`.
+Test: `tests/ui/test_questions.py`, `tests/setup/test_kit.py`.

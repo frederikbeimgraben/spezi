@@ -10,13 +10,13 @@ tests:
   - tests/test_features.py:test_ci_off_removes_the_empty_folders
   - tests/test_features.py:test_a_switch_on_writes_the_part_again
   - tests/test_features.py:test_mcp_off_keeps_the_other_servers
-  - tests/migrations/test_migrations.py:test_migration_8_removes_the_flake_switches
+  - tests/setup/migrations/test_migrations.py:test_migration_8_removes_the_flake_switches
 implementation:
-  - src/spezi/project.py
-  - src/spezi/install.py
-  - src/spezi/kit.py
-  - src/spezi/migrations/m0008_no_flake.py
-  - src/spezi/check.py
+  - src/spezi/specs/project.py
+  - src/spezi/setup/install.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/migrations/m0008_no_flake.py
+  - src/spezi/checks/check.py
   - src/spezi/data/spezi.toml
 scope:
   - src/spezi/

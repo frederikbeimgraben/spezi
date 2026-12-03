@@ -6,8 +6,8 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/ste.py
-  - src/spezi/check.py
+  - src/spezi/checks/ste.py
+  - src/spezi/checks/check.py
   - src/spezi/data/ste/
 scope:
   - src/spezi/

@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_output.py:test_a_write_keeps_crlf
-  - tests/test_output.py:test_install_in_a_crlf_checkout_lists_no_file
-  - tests/test_output.py:test_update_in_a_crlf_checkout_has_nothing_to_update
+  - tests/ui/test_output.py:test_a_write_keeps_crlf
+  - tests/ui/test_output.py:test_install_in_a_crlf_checkout_lists_no_file
+  - tests/ui/test_output.py:test_update_in_a_crlf_checkout_has_nothing_to_update
 implementation:
   - src/spezi/changes.py
 scope:
@@ -21,4 +21,4 @@ When a command of `spezi` writes a text file that exists and that has the line e
 
 Reason: A checkout with `core.autocrlf=true` has `\r\n` in each text file. Without a real change, a command shows no changed file, and `spezi update` says `nothing to update` (spec 000351).
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

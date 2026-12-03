@@ -6,9 +6,9 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 implementation:
-  - src/spezi/ide.py
+  - src/spezi/setup/ide.py
   - src/spezi/cli.py
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/data/editors/
   - flake.nix
 scope:

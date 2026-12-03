@@ -6,10 +6,10 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_kit.py:test_add_stops_for_a_repository_in_the_settings
-  - tests/test_kit.py:test_add_stops_for_a_missing_folder_inside_an_other_include
+  - tests/setup/test_kit.py:test_add_stops_for_a_repository_in_the_settings
+  - tests/setup/test_kit.py:test_add_stops_for_a_missing_folder_inside_an_other_include
 implementation:
-  - src/spezi/kit.py
+  - src/spezi/setup/kit.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -24,4 +24,4 @@ scope:
 
 Reason: A second table for one repository gives two copies.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

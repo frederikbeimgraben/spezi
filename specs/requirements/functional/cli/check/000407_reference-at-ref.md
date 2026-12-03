@@ -6,13 +6,13 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_check.py:test_check_reads_a_reference_at_a_ref
-  - tests/test_check.py:test_replaces_with_a_ref_names_the_rule
-  - tests/test_check.py:test_a_new_tag_counts_in_the_next_check
+  - tests/checks/test_check.py:test_check_reads_a_reference_at_a_ref
+  - tests/checks/test_check.py:test_replaces_with_a_ref_names_the_rule
+  - tests/checks/test_check.py:test_a_new_tag_counts_in_the_next_check
 implementation:
-  - src/spezi/check.py
-  - src/spezi/history.py
-  - src/spezi/project.py
+  - src/spezi/checks/check.py
+  - src/spezi/specs/history.py
+  - src/spezi/specs/project.py
 scope:
   - src/spezi/
 ---
@@ -28,4 +28,4 @@ In the front matter, a ref is only information. A key such as `replaces` applies
 
 Reason: A reference with a ref names an old text of a rule on purpose. The check finds a wrong number without access to the network.
 
-Test: `tests/test_check.py`.
+Test: `tests/checks/test_check.py`.

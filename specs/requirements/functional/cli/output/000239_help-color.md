@@ -6,11 +6,11 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_output.py:test_help_on_terminal_has_color
-  - tests/test_output.py:test_usage_on_terminal_has_color
+  - tests/ui/test_output.py:test_help_on_terminal_has_color
+  - tests/ui/test_output.py:test_usage_on_terminal_has_color
 implementation:
   - src/spezi/cli.py
-  - src/spezi/view.py
+  - src/spezi/ui/view.py
 scope:
   - src/spezi/
 ---
@@ -26,4 +26,4 @@ The help of `spezi` and of each command must have color, with `rich-argparse`:
 
 Reason: A person reads the help faster.
 
-Test: `tests/test_output.py`.
+Test: `tests/ui/test_output.py`.

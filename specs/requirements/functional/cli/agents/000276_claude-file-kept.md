@@ -6,12 +6,12 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-28
 tests:
-  - tests/test_settings.py:test_init_keeps_an_existing_claude
+  - tests/setup/test_settings.py:test_init_keeps_an_existing_claude
 implementation:
-  - src/spezi/agents.py
-  - src/spezi/check.py
+  - src/spezi/checks/agents.py
+  - src/spezi/checks/check.py
   - src/spezi/cli.py
-  - src/spezi/migrations/m0003_agents_marker.py
+  - src/spezi/setup/migrations/m0003_agents_marker.py
 scope:
   - src/spezi/
   - AGENTS.md
@@ -24,4 +24,4 @@ When `CLAUDE.md` exists without the line `@AGENTS.md`, `spezi init` must not cha
 
 Reason: The file belongs to the person.
 
-Test: `tests/test_settings.py`.
+Test: `tests/setup/test_settings.py`.

@@ -6,7 +6,7 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-11-29
 tests:
-  - tests/test_kit.py:test_add_names_the_repository_and_drops_dot_git
+  - tests/setup/test_kit.py:test_add_names_the_repository_and_drops_dot_git
 implementation:
   - src/spezi/cli.py
 scope:
@@ -19,4 +19,4 @@ After `spezi add`, the message of the command (spec 000083) must be `added <repo
 
 Reason: `spezi update` names the repository too. After some commands in a row, the message tells which repository is new.
 
-Test: `tests/test_kit.py`.
+Test: `tests/setup/test_kit.py`.

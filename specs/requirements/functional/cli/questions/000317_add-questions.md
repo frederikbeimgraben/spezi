@@ -6,15 +6,15 @@ status: approved
 owner: frederikbeimgraben
 updated: 2026-12-01
 tests:
-  - tests/test_known.py:test_add_without_a_repository_offers_the_known_ones
-  - tests/test_known.py:test_add_marks_an_added_repository
-  - tests/test_known.py:test_add_without_a_repository_and_a_terminal_prints_the_list
-  - tests/test_questions.py:test_add_asks_for_the_folders
-  - tests/test_questions.py:test_a_typed_ref_that_does_not_exist_asks_again
+  - tests/setup/test_known.py:test_add_without_a_repository_offers_the_known_ones
+  - tests/setup/test_known.py:test_add_marks_an_added_repository
+  - tests/setup/test_known.py:test_add_without_a_repository_and_a_terminal_prints_the_list
+  - tests/ui/test_questions.py:test_add_asks_for_the_folders
+  - tests/ui/test_questions.py:test_a_typed_ref_that_does_not_exist_asks_again
 implementation:
-  - src/spezi/ask.py
-  - src/spezi/kit.py
-  - src/spezi/review.py
+  - src/spezi/ui/ask.py
+  - src/spezi/setup/kit.py
+  - src/spezi/setup/review.py
   - src/spezi/cli.py
 scope:
   - src/spezi/
@@ -33,4 +33,4 @@ scope:
 
 Reason: The person chooses the version and the part of the rules to copy.
 
-Test: `tests/test_questions.py`.
+Test: `tests/ui/test_questions.py`.
