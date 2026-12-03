@@ -2,7 +2,7 @@
 id: "000131"
 title: A rule goes to the first kind that applies
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:

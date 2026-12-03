@@ -108,7 +108,7 @@ specs/
 | [000006](conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |
 | [000007](conventions/specs/layout/000007_index.md) | The index lists every rule | approved |
 | [000051](conventions/specs/layout/000051_project-rules-only.md) | specs/ holds the rules of the project and the files of the kit | approved |
-| [000131](conventions/specs/layout/000131_kind-order.md) | A rule goes to the first kind that applies | draft |
+| [000131](conventions/specs/layout/000131_kind-order.md) | A rule goes to the first kind that applies | approved |
 | [000132](conventions/specs/layout/000132_area-topic.md) | Below the kind folder are the area and the topic | approved |
 | [000133](conventions/specs/layout/000133_topic-folder.md) | A rule is in the topic folder that it controls | approved |
 | [000134](conventions/specs/layout/000134_owning-area.md) | A rule for two areas is in the area that owns the code | approved |
