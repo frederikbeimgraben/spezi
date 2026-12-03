@@ -2,7 +2,7 @@
 id: "000008"
 title: A new spec starts as a copy of the template
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:

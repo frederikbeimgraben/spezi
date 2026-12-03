@@ -63,7 +63,7 @@ specs/
 | [000346](conventions/specs/content/000346_measurable-words.md) | A rule gives a value for a quality word | approved |
 | [000042](conventions/specs/decisions/000042_whole-decision.md) | A decision spec has fixed sections | approved |
 | [000109](conventions/specs/decisions/000109_one-decision.md) | A decision spec records one decision | approved |
-| [000008](conventions/specs/format/000008_copy-the-template.md) | A new spec starts as a copy of the template | draft |
+| [000008](conventions/specs/format/000008_copy-the-template.md) | A new spec starts as a copy of the template | approved |
 | [000009](conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | draft |
 | [000010](conventions/specs/format/000010_status.md) | The status shows the approval | approved |
 | [000011](conventions/specs/format/000011_one-rule-per-file.md) | One file holds one rule | approved |
