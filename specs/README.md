@@ -100,7 +100,7 @@ specs/
 | [000405](conventions/specs/format/000405_no-break-in-sentence.md) | A sentence in Markdown has no line break | approved |
 | [000414](conventions/specs/glossaries/000414_whole-glossary.md) | A glossary spec has fixed sections | approved |
 | [000415](conventions/specs/glossaries/000415_glossary-flowchart.md) | The glossary diagram is one Mermaid flowchart | approved |
-| [000416](conventions/specs/glossaries/000416_arrow-label.md) | Each arrow of the glossary diagram has a label | draft |
+| [000416](conventions/specs/glossaries/000416_arrow-label.md) | Each arrow of the glossary diagram has a label | approved |
 | [000417](conventions/specs/glossaries/000417_terms-table.md) | The terms table names term specs with their titles | draft |
 | [000418](conventions/specs/glossaries/000418_node-for-each-row.md) | Each node of the glossary diagram has a row | draft |
 | [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | draft |
