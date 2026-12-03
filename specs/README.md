@@ -184,7 +184,7 @@ specs/
 | [000185](conventions/specs/structures/000185_structure-in-one-spec.md) | One structure is in one structure spec | approved |
 | [000186](conventions/specs/structures/000186_binding-property.md) | A structure spec names the property that binds the code | approved |
 | [000187](conventions/specs/structures/000187_diagram-type.md) | The first line of the diagram names its type | approved |
-| [000188](conventions/specs/structures/000188_no-styles.md) | The diagram holds no styles | draft |
+| [000188](conventions/specs/structures/000188_no-styles.md) | The diagram holds no styles | approved |
 | [000189](conventions/specs/structures/000189_row-name.md) | A row names one element with its name in the diagram | approved |
 | [000190](conventions/specs/structures/000190_row-for-each-element.md) | Each element of the diagram has a row | approved |
 | [000191](conventions/specs/structures/000191_meaning-sentence.md) | Meaning tells in one sentence what the element is | approved |

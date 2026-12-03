@@ -2,7 +2,7 @@
 id: "000188"
 title: The diagram holds no styles
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation:
