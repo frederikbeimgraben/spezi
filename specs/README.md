@@ -198,7 +198,7 @@ specs/
 | [000409](conventions/specs/terms/000409_whole-term.md) | A term spec has fixed sections | approved |
 | [000410](conventions/specs/terms/000410_one-term.md) | A term spec defines one word of the project | approved |
 | [000411](conventions/specs/terms/000411_synonyms-list.md) | The synonyms are a list with one word in each item | approved |
-| [000412](conventions/specs/terms/000412_term-in-glossary.md) | Each term is in a glossary | draft |
+| [000412](conventions/specs/terms/000412_term-in-glossary.md) | Each term is in a glossary | approved |
 | [000413](conventions/specs/terms/000413_synonym-warning.md) | A synonym in a spec gives a warning | draft |
 | [000369](decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
 | [000068](requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |

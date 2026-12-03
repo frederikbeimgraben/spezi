@@ -2,7 +2,7 @@
 id: "000412"
 title: Each term is in a glossary
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
