@@ -196,7 +196,7 @@ specs/
 | [000197](conventions/specs/structures/000197_no-empty-structures.md) | A spec without a structure has no key structures | approved |
 | [000198](conventions/specs/structures/000198_structures-in-force.md) | Each entry of structures is in force | approved |
 | [000409](conventions/specs/terms/000409_whole-term.md) | A term spec has fixed sections | approved |
-| [000410](conventions/specs/terms/000410_one-term.md) | A term spec defines one word of the project | draft |
+| [000410](conventions/specs/terms/000410_one-term.md) | A term spec defines one word of the project | approved |
 | [000411](conventions/specs/terms/000411_synonyms-list.md) | The synonyms are a list with one word in each item | draft |
 | [000412](conventions/specs/terms/000412_term-in-glossary.md) | Each term is in a glossary | draft |
 | [000413](conventions/specs/terms/000413_synonym-warning.md) | A synonym in a spec gives a warning | draft |

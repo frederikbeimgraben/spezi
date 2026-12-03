@@ -2,7 +2,7 @@
 id: "000410"
 title: A term spec defines one word of the project
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
