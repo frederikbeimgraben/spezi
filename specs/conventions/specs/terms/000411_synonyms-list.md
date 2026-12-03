@@ -2,7 +2,7 @@
 id: "000411"
 title: The synonyms are a list with one word in each item
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
