@@ -2,7 +2,7 @@
 id: "000417"
 title: The terms table names term specs with their titles
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
