@@ -2,7 +2,7 @@
 id: "000414"
 title: A glossary spec has fixed sections
 kind: convention
-status: draft
+status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
 implementation: null
