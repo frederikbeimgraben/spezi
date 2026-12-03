@@ -67,7 +67,7 @@ specs/
 | [000009](conventions/specs/format/000009_front-matter.md) | A spec starts with a YAML front matter | approved |
 | [000010](conventions/specs/format/000010_status.md) | The status shows the approval | approved |
 | [000011](conventions/specs/format/000011_one-rule-per-file.md) | One file holds one rule | approved |
-| [000012](conventions/specs/format/000012_rule-id.md) | The rule ID has kind, path and number | draft |
+| [000012](conventions/specs/format/000012_rule-id.md) | The rule ID has kind, path and number | approved |
 | [000013](conventions/specs/format/000013_unique-number.md) | The number is the identity of a rule | approved |
 | [000014](conventions/specs/format/000014_moved-rule.md) | A moved rule keeps its number | approved |
 | [000015](conventions/specs/format/000015_labels.md) | Labels in a rule are fixed | approved |
