@@ -34,6 +34,11 @@ def test_a_list_item_on_two_lines_is_a_break() -> None:
     assert breaks("- A rule must\n  be short.\n- Next.\n") == (1,)
 
 
+def test_a_list_item_of_only_inline_code_is_no_break() -> None:
+    """A list item that holds only inline code is a list item, also after a line of text."""
+    assert breaks("## Synonyms\n\n- `API key`\n- `access token`\n") == ()
+
+
 def test_inline_code_at_the_end_of_a_line_is_a_break() -> None:
     """A line that ends with inline code inside a sentence is a break."""
     assert breaks("Run `spezi check`\nand fix each error.\n") == (1,)
