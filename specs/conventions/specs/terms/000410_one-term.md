@@ -5,7 +5,8 @@ kind: convention
 status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
-implementation: null
+implementation:
+  - specs/.templates/TEMPLATE-term.md
 scope:
   - specs/
 ---

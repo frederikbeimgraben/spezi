@@ -10,6 +10,8 @@ implementation:
   - specs/.templates/TEMPLATE-protocol.md
   - specs/.templates/TEMPLATE-structure.md
   - specs/.templates/TEMPLATE-decision.md
+  - specs/.templates/TEMPLATE-glossary.md
+  - specs/.templates/TEMPLATE-term.md
 scope:
   - specs/
 ---

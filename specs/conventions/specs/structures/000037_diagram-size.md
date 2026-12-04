@@ -8,6 +8,7 @@ updated: 2026-12-03
 implementation:
   - src/spezi/checks/check.py
   - src/spezi/checks/sections.py
+  - src/spezi/checks/glossary.py
   - spezi.toml
 scope:
   - specs/

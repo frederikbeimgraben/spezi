@@ -22,8 +22,9 @@ description: Add the spec format of frederikbeimgraben/spezi to a new or an exis
    `init` asks for the settings and writes `spezi.toml` and `spezi.lock`. It makes `specs/` and puts the rules of the kit in `specs/.upstream/github.com/frederikbeimgraben/spezi/` as an unchanged copy (spec 000048). It copies the templates to `specs/.templates/` and the skills to `.claude/skills/`. It writes the CI file (`.github/workflows/spezi.yml`, `.gitlab/ci/spezi.yml`, included from `.gitlab-ci.yml`, or `.forgejo/workflows/spezi.yml`), the MCP server `spezi` in `.mcp.json`, the block with the rules for agents in `AGENTS.md` and the import in `CLAUDE.md`. It finds the forge in `git remote origin`. Give `--forge github`, `--forge gitlab` or `--forge codeberg` if it cannot. `-y` takes each proposal without a question.
 
 2. To change a setting later, run `spezi configure`.
-3. Commit and open a pull request.
-4. The project numbers its own rules from `000001`. A reference to a kit rule has the form `github.com/frederikbeimgraben/spezi:<number>` (spec 000047).
+3. When the owner asks you to build a new project, write the glossary first (spec 000419). Make one term spec for each special word of the request with `spezi new term <area>/<topic> <name> "<word>" --scope <path>`, then the glossary specs that list them with `spezi new glossary`. Use the skill `spezi-write`. Ask the owner about the meaning of each word.
+4. Commit and open a pull request.
+5. The project numbers its own rules from `000001`. A reference to a kit rule has the form `github.com/frederikbeimgraben/spezi:<number>` (spec 000047).
 
 ## Project with its own `specs/`
 

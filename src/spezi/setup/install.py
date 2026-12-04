@@ -109,8 +109,10 @@ KIT_FILES = (
     ".claude/skills/spezi-structure/SKILL.md",
     ".claude/skills/spezi-write/SKILL.md",
     "specs/.templates/TEMPLATE-decision.md",
+    "specs/.templates/TEMPLATE-glossary.md",
     "specs/.templates/TEMPLATE-protocol.md",
     "specs/.templates/TEMPLATE-structure.md",
+    "specs/.templates/TEMPLATE-term.md",
     "specs/.templates/TEMPLATE.md",
 )
 """The templates and the skill files of the kit, for a program that does not hold them.

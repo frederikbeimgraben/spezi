@@ -44,6 +44,8 @@ class Kind(StrEnum):
     WORKFLOW = "workflow"
     AGENT = "agent"
     DECISION = "decision"
+    GLOSSARY = "glossary"
+    TERM = "term"
 
 
 class Status(StrEnum):
@@ -64,6 +66,8 @@ class Forge(StrEnum):
 
 
 KINDS: Mapping[str, tuple[str, Kind]] = {
+    "glossaries": ("G", Kind.GLOSSARY),
+    "terms": ("T", Kind.TERM),
     "requirements/functional": ("F", Kind.FUNCTIONAL),
     "requirements/non-functional": ("NF", Kind.NON_FUNCTIONAL),
     "protocols": ("P", Kind.PROTOCOL),

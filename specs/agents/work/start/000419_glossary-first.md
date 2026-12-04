@@ -5,7 +5,8 @@ kind: agent
 status: approved
 owner: frederikbeimgraben
 updated: 2026-12-03
-implementation: null
+implementation:
+  - .claude/skills/spezi-adopt/SKILL.md
 scope:
   - .
 ---
