@@ -33,11 +33,11 @@ DIAGRAMS: Mapping[str, tuple[str, ...]] = {
     "entity": ("erDiagram",),
     "component": ("flowchart",),
 }
-_MERMAID_STYLE = re.compile(
+MERMAID_STYLE = re.compile(
     r"^[ \t]*(?:(?:style|linkStyle)[ \t]+\S+[ \t]+\S|(?:classDef|click|cssClass)[ \t])|:::",
     re.MULTILINE,
 )
-_MERMAID_BLOCK = re.compile(r"^```mermaid\n(.*?)^```", re.MULTILINE | re.DOTALL)
+MERMAID_BLOCK = re.compile(r"^```mermaid\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _ELEMENTS_HEAD = "| Element | Path | Meaning |"
 _NAME = r"[A-Za-z_][A-Za-z0-9_-]*"
 _CLASS_LINK = r"(?:<\|--|\*--|o--|-->|<--|--\*|--o|--\|>|\.\.\|>|<\|\.\.|\.\.>|<\.\.|--|\.\.)"
@@ -69,7 +69,7 @@ _FIND_ELEMENTS: Mapping[str, tuple[re.Pattern[str], ...]] = {
 }
 
 
-def _sections(body: str) -> Mapping[str, str]:
+def by_heading(body: str) -> Mapping[str, str]:
     """Return the text below each `##` heading of a body.
 
     Args:
@@ -82,7 +82,7 @@ def _sections(body: str) -> Mapping[str, str]:
     return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
 
-def _headings(spec: Spec) -> tuple[str, ...]:
+def headings(spec: Spec) -> tuple[str, ...]:
     """Return the Markdown headings of a body, outside code blocks.
 
     Args:
@@ -180,11 +180,11 @@ def _check_protocol(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    if _headings(spec) != (f"# {spec.title}", *_PROTOCOL_SECTIONS):
+    if headings(spec) != (f"# {spec.title}", *_PROTOCOL_SECTIONS):
         return (
             f"{rel}: the body must have the # title, then {', '.join(_PROTOCOL_SECTIONS)} (000027)",
         )
-    sections = _sections(spec.body)
+    sections = by_heading(spec.body)
     example = sections.get("## Example", "")
     if len(FENCE.findall(example)) < 2:
         return (f"{rel}: ## Example must hold at least one code block (000029)",)
@@ -328,13 +328,13 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
         The errors.
     """
     rel = where(ctx.project, spec)
-    if _headings(spec) != (f"# {spec.title}", *_STRUCTURE_SECTIONS):
+    if headings(spec) != (f"# {spec.title}", *_STRUCTURE_SECTIONS):
         return (
             f"{rel}: the body must have the # title, then "
             f"{', '.join(_STRUCTURE_SECTIONS)} (000033)",
         )
-    sections = _sections(spec.body)
-    blocks = _MERMAID_BLOCK.findall(sections["## Diagram"])
+    sections = by_heading(spec.body)
+    blocks = MERMAID_BLOCK.findall(sections["## Diagram"])
     if len(blocks) != 1 or len(FENCE.findall(sections["## Diagram"])) != 2:
         return (f"{rel}: ## Diagram must hold exactly one mermaid code block (000034)",)
     diagram = cast("str", blocks[0])
@@ -349,7 +349,7 @@ def _check_structure(ctx: Context, spec: Spec) -> Errors:
         f"{rel}: a {kind} diagram must start with {' or '.join(DIAGRAMS.get(kind, ()))} (000187)",
     )
     style = error_if(
-        bool(_MERMAID_STYLE.search(diagram)),
+        bool(MERMAID_STYLE.search(diagram)),
         f"{rel}: the diagram must not hold styles, colors or click actions (000188)",
     )
     head = (*start, *style)
@@ -372,7 +372,7 @@ def _check_decision(ctx: Context, spec: Spec) -> Errors:
     """
     return (
         ()
-        if _headings(spec) == (f"# {spec.title}", *_DECISION_SECTIONS)
+        if headings(spec) == (f"# {spec.title}", *_DECISION_SECTIONS)
         else (
             f"{where(ctx.project, spec)}: the body must have the # title, then "
             f"{', '.join(_DECISION_SECTIONS)} (000042)",
@@ -392,7 +392,7 @@ def check_plain(ctx: Context, spec: Spec) -> Errors:
     """
     return (
         ()
-        if _headings(spec) == (f"# {spec.title}",)
+        if headings(spec) == (f"# {spec.title}",)
         else (
             f"{where(ctx.project, spec)}: the body must have one # heading equal to the title"
             " (000011)",

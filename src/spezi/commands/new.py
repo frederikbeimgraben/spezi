@@ -40,6 +40,8 @@ TEMPLATES: Mapping[Kind, str] = {
     Kind.PROTOCOL: "TEMPLATE-protocol.md",
     Kind.STRUCTURE: "TEMPLATE-structure.md",
     Kind.DECISION: "TEMPLATE-decision.md",
+    Kind.GLOSSARY: "TEMPLATE-glossary.md",
+    Kind.TERM: "TEMPLATE-term.md",
 }
 
 

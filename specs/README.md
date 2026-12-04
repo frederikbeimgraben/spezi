@@ -17,12 +17,12 @@ specs/
     code/   packages
     specs/  lifecycle, model
   conventions/
-    specs/  content, decisions, format, layout, protocols, references, structures
+    specs/  content, decisions, format, glossaries, layout, protocols, references, structures, terms
   workflow/
     kit/    migrations, release, tests
     specs/  process
   agents/
-    work/  approval, questions
+    work/  approval, questions, start
   decisions/
     cli/  devshell
   .upstream/
@@ -39,6 +39,7 @@ specs/
 | [000043](agents/work/questions/000043_ask-each-detail.md) | An agent asks the user about each open detail | approved |
 | [000044](agents/work/questions/000044_follow-the-spec.md) | To follow a spec is not an assumption | approved |
 | [000345](agents/work/questions/000345_one-detail-per-question.md) | An agent asks about one detail in one question | approved |
+| [000419](agents/work/start/000419_glossary-first.md) | An agent writes the glossary first in a new project | approved |
 | [000018](conventions/specs/content/000018_only-the-rule.md) | A spec contains only the rule | approved |
 | [000019](conventions/specs/content/000019_one-thing.md) | One rule controls one thing | approved |
 | [000020](conventions/specs/content/000020_examinable.md) | A rule can be examined | approved |
@@ -98,6 +99,11 @@ specs/
 | [000200](conventions/specs/format/000200_no-way-back.md) | A replaced or removed spec stays out of force | approved |
 | [000201](conventions/specs/format/000201_comeback-new-spec.md) | A rule that comes back gets a new spec | approved |
 | [000405](conventions/specs/format/000405_no-break-in-sentence.md) | A sentence in Markdown has no line break | approved |
+| [000414](conventions/specs/glossaries/000414_whole-glossary.md) | A glossary spec has fixed sections | approved |
+| [000415](conventions/specs/glossaries/000415_glossary-flowchart.md) | The glossary diagram is one Mermaid flowchart | approved |
+| [000416](conventions/specs/glossaries/000416_arrow-label.md) | Each arrow of the glossary diagram has a label | approved |
+| [000417](conventions/specs/glossaries/000417_terms-table.md) | The terms table names term specs with their titles | approved |
+| [000418](conventions/specs/glossaries/000418_node-for-each-row.md) | Each node of the glossary diagram has a row | approved |
 | [000004](conventions/specs/layout/000004_tree.md) | The tree sorts by kind, then by area and topic | approved |
 | [000005](conventions/specs/layout/000005_folder-names.md) | Folder names are lower case kebab case | approved |
 | [000006](conventions/specs/layout/000006_one-place.md) | A rule is written in one place | approved |
@@ -190,6 +196,11 @@ specs/
 | [000196](conventions/specs/structures/000196_planned-structure.md) | A planned structure is a draft without implementation | approved |
 | [000197](conventions/specs/structures/000197_no-empty-structures.md) | A spec without a structure has no key structures | approved |
 | [000198](conventions/specs/structures/000198_structures-in-force.md) | Each entry of structures is in force | approved |
+| [000409](conventions/specs/terms/000409_whole-term.md) | A term spec has fixed sections | approved |
+| [000410](conventions/specs/terms/000410_one-term.md) | A term spec defines one word of the project | approved |
+| [000411](conventions/specs/terms/000411_synonyms-list.md) | The synonyms are a list with one word in each item | approved |
+| [000412](conventions/specs/terms/000412_term-in-glossary.md) | Each term is in a glossary | approved |
+| [000413](conventions/specs/terms/000413_synonym-warning.md) | A synonym in a spec gives a warning | approved |
 | [000369](decisions/cli/devshell/000369_no-flake.md) | spezi writes no flake | approved |
 | [000068](requirements/functional/cli/add/000068_add-copy.md) | spezi add adds the copy of a different repository | approved |
 | [000303](requirements/functional/cli/add/000303_default-ref.md) | Without a ref, spezi add takes the highest version | approved |

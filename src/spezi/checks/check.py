@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime
 import re
 import subprocess
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from functools import partial
 from itertools import accumulate
@@ -22,6 +22,7 @@ from spezi.changes import write_text
 from spezi.checks.agents import AGENTS, block, marker_error, merge
 from spezi.checks.breaks import breaks
 from spezi.checks.context import Context, Errors, error_if, where
+from spezi.checks.glossary import check_glossary, check_term, synonym_findings, term_errors
 from spezi.checks.index import index
 from spezi.checks.sections import DIAGRAMS, SECTION_CHECKS, check_plain, schema_path
 from spezi.checks.ste import findings
@@ -91,6 +92,11 @@ _QUOTED = re.compile(r"'([^'\n]+)'")
 _NO_RULE = re.compile(r"^(\S+) names (?:no rule|a rule with)")
 _LIST = re.compile(r": \[[^\]]*\]")
 _NAMED_REF = re.compile(rf"§[^\s]+|\(spec [^()\n]*\)|(?<![\w/.-])(?:{REPO}):[A-Za-z0-9/-]+")
+_SECTION_CHECKS: Mapping[str, Callable[[Context, Spec], Errors]] = {
+    **SECTION_CHECKS,
+    "G": check_glossary,
+    "T": check_term,
+}
 
 
 def _inside(path: str) -> bool:
@@ -410,7 +416,7 @@ def _check_body(ctx: Context, spec: Spec) -> Errors:
         spec.status in IN_FORCE and not _MUST.search(rule_text),
         f"{rel}: the rule text has no must or must not (000021)",
     )
-    sections = SECTION_CHECKS.get(spec.prefix, check_plain)(ctx, spec)
+    sections = _SECTION_CHECKS.get(spec.prefix, check_plain)(ctx, spec)
     texts = _text_errors(ctx, rel, prose(spec.body), markdown=True)
     return (*sections, *label_error, *must_error, *texts)
 
@@ -1463,6 +1469,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         *_ste_findings(project, specs),
         *_break_findings(project, specs),
         *_unknown_refs(ctx, specs),
+        *synonym_findings(project, specs, _body_line),
     )
     readable = partial(cite, repo=project.config.repo, copied=kit_numbers(copied))
     stale_index = error_if(
@@ -1478,6 +1485,7 @@ def run(project: Project, *, write: bool) -> tuple[Count, Errors, Errors]:
         *(() if broken is None else (broken,)),
         *_check_replaces(ctx, specs, raw),
         *_number_errors(project, specs),
+        *term_errors(project, specs),
         *(e for s in specs for e in (*_check_meta(ctx, s), *_check_body(ctx, s))),
     )
     schemas = (*_base_errors(project, specs), *_schema_errors(project, specs))

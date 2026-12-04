@@ -15,6 +15,8 @@ Its command `spezi` checks and manages the specs of a project. The command comes
 
 | Kind | ID | Folder | Holds |
 | --- | --- | --- | --- |
+| glossary | `G` | `specs/glossaries/` | The terms of one area, with a Mermaid flowchart of their relations. |
+| term | `T` | `specs/terms/` | What one word of the project means, with its synonyms and an example. |
 | functional | `F` | `specs/requirements/functional/` | What the product must do. |
 | non-functional | `NF` | `specs/requirements/non-functional/` | How well the product must do it. |
 | protocol | `P` | `specs/protocols/` | One data format, with a JSON Schema and an example. |

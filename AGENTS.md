@@ -25,6 +25,7 @@ The rules for agents (A) and the workflow rules (W) that apply to this project. 
 | [000043](specs/agents/work/questions/000043_ask-each-detail.md) | An agent asks the user about each open detail | approved |
 | [000044](specs/agents/work/questions/000044_follow-the-spec.md) | To follow a spec is not an assumption | approved |
 | [000345](specs/agents/work/questions/000345_one-detail-per-question.md) | An agent asks about one detail in one question | approved |
+| [000419](specs/agents/work/start/000419_glossary-first.md) | An agent writes the glossary first in a new project | approved |
 | [000090](specs/workflow/kit/migrations/000090_migration-ci.md) | The CI migrates demo projects from each migration | approved |
 | [000203](specs/workflow/kit/migrations/000203_start-commits.md) | The start commits come from the migrations | approved |
 | [000204](specs/workflow/kit/migrations/000204_install-twice.md) | A migrated demo installs two times | approved |

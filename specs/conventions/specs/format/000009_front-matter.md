@@ -4,7 +4,7 @@ title: A spec starts with a YAML front matter
 kind: convention
 status: approved
 owner: frederikbeimgraben
-updated: 2026-11-29
+updated: 2026-12-03
 tests:
   - tests/checks/test_check.py:test_a_spec_that_is_not_utf8_is_an_error_and_no_rule
   - tests/checks/test_check.py:test_check_finds_a_day_that_does_not_exist
@@ -23,7 +23,7 @@ The front matter must have these keys, in this order:
 | --- | --- | --- |
 | `id` | string | The six-digit number of the rule in double quotes, for example `"000024"`. |
 | `title` | string | The title of the rule. It is the same text as the `#` title. |
-| `kind` | enum | `functional`, `non-functional`, `protocol`, `structure`, `style`, `convention`, `workflow`, `agent` or `decision` (spec 000004). |
+| `kind` | enum | `functional`, `non-functional`, `protocol`, `structure`, `style`, `convention`, `workflow`, `agent`, `decision`, `glossary` or `term` (spec 000004). |
 | `status` | enum | `draft`, `approved`, `replaced` or `removed` (spec 000010). |
 | `owner` | string | The login on the forge of `spezi.toml` (GitHub, GitLab or Codeberg) of the person who approves the rule. |
 | `updated` | date | The date of the last change, as `YYYY-MM-DD`. |
