@@ -12,8 +12,8 @@ _END = re.compile(r"[.!?:][)\]\"'*_]*$")
 _OTHER = re.compile(r"^(?:#|\||<|>)")
 """The start of a heading, a table row, an HTML line or a quote."""
 
-_ITEM = re.compile(r"^(?:[-*+]|[0-9]+[.)])\s")
-"""The start of a list item."""
+_ITEM = re.compile(r"^(?:[-*+]|[0-9]+[.)])(?:\s|$)")
+"""The start of a list item, also of an item that holds only inline code."""
 
 
 def _text(line: str) -> bool:
